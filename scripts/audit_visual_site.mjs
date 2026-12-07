@@ -695,11 +695,51 @@ await check('article mobile: body copy remains readable', async () => {
   assert.ok(metrics.line / metrics.size >= 1.45, JSON.stringify(metrics))
 })
 await check('article mobile: reading bar has four adequate controls', async () => {
-  const bar = mobile.page.locator('div.fixed.inset-x-0.bottom-0').last()
+  const bar = mobile.page.getByRole('group', { name: 'Управление чтением' })
   assert.equal(await bar.getByRole('button').count(), 4)
   assert.equal(await bar.getByRole('button').evaluateAll((buttons) => buttons.filter((button) => button.getBoundingClientRect().height < 44).length), 0)
 })
 await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'article-mobile.png'), fullPage: false })
+await check('article mobile: reading controls fit narrow screens and preserve icon baselines', async () => {
+  const bar = mobile.page.getByRole('group', { name: 'Управление чтением' })
+  try {
+    for (const [width, height] of [[320, 568], [390, 844]]) {
+      await mobile.page.setViewportSize({ width, height })
+      assertInside(await bar.boundingBox(), width, height)
+      const metrics = await bar.getByRole('button').evaluateAll((buttons) => buttons.map((button) => {
+        const label = button.querySelector('.article-reading-label')
+        const icon = button.querySelector('.article-reading-icon')
+        const bounds = button.getBoundingClientRect()
+        const text = label.getBoundingClientRect()
+        return { width: bounds.width, height: bounds.height, labelWidth: text.width, labelHeight: text.height, labelTop: text.top, iconTop: icon.getBoundingClientRect().top, font: getComputedStyle(label).fontFamily }
+      }))
+      assert.ok(metrics.every((item) => item.width >= 44 && item.height >= 44 && item.labelWidth <= item.width && item.font.includes('system-ui')), JSON.stringify(metrics))
+      assert.ok(metrics.every((item) => Math.abs(item.iconTop - metrics[0].iconTop) <= 1 && Math.abs(item.labelTop - metrics[0].labelTop) <= 1 && Math.abs(item.labelHeight - metrics[0].labelHeight) <= 1), JSON.stringify(metrics))
+      await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, `article-mobile-reading-${width}.png`), fullPage: false })
+    }
+  } finally { await mobile.page.setViewportSize({ width: 390, height: 844 }) }
+})
+await check('article mobile: bookmark, text size and focus controls remain synchronized and reversible', async () => {
+  const bar = mobile.page.getByRole('group', { name: 'Управление чтением' })
+  const toggles = bar.locator('button[aria-pressed]')
+  assert.equal(await toggles.count(), 3)
+  const initial = await toggles.evaluateAll((items) => items.map((item) => item.getAttribute('aria-pressed')))
+  const initialSize = await mobileParagraph.evaluate((node) => parseFloat(getComputedStyle(node).fontSize))
+  for (let index = 0; index < 3; index += 1) {
+    await toggles.nth(index).click()
+    assert.equal(await toggles.nth(index).getAttribute('aria-pressed'), String(initial[index] !== 'true'))
+  }
+  assert.equal(await mobile.page.locator('.article-heading-actions button[aria-pressed]').getAttribute('aria-pressed'), await toggles.nth(0).getAttribute('aria-pressed'))
+  assert.equal(await mobile.page.locator('html').evaluate((node) => node.classList.contains('pref-large-text')), initial[1] !== 'true')
+  assert.equal(await mobile.page.locator('html').evaluate((node) => node.classList.contains('focus-mode-active')), initial[2] !== 'true')
+  const changedSize = await mobileParagraph.evaluate((node) => parseFloat(getComputedStyle(node).fontSize))
+  assert.ok(initial[1] === 'true' ? changedSize < initialSize : changedSize > initialSize)
+  await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'article-mobile-reading-toggles.png'), fullPage: false })
+  for (let index = 2; index >= 0; index -= 1) {
+    await toggles.nth(index).click()
+    assert.equal(await toggles.nth(index).getAttribute('aria-pressed'), initial[index])
+  }
+})
 
 const tablet = await observedPage({
   viewport: { width: 768, height: 1024 },
