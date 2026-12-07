@@ -168,6 +168,18 @@ await scrollEvidenceToTop(mobile.page, '.canon-legend-document', 92)
 await check('mobile research: Tatin split starts inside dedicated evidence viewport', async () => {
   await assertEvidenceStartsInViewport(mobile.page, '.canon-legend-document', 60, 220)
 })
+await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'canon-mobile-research-tatin.png'), fullPage: false })
+await check('mobile research: pending consent owns the lower surface and restores secondary control after choice', async () => {
+  const panel = mobile.page.locator('.prs-consent:visible')
+  const button = mobile.page.locator('button[aria-label="Наверх"]')
+  await panel.waitFor({ state: 'visible' })
+  await button.waitFor({ state: 'attached' })
+  assert.equal(await button.isVisible(), false)
+  await panel.getByRole('button', { name: 'Без аналитики' }).click()
+  await panel.waitFor({ state: 'hidden' })
+  await button.waitFor({ state: 'visible' })
+})
+await scrollEvidenceToTop(mobile.page, '.canon-legend-document', 92)
 await check('mobile research: scroll-to-top control does not cover document copy', async () => {
   const button = mobile.page.locator('button[aria-label="Наверх"]')
   await button.waitFor({ state: 'visible' })
@@ -178,7 +190,7 @@ await check('mobile research: scroll-to-top control does not cover document copy
     assert.ok(overlapArea(buttonBox, copyBox) <= 1, JSON.stringify({ buttonBox, copyBox }))
   }
 })
-await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'canon-mobile-research-tatin.png'), fullPage: false })
+await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'canon-mobile-research-tatin-clean.png'), fullPage: false })
 
 await assertTelemetry('desktop research', desktop.telemetry)
 await assertTelemetry('mobile research', mobile.telemetry)
@@ -193,6 +205,7 @@ const report = {
     'canon-desktop-research-tatin.png',
     'canon-mobile-research-entry.png',
     'canon-mobile-research-tatin.png',
+    'canon-mobile-research-tatin-clean.png',
   ],
   failures,
 }

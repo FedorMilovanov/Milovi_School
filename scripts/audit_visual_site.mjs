@@ -648,9 +648,12 @@ await check('home mobile: bottom labels fit real cells in portrait and touch lan
           const title = document.querySelector('#hero h1').getBoundingClientRect()
           const header = document.querySelector('.site-header-shell header').getBoundingClientRect()
           const bar = document.querySelector('.mobile-app-bar').getBoundingClientRect()
-          return { titleTop: title.top, titleBottom: title.bottom, headerBottom: header.bottom, barTop: bar.top, titleWidth: title.width, viewportWidth: window.innerWidth }
+          const content = [...document.querySelectorAll('#hero .hero-kicker, #hero h1, #hero .hero-intro, #hero .hero-actions a')].map((node) => ({ name: node.className, ...node.getBoundingClientRect().toJSON() }))
+          return { titleTop: title.top, titleBottom: title.bottom, headerBottom: header.bottom, barTop: bar.top, titleWidth: title.width, viewportWidth: window.innerWidth, content }
         })
         assert.ok(geometry.titleTop >= geometry.headerBottom - 1 && geometry.titleBottom <= geometry.barTop - 8 && geometry.titleWidth <= geometry.viewportWidth, JSON.stringify(geometry))
+        assert.equal(geometry.content.length, 5)
+        assert.ok(geometry.content.every((item) => item.top >= geometry.headerBottom - 1 && item.bottom <= geometry.barTop - 8 && item.left >= -1 && item.right <= geometry.viewportWidth + 1), JSON.stringify(geometry))
       }
       await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, `home-mobile-appbar-${width}.png`), fullPage: false })
     }
