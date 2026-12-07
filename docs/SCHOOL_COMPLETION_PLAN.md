@@ -66,6 +66,46 @@ Techniques: эмульсии, пектины/желирование, сахар/
 
 VIS-01/03: изменения только в проверках, не исправление runtime. CI пока не подтверждён; не присваивать DONE. VIS-02/04/05/06 требуют точных reproductions и owner visual approval; не переносить все идеи в отдельные PR без необходимости.
 
+### W04 — покадровая арт-директорская приёмка (2026-12-07)
+
+Все 29 оригинальных кадров artifact 15245207898, baseline bfbc9b0e, повторно осмотрены: 18 desktop (включая 1680px и no-JS), 11 mobile/tablet. Разграничивать подтверждённое наблюдение, эстетическую рекомендацию и runtime-гипотезу. Не считать deliberate asymmetry, full-bleed, blue/gold, tight serif, cursor/focus effects, native horizontal matrix scroll или обрезку viewport при скролле дефектом сами по себе. VIS-01–06 остаются открыты; нижеследующее уточняет scope, не создаёт дублирующие задачи.
+
+| Кадр (visual-qa/*.png) | Наблюдение / acceptance |
+|---|---|
+| home-desktop-dark | Сильный hero; заголовок частично на руке/мешке; CTA2 и лента закрыты consent. Проверить локальный контраст и стык hero/лента, не менять бренд. |
+| home-desktop-light | Pâtisserie действительно темнее: пиксели #2f5f94 вместо #6da8e2 в dark; фото остаётся тёмным. global.css 695–696 задаёт разные цвета. Проверить контраст по реальному фону, не перекрашивать весь сайт; нижний светлый fade сравнить со следующим блоком. |
+| home-mobile | Намеренное наложение двухстрочного title на границу фото не баг; резкая горизонтальная кромка проходит за descenders и курсивом, проверить 320–430 и landscape. Панель перекрывает описание; focus ring поиска валиден после keyboard action. |
+| home-mobile-menu | Сохранять минимализм; уточнить читаемость mono, разделить utility/privacy от primary nav, проверить двойное закрытие (X и label) и конкуренцию с consent; не удалять функциональность. |
+| article-desktop | Двухколоночная шапка хороша; длинный H1, source/date и tags конкурируют с action row; метаданные заметно тише заголовка; боковая привязка обложки отличается от шапки — проверить намеренный editorial inset, не растягивать автоматически. |
+| article-mobile | Back link и metadata занимают большую часть верхнего экрана; title читается, описание закрыто consent. Сравнить отступы back/divider/H1, переносы, первый экран после отказа. |
+| materials-desktop-preview | Сразу после next пустая preview photo и активная рамка другой карточки, заголовок уходит в scroll body. VIS-01: decoded/stable + transition witnesses уже добавлены; проверить discoverability scroll, идентичность selected item, реальный h2 целиком. Sticky header обрезает верх H1 в прокрученном кадре — не доказательство layout bug. |
+| materials-mobile | Карточка чрезмерно тёмная; кадр после скролла, отсутствие H1 не баг. Проверить resting/touch/focus states и читаемость title без consent. Описание hover preview не вводит в заблуждение touch посетителя? |
+| materials-tablet | 2-column grid логичен; карточки разной яркости, первый outline может быть focus. Проверить контраст overlay per image и стабильность длинных заголовков, не выравнивать их жёсткой обрезкой. |
+| history-desktop | Сильная иерархия; 19 материалов оторвано вправо, H1/description и featured split используют разные visual widths. Проверить alignment на одном grid, сохранить editorial whitespace. |
+| history-mobile | Заголовок переносится естественно; intro с большим leading, счётчик непосредственно над consent. Проверить ритм после отказа, не сжимать весь экран. |
+| history-tablet | H1 почти на всю ширину одной строкой, риск на промежуточных ширинах; featured media переходит к stacked layout. Проверить 768–1024 и длинные заголовки, не уменьшать шрифт вслепую. |
+| canon-desktop-hero | Видна граница прямоугольной media-plane около y245 и y767; повторяется в nojs-canon. В x1200 RGB (29,23,15) на y244 → (23,18,14) на y245. canon-editorial.css ::after обещает continuous plane, radial mask не доводит край до нуля. Проверить на exact HEAD; минимальное feather/mask correction, сохранить единственный Ispahan, композицию и dark art direction. |
+| canon-desktop-forme | Асимметричная сетка намеренная; фото обрезано viewport, не asset crop. Anchor Saint-Honoré имеет двойной outline при focus, проверить resting vs focus; маленькие dossier/CTA (source 7.5px meta), разный вертикальный ритм с Paris-Brest. |
+| canon-desktop-signature | Крупный Ispahan и малый Baba создают ритм; нижние CTA на разных уровнях вследствие разных типов карточек. Не выравнивать асимметричную композицию; проверить title→deck→dossier alignment и CTA visibility. |
+| canon-desktop-territoire | Три равных карточки, разная длина описаний даёт неодинаковый baseline CTA; здесь синхронизация нижней линии у равноправных карточек уместна, если не образует пустые поля. |
+| canon-desktop-technique | Точки и тонкие линии — намеренная матрица. 8px column headers и 9px labels в source; активные/пустые ячейки различимы, но легенда и номера требуют контраста и увеличения. Проверить keyboard/zoom, не делать из декоративных точек фальшивые кнопки. |
+| canon-desktop-research-entry | Убедительная editorial композиция; левый H2 почти к краю экрана, текст справа маленький/приглушённый, слишком велик разрыв между lead и timeline на этом viewport. Сохранить intentional whitespace, сравнить читаемость и общую gutter system. |
+| canon-desktop-research-tatin | LÉGENDE/DOCUMENT split намеренный и полезный. Разная длина текста допустима; тонкая граница, слабые micro-label и link. Усилить distinction/readability без превращения в яркие alert boxes. |
+| canon-home-gateway | Двойная рамка и corner ornaments — авторское решение. Панорама десертов цельная; проверить правый край последнего объекта и совмещение outer frame с homepage grid, не перегенерировать весь asset. |
+| canon-wide-rail | Rail появляется от 1600px по контракту; узкие римские номера и label могут конкурировать с индексом карточки, проверить 1600/1680/1920, focus/active и отсутствие перекрытия. |
+| canon-mobile | Это scrolled Act frame, не hero. Низ dossier, CTA и следующая карточка — логичная последовательность, но footer CTA слишком мелкий, consent скрывает нижнюю часть фото. Проверить actual top hero отдельно. |
+| canon-mobile-technique | Снимок после программного scrollLeft=180 (audit_canon_visual.mjs), поэтому отсутствие левых row labels не horizontal overflow. Реальный usability-вопрос — теряется контекст строки при pan; проверить sticky label или другой лёгкий способ сохранить связь, не ломая contained scroll. Верх H2 прилегает к sticky header из-за скролла; проверить anchor offset. |
+| canon-mobile-research-entry | Большой H2 читаем, но служебная строка chronology и serif description тише; 100px+ пустоты под шапкой в кадре, затем consent закрывает начало timeline. Проверить natural entry vs scroll positioning. |
+| canon-mobile-research-tatin | Легенда и документ в стеке, видна только первая часть из-за consent/viewport; не считать вторую карточку пропавшей. Проверить непрерывность сравнения и достаточный визуальный маркер при переходе к Document. |
+| nojs-home | Светлая оболочка и более светлая фотография; no-JS theme policy ещё не подтверждён. CTA читается, blue title темнее; проверить отсутствие декоративного курсора на x0/y0. |
+| nojs-canon | Та же граница hero-plane, что с JS: не причина в entrance animation. Светлый header над тёмным Canon может быть намеренным. Проверить no-JS cursor artifact. |
+| nojs-history | Пустое featured photo region, текст присутствует. VIS-03 decode witness уже добавлен; проверить завершённый paint. Видна часть золотого кольца в верхнем левом углу. |
+| nojs-materials | Фото карточек загружены и выглядят лучше resting darkened/focused frames; сетка ровная; микроподписи теряются на фото. В левом верхнем углу частичный декоративный круг. |
+
+**Дополнительные подтверждённые source leads:** Cursor.tsx рендерит #cursorAim в SSR, global.css задаёт fixed top:0,left:0, translate(-50%,-50%) и display:flex без явного default-hidden в показанном блоке. Проверить видимую четверть кольца в no-JS/до первого pointer move/reduced-motion; исправить жизненный цикл эффекта, а не удалить gold-spark cursor. VIS-05. Сопоставить screenshot before/after с сохранением keyboard focus. VIS-04 включает microtype 7.5–10px (не автоматически WCAG fail). VIS-06 — не менять SSR theme до проверки contract.
+
+**Порядок:** сначала доказать settled preview/no-JS image, устранить unintended cursor fragment и hero seams/contrast при подтверждении на свежем HEAD; затем consent overlap и оптические улучшения. Принимать сравнительные кадры с consent untouched/denied/granted, обеими темами, resting/focus/hover, top и section boundaries, mobile/tablet/desktop. Статические кадры не доказывают smooth scrolling, motion timing, layout shifts, tab order, actual tap targets или соответствие WCAG; нужны targeted existing browser checks. W04 — review only, runtime не изменён.
+
 ## Визуальный контракт владельца
 
 - До реализации значимой переработки показать **реальный baseline** (URL, SHA если известен, viewport, theme), а затем отдельно явно маркированный концепт/preview. Не выдавать референсы/генерированные макеты за сайт. Не менять фирменный dark-first, premium hover и native MPA автоматически.
