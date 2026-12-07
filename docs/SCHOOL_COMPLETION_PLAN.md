@@ -31,7 +31,7 @@ Source main [1d11abae](https://github.com/FedorMilovanov/Milovi_School/commit/1d
 
 | ID | Приоритет | Статус | Результат и критерий закрытия |
 |---|---|---|---|
-| MS-00 | P0 | HOLD | Исправить зависимости на официально подтверждённые совместимые patched versions; штатный npm lock regeneration, npm ci, audit без снижения порога, exact-head CI/Gallery/Deploy и live proof. Блокер: DNS/egress текущей среды; использовать допустимый сетевой executor/CI, не ручной lock и не --force. |
+| MS-00 | P0 | ACTIVE | Исправить зависимости на официально подтверждённые совместимые patched versions; штатный npm lock regeneration, npm ci, audit без снижения порога, exact-head CI/Gallery/Deploy и live proof. Блокер: DNS/egress текущей среды; использовать допустимый сетевой executor/CI, не ручной lock и не --force. |
 | MS-01 | P1 | ACTIVE | Зафиксировать границы разделов и реальные ID sets, типы учебных материалов и маршруты; исправить только доказанную misclassification, сохранить URLs. Проверить, нужны ли отдельные landing Cuisine/Chiffres/Techniques/Boulangerie; не публиковать пустые разделы. |
 | MS-02 | P1 | TODO | Cuisine: учебный индекс и содержательный фундамент (существующие статьи + реальные редакционные пробелы); источники, media, SEO, связность. |
 | MS-03 | P1 | TODO | Boulangerie/Viennoiserie: собрать релевантный cross-category корпус, заполнить базовые пробелы хлебопечения, затем решить нужен ли отдельный route. |
@@ -146,6 +146,12 @@ VIS-01/03: изменения только в проверках, не испр�
 - Official GHSA-w3gc-668g-rf8f confirms cross-spawn 7.1.1 (7.1.0 insufficient); GHSA-c859-jr93-m5j4 confirms minimatch 11.0.8. These are minimum candidates for the five observed advisories, not proof of clean current registry.
 - Hosted shell DNS for registry.npmjs.org fails; no manual lock or integrity fabrication. One temporary, read-only, branch-scoped GitHub Actions recovery workflow generates manifest + lock with npm, verifies npm ci --ignore-scripts and unmodified audit threshold, uploads files and exact source SHA only if successful. No secrets, no runner push, no deployment, no permanent gate change. Remove temporary workflow in same branch when integrating result or if it fails; never merge it to main. Full ordinary npm ci, type/lint/content/security/build and browser gates must still pass on resulting exact candidate. Existing main/PR #84 unaffected.
 
+### W10 — verified npm lock integration (2026-12-07)
+
+- Recovery run 47845829786 / job 146721207224 SUCCESS; artifact 16071791162 source SHA 13fb53f0. npm-generated cross-spawn 7.1.1, minimatch 11.0.8, transitive @isaacs/nonrecursive-glob-match 1.1.0; npm ci --ignore-scripts PASS, npm audit --audit-level=moderate PASS (9 low, zero moderate/high/critical). No claim that all vulnerabilities are gone.
+- Downloaded ZIP and checked SHA256 against runner: manifest 19adc63078300850a77aea4ee98c3fe9135350acd6a72be4c43f31b5691d0069, lock aef68af7e780dc2da21071e39dedd3555fe063b8944e64ba55b1bda397d0e7a9. Transfer via Git blobs verified identical to artifact byte-for-byte (manifest ae307d9a14bd7834f76f8384c214a4d83eb86a10, lock 2e81b745f8057fa5dee569ef1e7ca16a42292951). npm generator also removed libc metadata from 18 optional platform-specific lock entries; no package versions changed there. Full ordinary npm ci/build on target CI remains required. Temporary workflow deleted atomically with integration. No audit threshold change, no other workflow change.
+- MS-00 ACTIVE: verified security recovery integrated; await exact-head normal CI, strict source-link gate, Gallery full browser witnesses and owner visual approval before any merge. PR #84 untouched; reconcile separately after candidate gates. No new runtime/design edits, no RDC.
+
 ## Визуальный контракт владельца
 
 - До реализации значимой переработки показать **реальный baseline** (URL, SHA если известен, viewport, theme), а затем отдельно явно маркированный концепт/preview. Не выдавать референсы/генерированные макеты за сайт. Не менять фирменный dark-first, premium hover и native MPA автоматически.
@@ -155,6 +161,6 @@ VIS-01/03: изменения только в проверках, не испр�
 
 ## Передача работы
 
-Текущий следующий шаг: MS-00 — проверить свежий HEAD/PRs, получить сетевой npm executor и устранить root cause; advisory IDs GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f, GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4. Сверить fixed versions в официальных advisory и registry (кандидаты cross-spawn >=7.1.1, minimatch >=11.0.8), проверить совместимость, не слепо доверять этим числам. Далее MS-01. Никаких обещаний завершения до доказательств.
+Текущий следующий шаг: MS-00 — проверить exact HEAD с интегрированным verified npm lock, обычный npm ci, security/strict source links и полный Gallery/browser результат. Устранить только доказанные остаточные блокеры, получить actual desktop/mobile before/after и owner approval. Далее MS-01. Никаких обещаний завершения до доказательств.
 
 Новый чат: «Продолжай Milovi School, repo FedorMilovanov/Milovi_School. Прочитай AGENTS.md и docs/SCHOOL_COMPLETION_PLAN.md на актуальном main/активном PR. Сверь exact HEAD и текущие исполнители. Возьми первый незакрытый пункт, доведи до доказанного результата без костылей. Визуальные изменения покажи мне до merge. Обнови статус и evidence в одном плане, не плодить отчёты/ветки».
