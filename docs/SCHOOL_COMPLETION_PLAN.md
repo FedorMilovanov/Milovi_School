@@ -140,6 +140,12 @@ VIS-01/03: изменения только в проверках, не испр�
 - Hosted Chromium isolated 3-card fragment, same texts transcribed from historical Territoire screenshot and same cropped media fragments, system Georgia/monospace (not full Astro/React or actual site fonts): 1440/1680/390px text-axis offset −12→0px; equal closing-line bottom spread at 1440: 2.42→0px, at 1680: 27.3→0px. At 390 stacked footer distance unchanged (912.83px); no document horizontal overflow. Both 1440 before/after screenshots inspected. Browser closed, RDC calls=0. Full actual card media/geometry/font/interaction still needs certification.
 - Still need exact candidate screenshots and complete browser results; no merge or new dependency. MS-00 remains HOLD. Rechecking registry from hosted shell still yields DNS failure.
 
+### W09 — security-lock recovery (2026-12-07)
+
+- Exact 9bd3b8e7: main CI and Gallery lint steps PASS; hygiene PASS, gallery security FAIL. W07 lint regression reconciled; full browser contract not yet certified.
+- Official GHSA-w3gc-668g-rf8f confirms cross-spawn 7.1.1 (7.1.0 insufficient); GHSA-c859-jr93-m5j4 confirms minimatch 11.0.8. These are minimum candidates for the five observed advisories, not proof of clean current registry.
+- Hosted shell DNS for registry.npmjs.org fails; no manual lock or integrity fabrication. One temporary, read-only, branch-scoped GitHub Actions recovery workflow generates manifest + lock with npm, verifies npm ci --ignore-scripts and unmodified audit threshold, uploads files and exact source SHA only if successful. No secrets, no runner push, no deployment, no permanent gate change. Remove temporary workflow in same branch when integrating result or if it fails; never merge it to main. Full ordinary npm ci, type/lint/content/security/build and browser gates must still pass on resulting exact candidate. Existing main/PR #84 unaffected.
+
 ## Визуальный контракт владельца
 
 - До реализации значимой переработки показать **реальный baseline** (URL, SHA если известен, viewport, theme), а затем отдельно явно маркированный концепт/preview. Не выдавать референсы/генерированные макеты за сайт. Не менять фирменный dark-first, premium hover и native MPA автоматически.
