@@ -130,7 +130,7 @@ await check('desktop research: explanatory copy has readable contrast on dark do
     const lum = (rgb) => rgb.map((n) => n / 255).map((n) => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4).reduce((sum, n, i) => sum + n * [.2126, .7152, .0722][i], 0)
     const upperBackground = lum([48,43,37])
     return nodes.map((node) => {
-      const color = getComputedStyle(node).color
+      const color = globalThis.getComputedStyle(node).color
       const channels = color.match(/[\d.]+/g).map(Number)
       return { color, contrast: channels.length === 3 ? (lum(channels) + .05) / (upperBackground + .05) : 0 }
     })
