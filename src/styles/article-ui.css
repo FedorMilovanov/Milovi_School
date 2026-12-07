@@ -30,7 +30,7 @@
   }
   .article-ui .article-heading { padding-block: 24px; gap: 24px; }
   .article-ui .article-heading-meta { margin-bottom: 12px; letter-spacing: .08em; }
-  .article-ui .article-heading-byline { color: var(--text-muted); line-height: 1.5; }
+  .article-ui .article-heading-byline { color: var(--text-muted); font: 400 12px/1.6 system-ui, sans-serif; }
   .article-ui .article-heading-tags { margin-top: 16px; gap: 6px; }
   .article-ui .article-heading-tags button {
     min-height: 32px;

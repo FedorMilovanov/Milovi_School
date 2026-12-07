@@ -60,7 +60,8 @@
   font-family: var(--font-serif);
   font-size: clamp(0.96rem, 1.18vw, 1.08rem);
   line-height: 1.58;
-  color: rgba(241, 232, 216, 0.66);
+  font-weight: 500;
+  color: #c9beac;
 }
 
 .canon-work-anchor .canon-work-excerpt {

@@ -649,10 +649,11 @@ await check('home mobile: bottom labels fit real cells in portrait and touch lan
           const header = document.querySelector('.site-header-shell header').getBoundingClientRect()
           const bar = document.querySelector('.mobile-app-bar').getBoundingClientRect()
           const content = [...document.querySelectorAll('#hero .hero-kicker, #hero h1, #hero .hero-intro, #hero .hero-actions a')].map((node) => ({ name: node.className, ...node.getBoundingClientRect().toJSON() }))
-          return { titleTop: title.top, titleBottom: title.bottom, headerBottom: header.bottom, barTop: bar.top, titleWidth: title.width, viewportWidth: window.innerWidth, content }
+          return { titleTop: title.top, titleBottom: title.bottom, headerBottom: header.bottom, barTop: bar.top, barBottom: bar.bottom, stripTop: document.querySelector("#hero .hero-chef-strip").getBoundingClientRect().top, titleWidth: title.width, viewportWidth: window.innerWidth, content }
         })
         assert.ok(geometry.titleTop >= geometry.headerBottom - 1 && geometry.titleBottom <= geometry.barTop - 8 && geometry.titleWidth <= geometry.viewportWidth, JSON.stringify(geometry))
         assert.equal(geometry.content.length, 5)
+        assert.ok(geometry.stripTop >= geometry.barBottom + 8, JSON.stringify(geometry))
         assert.ok(geometry.content.every((item) => item.top >= geometry.headerBottom - 1 && item.bottom <= geometry.barTop - 8 && item.left >= -1 && item.right <= geometry.viewportWidth + 1), JSON.stringify(geometry))
       }
       await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, `home-mobile-appbar-${width}.png`), fullPage: false })
@@ -726,6 +727,13 @@ await check('article mobile: body copy remains readable', async () => {
   assert.ok(metrics.size >= 16, JSON.stringify(metrics))
   assert.ok(metrics.line / metrics.size >= 1.45, JSON.stringify(metrics))
 })
+await check('article mobile: byline uses readable UI typography', async () => {
+  const metrics = await mobile.page.locator('.article-heading-byline').evaluate((node) => {
+    const style = getComputedStyle(node)
+    return { family: style.fontFamily, size: parseFloat(style.fontSize), line: parseFloat(style.lineHeight), color: style.color }
+  })
+  assert.ok(metrics.family.includes('system-ui') && metrics.size >= 12 && metrics.line / metrics.size >= 1.5, JSON.stringify(metrics))
+})
 await check('article mobile: reading bar has four adequate controls', async () => {
   const bar = mobile.page.getByRole('group', { name: 'Управление чтением' })
   assert.equal(await bar.getByRole('button').count(), 4)
@@ -762,6 +770,14 @@ await check('article mobile: bookmark, text size and focus controls remain synch
       await toggles.nth(index).click()
       assert.equal(await toggles.nth(index).getAttribute('aria-pressed'), String(initial[index] !== 'true'))
     }
+    const toast = mobile.page.locator('.site-toast').filter({ hasText: /Добавлено в закладки|Убрано из закладок/ }).last()
+    await toast.waitFor({ state: 'visible', timeout: 2000 })
+    const toastMetrics = await toast.evaluate((node) => {
+      const style = getComputedStyle(node)
+      const copy = getComputedStyle(node.querySelector('.site-toast-copy'))
+      return { radius: parseFloat(style.borderRadius), font: parseFloat(copy.fontSize), family: copy.fontFamily, textTransform: copy.textTransform }
+    })
+    assert.ok(toastMetrics.radius === 10 && toastMetrics.font >= 13 && toastMetrics.family.includes('system-ui') && toastMetrics.textTransform === 'none', JSON.stringify(toastMetrics))
     const headerBookmark = mobile.page.locator('.article-heading-actions').getByRole('button', { name: /^(Добавить в закладки|Убрать из закладок)$/ })
     assert.equal(await headerBookmark.count(), 1)
     assert.equal(await headerBookmark.getAttribute('aria-pressed'), await toggles.nth(0).getAttribute('aria-pressed'))
