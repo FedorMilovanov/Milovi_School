@@ -409,10 +409,14 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
                 <div className="gallery-preview-image-wrap relative overflow-hidden bg-stone-950">
                   <img
                     src={previewImage}
+                    srcSet={variantSrcSet(previewImage)}
+                    sizes="450px"
                     alt={previewArticle.imageAlt ?? previewArticle.title}
                     className="gallery-preview-image h-[360px] w-full object-cover lg:h-[430px]"
                     loading="eager"
                     decoding="async"
+                    ref={(element) => recoverFailedImage(element, fallbackImageFor(previewArticle.category))}
+                    onError={(event) => applyImageFallback(event.currentTarget, fallbackImageFor(previewArticle.category))}
                   />
                   <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_18%_14%,rgba(255,236,200,0.22),transparent_28%),linear-gradient(180deg,rgba(0,0,0,0.02),rgba(0,0,0,0.55))]" />
                   <div className="absolute left-6 top-6 border border-white/20 bg-black/35 px-3 py-2 font-mono text-[9px] uppercase tracking-[0.24em] text-amber-100 backdrop-blur-md">

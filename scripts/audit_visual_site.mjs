@@ -341,6 +341,35 @@ await mobile.page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' })
 await mobile.page.waitForTimeout(1400)
 const mobileBanner = mobile.page.getByRole('banner')
 
+await check('home mobile: first-visit consent is compact and offers equal-sized choices', async () => {
+  const panel = mobile.page.locator('.prs-consent')
+  if (!(await panel.count())) return // Analytics not configured in this build.
+  await panel.waitFor({ state: 'visible' })
+  for (const [width, height] of [[390, 844], [320, 568], [844, 390]]) {
+    await mobile.page.setViewportSize({ width, height })
+    const bounds = await panel.boundingBox()
+    assertInside(bounds, width, height)
+    if (width === 390) assert.ok(bounds.height <= 230, `Consent occupies ${bounds.height}px at 390×844`)
+    const buttons = panel.getByRole('button')
+    assert.equal(await buttons.count(), 2)
+    const boxes = await buttons.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().toJSON()))
+    for (const box of boxes) {
+      assert.ok(box.width >= 44 && box.height >= 44, JSON.stringify(box))
+      assert.ok(box.x >= bounds.x - 1 && box.x + box.width <= bounds.x + bounds.width + 1)
+      assert.ok(box.y >= bounds.y - 1 && box.y + box.height <= bounds.y + bounds.height + 1)
+    }
+    assert.ok(await panel.getByRole('link', { name: 'Политика конфиденциальности' }).isVisible())
+    if (width <= 560) assert.ok(Math.abs(boxes[0].width - boxes[1].width) <= 1)
+  }
+  await mobile.page.setViewportSize({ width: 390, height: 844 })
+  await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'home-mobile-consent-first-visit.png'), fullPage: false })
+  await panel.getByRole('button', { name: 'Без аналитики' }).click()
+  assert.equal(await panel.isVisible(), false)
+  assert.equal(await mobile.page.evaluate(() => window.MiloviSchoolConsent.getChoice()), 'denied')
+  assert.equal(await mobile.page.locator('script[data-prs-ga], script[data-prs-ym]').count(), 0)
+  await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'home-mobile-consent-denied.png'), fullPage: false })
+})
+
 await check('home mobile: no horizontal overflow', async () => {
   const state = await inspect(mobile.page)
   assert.ok(state.scrollWidth <= state.clientWidth + 2, JSON.stringify(state))
