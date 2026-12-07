@@ -133,6 +133,19 @@ await desktop.page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' })
 await desktop.page.waitForTimeout(1400)
 const desktopBanner = desktop.page.getByRole('banner')
 
+await check('home desktop: decorative cursor stays hidden until first pointer input', async () => {
+  const aim = desktop.page.locator('#cursorAim')
+  const canvas = desktop.page.locator('#cursorCanvas')
+  assert.equal(await aim.count(), 1)
+  assert.equal(await aim.isVisible(), false)
+  assert.equal(await canvas.isVisible(), false)
+  assert.equal(await desktop.page.locator('html').evaluate((element) => element.classList.contains('cursor-effects-enabled')), false)
+  await desktop.page.mouse.move(100, 100)
+  await aim.waitFor({ state: 'visible', timeout: 5000 })
+  const box = await aim.boundingBox()
+  assert.ok(box && Math.abs(box.x + box.width / 2 - 100) <= 2 && Math.abs(box.y + box.height / 2 - 100) <= 2, JSON.stringify(box))
+})
+
 await check('home desktop: banner stays inside viewport', async () => assertInside(await desktopBanner.boundingBox(), 1440, 1000))
 await check('home desktop: logo loads at declared visual size', async () => {
   const logo = desktopBanner.locator('img[alt="Patisserie Russe"]')
@@ -171,8 +184,14 @@ await check('home desktop: both hero calls to action are visible', async () => {
 await check('home desktop: theme toggle changes document class', async () => {
   const toggle = desktopBanner.getByRole('button', { name: /Переключить на (светлую|тёмную) тему/ })
   const before = await desktop.page.locator('html').getAttribute('class')
+  const heroLetter = desktop.page.locator('#hero .hero-line-2 .luxury-letter').first()
+  const beforeColor = await heroLetter.evaluate((element) => getComputedStyle(element).color)
   await toggle.click()
   assert.notEqual(await desktop.page.locator('html').getAttribute('class'), before)
+  await desktop.page.waitForFunction((color) => {
+    const letter = document.querySelector('#hero .hero-line-2 .luxury-letter')
+    return letter && getComputedStyle(letter).color === color
+  }, beforeColor, { timeout: 5000 })
 })
 await check('home desktop: theme toggle changes theme-color', async () => {
   const toggle = desktopBanner.getByRole('button', { name: /Переключить на (светлую|тёмную) тему/ })
@@ -499,6 +518,11 @@ await check('tablet: no browser or network errors', async () => {
     })
     await check(`no-js ${slug}: content text is in the document`, async () =>
       assert.ok(state.words >= minWords, `${state.words} words without JS, expected >= ${minWords}`))
+
+    await check(`no-js ${slug}: decorative cursor never paints`, async () => {
+      assert.equal(await page.locator('#cursorAim').isVisible(), false)
+      assert.equal(await page.locator('#cursorCanvas').isVisible(), false)
+    })
 
     if (slug === 'history') {
       // The former no-JS witness contained an empty feature-image region.

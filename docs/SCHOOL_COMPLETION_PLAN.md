@@ -61,8 +61,8 @@ Techniques: эмульсии, пектины/желирование, сахар/
 | VIS-02 | P1 | TODO | home-mobile.png и почти все mobile frames: consent занимает ~300/844 px (36%), перекрывает контент; desktop тоже заметно. Компактный текст/layout, равноправные allow/deny, 44px targets и privacy links, без изменений consent semantics; проверить short viewport, zoom, safe-area, меню и возврат фокуса. |
 | VIS-03 | P1 | ACTIVE | nojs-history.png: пустая область featured image при наличии текста; в JS-on history фото видно. Добавлен decode witness для реального featured img в no-JS browser. Не утверждать, что asset сломан: возможен async paint/timing. |
 | VIS-04 | P2 | TODO | Canon/галерея: микронадписи и controls местами 9–10px с большим tracking и приглушённым цветом; проверить фактический контраст/zoom/target size. Сохранить editorial typographic hierarchy и визуал Canon, менять только доказанную проблему. |
-| VIS-05 | P2 | TODO | Desktop gallery: заметный золотой след курсора; mobile hero — заголовок частично на границе изображения и фона, основной CTA ниже перекрытия. Проверить cursor lifecycle/reduced-motion и композицию первого экрана, не удалять protected effects автоматически. |
-| VIS-06 | P2 | TODO | No-JS desktop кадры имеют светлую оболочку при dark browser preference; Canon сохраняет тёмный art direction. Проверить intentional SSR fallback, не классифицировать как регрессию без product contract. |
+| VIS-05 | P1 | ACTIVE | Desktop gallery: заметный золотой след курсора; mobile hero — заголовок частично на границе изображения и фона, основной CTA ниже перекрытия. Проверить cursor lifecycle/reduced-motion и композицию первого экрана, не удалять protected effects автоматически. |
+| VIS-06 | P2 | ACTIVE | No-JS desktop кадры имеют светлую оболочку при dark browser preference; Canon сохраняет тёмный art direction. Проверить intentional SSR fallback, не классифицировать как регрессию без product contract. |
 
 VIS-01/03: изменения только в проверках, не исправление runtime. CI пока не подтверждён; не присваивать DONE. VIS-02/04/05/06 требуют точных reproductions и owner visual approval; не переносить все идеи в отдельные PR без необходимости.
 
@@ -105,6 +105,15 @@ VIS-01/03: изменения только в проверках, не испр�
 **Дополнительные подтверждённые source leads:** Cursor.tsx рендерит #cursorAim в SSR, global.css задаёт fixed top:0,left:0, translate(-50%,-50%) и display:flex без явного default-hidden в показанном блоке. Проверить видимую четверть кольца в no-JS/до первого pointer move/reduced-motion; исправить жизненный цикл эффекта, а не удалить gold-spark cursor. VIS-05. Сопоставить screenshot before/after с сохранением keyboard focus. VIS-04 включает microtype 7.5–10px (не автоматически WCAG fail). VIS-06 — не менять SSR theme до проверки contract.
 
 **Порядок:** сначала доказать settled preview/no-JS image, устранить unintended cursor fragment и hero seams/contrast при подтверждении на свежем HEAD; затем consent overlap и оптические улучшения. Принимать сравнительные кадры с consent untouched/denied/granted, обеими темами, resting/focus/hover, top и section boundaries, mobile/tablet/desktop. Статические кадры не доказывают smooth scrolling, motion timing, layout shifts, tab order, actual tap targets или соответствие WCAG; нужны targeted existing browser checks. W04 — review only, runtime не изменён.
+
+### W05 — первая корректирующая волна (2026-12-07)
+
+Один существующий PR #85; три узких runtime corrections, без изменения структуры/арт-дирекции:
+
+- VIS-05 / VIS-06 — cursor overlays hidden by default; native cursor preserved until actual mousemove; aim positioned before reveal; cleanup clears canvas; no initial animation frame. Сохраняются trail, easing, размеры, эффекты букв. Добавлен first-pointer/no-JS browser witness. Reduced-motion / pointer-leave / dynamic device mode — отдельная проверка, не объявлять закрытыми.
+- VIS-05 — Pâtisserie на тёмной фотографии получает существующую dark-hero палитру и в light theme; CSS resting color и JS per-letter palette согласованы. Остальная light theme без изменений. Existing theme toggle test теперь проверяет равенство hero color после переключения; fresh rendered contrast/hover comparison ещё требуется.
+- VIS-05 (Canon hero seam) — explicit radial mask radii обеспечивают нулевую альфу на верхней, нижней и левой границах media plane. Сохраняются Ispahan, размер и положение, opacity, filters и заголовки. Приёмка: screenshot на 1440/1680, tablet, no-JS, comparison с baseline; проверить что десерт не потерял фактуру.
+- MS-00 остаётся HOLD: registry DNS blocked в hosted shell, CI предыдущего HEAD queued, dependency blocker не обойдён. Полноценный site build/browser result и owner visual approval обязательны до DONE/merge. Локальный изолированный CSS probe (если выполнен) не равен полной приёмке сайта.
 
 ## Визуальный контракт владельца
 

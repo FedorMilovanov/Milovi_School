@@ -591,6 +591,10 @@ a {
   html.cursor-effects-enabled body,
   html.cursor-effects-enabled * { cursor: none !important; }
 }
+/* SSR, hydration and non-pointer users must never see the decorative ring. */
+#cursorCanvas, #cursorAim { visibility: hidden; }
+html.cursor-effects-enabled #cursorCanvas,
+html.cursor-effects-enabled #cursorAim { visibility: visible; }
 #cursorCanvas {
   position: fixed;
   inset: 0;
@@ -692,8 +696,7 @@ a {
   color: #6da8e2;
   margin-top: -0.04em;
 }
-.dark .hero-h1-lux .hero-line-2 { color: #6da8e2; }
-:root:not(.dark) .hero-h1-lux .hero-line-2 { color: #2f5f94; }
+/* Hero photo stays dark in both themes; inherit the same local blue. */
 
 /* ── 3. INTERACTIVE TEXT (group glow по близости курсора) ───────────────── */
 /* Управляется через CSS-переменную --wave-alpha (Cursor.tsx). */
