@@ -371,7 +371,7 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
                           <span className="gallery-card-meta">
                             {article.readTime} мин чтения
                           </span>
-                          <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[rgba(255,255,255,0.2)] transition-all duration-300 group-hover:border-[var(--gold-pale)] group-hover:bg-[var(--gold-pale)]">
+                          <span aria-hidden="true" className="gallery-card-arrow flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[rgba(255,255,255,0.2)] transition-all duration-300 group-hover:border-[var(--gold-pale)] group-hover:bg-[var(--gold-pale)]">
                             <svg className="h-2.5 w-2.5 stroke-white transition-[stroke] duration-300 group-hover:stroke-[var(--ink)]" fill="none" viewBox="0 0 24 24" strokeWidth={2}>
                               <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                             </svg>

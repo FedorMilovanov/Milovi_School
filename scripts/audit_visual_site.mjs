@@ -251,6 +251,16 @@ await check('materials desktop: card article links are unique', async () => {
   const hrefs = await desktopCards.evaluateAll((cards) => cards.map((card) => card.getAttribute('href')).filter(Boolean))
   assert.equal(new Set(hrefs).size, hrefs.length)
 })
+await check('materials desktop: each decorative card arrow is excluded from accessibility and is not interactive', async () => {
+  const states = await desktopCards.evaluateAll((cards) => cards.map((card) => {
+    const arrows = card.querySelectorAll('.gallery-card-arrow')
+    const arrow = arrows[0]
+    return arrows.length === 1 && arrow.getAttribute('aria-hidden') === 'true' &&
+      !arrow.matches('a, button, [tabindex], [role="button"]') &&
+      !arrow.querySelector('a, button, [tabindex], [role="button"]')
+  }))
+  assert.ok(states.length > 0 && states.every(Boolean), JSON.stringify(states))
+})
 await check('materials desktop: first twelve card images decode', async () => {
   for (let index = 0; index < 12; index += 1) await desktopCards.nth(index).scrollIntoViewIfNeeded()
   await desktop.page.waitForTimeout(500)
