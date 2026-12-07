@@ -511,7 +511,19 @@ await check('home mobile: theme and search remain functional from compact menu',
   await menu.waitFor({ state: 'visible' })
   const before = await mobile.page.locator('html').getAttribute('class')
   await menu.getByRole('button', { name: /Переключить на/ }).click()
-  await mobile.page.waitForFunction((previous) => document.documentElement.className !== previous, before)
+  await mobile.page.waitForFunction(() => {
+    const panel = document.querySelector('#mobile-navigation-menu')
+    const header = document.querySelector('.site-header-shell header')
+    const root = getComputedStyle(document.documentElement)
+    return !document.documentElement.classList.contains('dark') && panel && header &&
+      getComputedStyle(panel).opacity === '1' &&
+      getComputedStyle(panel).backgroundColor === root.backgroundColor &&
+      getComputedStyle(header).backgroundColor === root.backgroundColor
+  })
+  await mobile.page.evaluate(async () => {
+    await document.fonts.ready
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  })
   assert.ok(await menu.isVisible())
   await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'home-mobile-menu-light.png'), fullPage: false })
   await menu.getByRole('button', { name: /Переключить на/ }).click()
@@ -543,7 +555,38 @@ await check('home mobile: bottom navigation targets are at least 44px high', asy
   const nav = mobile.page.getByRole('navigation', { name: 'Основная навигация' })
   assert.equal(await nav.locator('a, button').evaluateAll((items) => items.filter((item) => item.getBoundingClientRect().height < 44).length), 0)
 })
+await check('home mobile: bottom labels use legible UI type and fit narrow cells', async () => {
+  const labels = await mobile.page.locator('.mobile-app-label').evaluateAll((nodes) => nodes.map((node) => ({
+    family: getComputedStyle(node).fontFamily, size: getComputedStyle(node).fontSize, width: node.getBoundingClientRect().width, parentWidth: node.closest('.mobile-app-tab').getBoundingClientRect().width
+  })))
+  assert.equal(labels.length, 5)
+  assert.ok(labels.every((label) => label.family.includes('system-ui') && label.size === '11px' && label.width <= label.parentWidth + 1), JSON.stringify(labels))
+})
 await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'home-mobile.png'), fullPage: false })
+await check('home mobile: archive and about navigation agree across header and app bar', async () => {
+  for (const [label, hash] of [['Архив', '#categories'], ['О проекте', '#about']]) {
+    await mobileBanner.getByRole('button', { name: 'Открыть меню' }).click()
+    const menu = mobile.page.getByRole('dialog', { name: 'Навигационное меню' })
+    await menu.getByRole('link', { name: label, exact: true }).click()
+    await menu.waitFor({ state: 'detached' })
+    await mobile.page.waitForFunction((expected) => window.location.hash === expected, hash)
+    const active = mobile.page.locator('.mobile-app-bar [aria-current="location"]')
+    // The existing scroll-direction contract may temporarily hide the bar.
+    await mobile.page.waitForTimeout(650)
+    await mobile.page.evaluate(() => window.scrollBy(0, -30))
+    await active.waitFor({ state: 'attached' })
+    assert.equal(await active.getAttribute('aria-label'), label)
+    await mobileBanner.getByRole('button', { name: 'Открыть меню' }).click()
+    assert.equal(await menu.locator('[aria-current="location"]').innerText(), label)
+    await menu.getByRole('button', { name: 'Закрыть меню' }).click()
+    await menu.waitFor({ state: 'detached' })
+  }
+  await mobileBanner.getByRole('button', { name: 'Открыть меню' }).click()
+  const menu = mobile.page.getByRole('dialog', { name: 'Навигационное меню' })
+  await menu.getByRole('link', { name: 'Главная', exact: true }).click()
+  await menu.waitFor({ state: 'detached' })
+  await mobile.page.waitForFunction(() => window.location.hash === '')
+})
 
 await mobile.page.goto(`${BASE_URL}/materials/`, { waitUntil: 'networkidle' })
 await mobile.page.waitForTimeout(350)

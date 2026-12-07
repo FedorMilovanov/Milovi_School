@@ -30,14 +30,15 @@ interface HeaderProps {
   onGoArticles: () => void
   onGoAbout: () => void
   onOpenCommand: () => void
+  activeHomeDestination?: '/' | '/#categories' | '/#about'
 }
 
-export default function Header({ theme, onToggleTheme, onGoHome, onGoCategories, onGoArticles, onGoAbout, onOpenCommand }: HeaderProps) {
+export default function Header({ theme, onToggleTheme, onGoHome, onGoCategories, onGoArticles, onGoAbout, onOpenCommand, activeHomeDestination }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mobileCurrent, setMobileCurrent] = useState('')
   const openMobileMenu = () => {
-    setMobileCurrent(currentMenuDestination())
+    setMobileCurrent(activeHomeDestination ?? currentMenuDestination())
     setMobileMenuOpen(true)
   }
   const mobileMenuRef = useRef<HTMLDivElement>(null)
@@ -196,10 +197,10 @@ export default function Header({ theme, onToggleTheme, onGoHome, onGoCategories,
                       setMobileMenuOpen(false)
                       // Native links keep new-tab behavior and canonical destinations.
                       // For same-document anchors, restore scrolling before moving.
-                      if (window.location.pathname === '/' && href.startsWith('/#')) {
+                      if (window.location.pathname === '/' && (href === '/' || href.startsWith('/#'))) {
                         event.preventDefault()
-                        window.history.pushState(null, '', href)
-                        requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(href.slice(2))?.scrollIntoView({ block: 'start', behavior: shouldReduce ? 'auto' : 'smooth' })))
+                        const action = href === '/' ? onGoHome : href === '/#categories' ? onGoCategories : onGoAbout
+                        requestAnimationFrame(() => requestAnimationFrame(action))
                       }
                     }}
                   >

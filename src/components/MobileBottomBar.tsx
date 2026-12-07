@@ -70,7 +70,7 @@ export default function MobileBottomBar({ onGoHome, onGoCategories, onGoArticles
                 const content = <>
                   {active && <motion.span layoutId={reduceMotion ? undefined : 'mobile-active-pill'} className="absolute inset-x-0.5 inset-y-0 rounded-[10px] bg-stone-950/5 dark:bg-amber-100/10" aria-hidden="true" />}
                   <span className="relative"><Icon id={tab.id} active={active} /></span>
-                  <span className={`relative text-[11px] leading-tight font-medium tracking-normal transition ${active ? 'text-stone-950 dark:text-amber-100' : 'text-stone-500 dark:text-stone-400'}`}>{tab.label}</span>
+                  <span className={`mobile-app-label relative text-[11px] leading-tight font-medium tracking-normal transition ${active ? 'text-stone-950 dark:text-amber-100' : 'text-stone-500 dark:text-stone-400'}`}>{tab.label}</span>
                 </>
                 const className = 'mobile-app-tab relative flex min-h-12 min-w-0 w-full flex-col justify-center items-center gap-1 py-1 text-center transition active:scale-95'
                 return tab.id === 'search' ? (
@@ -80,7 +80,7 @@ export default function MobileBottomBar({ onGoHome, onGoCategories, onGoArticles
                     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
                     event.preventDefault()
                     actionById[tab.id]()
-                  }} className={className} aria-current={active ? 'page' : undefined} aria-label={ariaLabel}>{content}</a>
+                  }} className={className} aria-current={active ? (tab.id === 'archive' || tab.id === 'about' ? 'location' : 'page') : undefined} aria-label={ariaLabel}>{content}</a>
                 )
               })}
             </div>

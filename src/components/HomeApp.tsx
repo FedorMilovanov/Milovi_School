@@ -61,6 +61,17 @@ export default function HomeApp({ articles }: HomeAppProps) {
   }, [articles])
 
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
+  const [activeSection, setActiveSection] = useState<'home' | 'archive' | 'about'>('home')
+  useEffect(() => {
+    const sync = () => {
+      const hash = window.location.hash
+      setActiveSection(hash === '#about' ? 'about' : hash === '#categories' || hash === '#archive' || new URLSearchParams(window.location.search).has('q') ? 'archive' : 'home')
+    }
+    sync()
+    window.addEventListener('hashchange', sync)
+    window.addEventListener('popstate', sync)
+    return () => { window.removeEventListener('hashchange', sync); window.removeEventListener('popstate', sync) }
+  }, [])
 
   const [commandOpen, setCommandOpen] = useState(false)
   const commandOpenRef = useRef(false)
@@ -120,11 +131,12 @@ export default function HomeApp({ articles }: HomeAppProps) {
     if (query.trim()) params.set('q', query)
     else params.delete('q')
     const qs = params.toString()
-    window.history.replaceState({}, '', qs ? `?${qs}` : window.location.pathname)
+    window.history.replaceState({}, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`)
   }, [])
 
   const handleSelectCategory = useCallback((id: string | null) => {
     setSelectedCategory(id)
+    setActiveSection('archive')
     setSearchQuery('')
     syncUrlQuery('')
     window.setTimeout(() => {
@@ -170,6 +182,8 @@ export default function HomeApp({ articles }: HomeAppProps) {
   }, [syncUrlQuery])
 
   const goHome = useCallback(() => {
+    setActiveSection('home')
+    if (window.location.hash) window.history.pushState(null, '', `${window.location.pathname}${window.location.search}`)
     setSelectedCategory(null)
     setSearchQuery('')
     syncUrlQuery('')
@@ -177,6 +191,11 @@ export default function HomeApp({ articles }: HomeAppProps) {
   }, [syncUrlQuery])
 
   const scrollToSection = useCallback((id: string) => {
+    if (id === 'categories' || id === 'archive' || id === 'about') {
+      setActiveSection(id === 'about' ? 'about' : 'archive')
+      const hash = `#${id}`
+      if (window.location.hash !== hash) window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${hash}`)
+    }
     window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0)
   }, [])
 
@@ -211,13 +230,14 @@ export default function HomeApp({ articles }: HomeAppProps) {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
-  const activeSection: 'home' | 'archive' | 'articles' = selectedCategory ? 'archive' : 'home'
+  const activeHomeDestination = activeSection === 'archive' ? '/#categories' : activeSection === 'about' ? '/#about' : '/'
 
   return (
     <div className="min-h-screen bg-[var(--bg-main)] transition-colors dark:bg-stone-950">
       <ErrorBoundary>
         <Header
           theme={theme}
+          activeHomeDestination={activeHomeDestination}
           onToggleTheme={toggleTheme}
           onGoHome={goHome}
           onGoCategories={() => scrollToSection('categories')}
