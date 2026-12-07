@@ -426,21 +426,27 @@ await check('home mobile: menu opens as modal dialog', async () => {
   assert.equal(await dialog.getAttribute('aria-modal'), 'true')
 })
 await check('home mobile: open menu locks body scroll', async () => assert.equal(await mobile.page.locator('body').evaluate((body) => body.style.overflow), 'hidden'))
-await check('home mobile: menu is a complete independent navigation scene', async () => {
+await check('home mobile: compact menu preserves application context and header actions', async () => {
   await mobile.page.waitForTimeout(260)
   const menu = mobile.page.getByRole('dialog', { name: 'Навигационное меню' })
-  const box = await menu.boundingBox()
+  const panel = menu.locator('#mobile-navigation-menu')
+  const box = await panel.boundingBox()
+  const banner = await mobileBanner.boundingBox()
   assertInside(box, 390, 844)
-  assert.ok(box.width >= 388 && box.height >= 842, JSON.stringify(box))
-  assert.equal(await menu.getByRole('link').count(), 6)
+  assert.ok(banner && Math.abs(box.y - (banner.y + banner.height)) <= 2 && box.height < 500, JSON.stringify({ box, banner }))
+  assert.equal(await panel.getByRole('link').count(), 6)
+  assert.equal(await menu.getByRole('button', { name: 'Открыть поиск' }).count(), 1)
+  assert.equal(await menu.getByRole('button', { name: /Переключить на/ }).count(), 1)
   assert.equal(await menu.getByRole('button', { name: 'Закрыть меню' }).count(), 1)
   assert.equal(await menu.locator('[aria-current="page"]').innerText(), 'Главная')
-  assert.equal(await mobile.page.locator('nav[aria-label="Основная навигация"]').isVisible(), false)
-  assert.equal(await mobileBanner.evaluate((node) => Boolean(node.closest('[inert]'))), true)
+  const bottom = mobile.page.locator('nav[aria-label="Основная навигация"]')
+  assert.equal(await bottom.isVisible(), true)
+  assert.equal(await bottom.evaluate((node) => Boolean(node.closest('[inert]'))), true)
+  assert.equal(await mobileBanner.evaluate((node) => Boolean(node.closest('[inert]'))), false)
 })
 await check('home mobile: all navigation targets provide 44px touch targets', async () => {
   const menu = mobile.page.getByRole('dialog', { name: 'Навигационное меню' })
-  assert.equal(await menu.locator('a, button').evaluateAll((items) => items.filter((item) => {
+  assert.equal(await menu.locator('#mobile-navigation-menu a, header button').evaluateAll((items) => items.filter((item) => {
     const rect = item.getBoundingClientRect()
     return rect.height < 43.5 || rect.width < 43.5
   }).length), 0)
@@ -449,11 +455,12 @@ await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'home-mobile-menu.png
 await check('home mobile: menu traps focus and visible close works', async () => {
   const menu = mobile.page.getByRole('dialog', { name: 'Навигационное меню' })
   const close = menu.getByRole('button', { name: 'Закрыть меню' })
-  await close.focus()
+  const first = menu.locator('header a:visible').first()
+  await first.focus()
   await mobile.page.keyboard.press('Shift+Tab')
   assert.equal(await menu.getByRole('link', { name: 'Конфиденциальность' }).evaluate((node) => node === document.activeElement), true)
   await mobile.page.keyboard.press('Tab')
-  assert.equal(await close.evaluate((node) => node === document.activeElement), true)
+  assert.equal(await first.evaluate((node) => node === document.activeElement), true)
   await close.click()
   await menu.waitFor({ state: 'detached' })
   assert.equal(await mobileBanner.getByRole('button', { name: 'Открыть меню' }).evaluate((node) => node === document.activeElement), true)
@@ -465,13 +472,15 @@ await check('home mobile: menu fits narrow and short viewports', async () => {
   const menu = mobile.page.getByRole('dialog', { name: 'Навигационное меню' })
   await menu.waitFor({ state: 'visible' })
   try {
-    for (const [width, height] of [[320, 568], [360, 640], [844, 390]]) {
+    for (const [width, height] of [[320, 568], [360, 640], [667, 375], [844, 390]]) {
       await mobile.page.setViewportSize({ width, height })
       await mobile.page.waitForTimeout(250)
-      assertInside(await menu.boundingBox(), width, height)
-      const geometry = await menu.evaluate((node) => ({ scrollWidth: node.scrollWidth, clientWidth: node.clientWidth }))
+      const panel = menu.locator('#mobile-navigation-menu')
+      assertInside(await panel.boundingBox(), width, height)
+      const geometry = await panel.evaluate((node) => ({ scrollWidth: node.scrollWidth, clientWidth: node.clientWidth, scrollHeight: node.scrollHeight, clientHeight: node.clientHeight }))
       assert.ok(geometry.scrollWidth <= geometry.clientWidth + 2, JSON.stringify(geometry))
-      await menu.getByRole('link', { name: 'Конфиденциальность' }).scrollIntoViewIfNeeded()
+      if (width >= 560) assert.ok(geometry.scrollHeight <= geometry.clientHeight + 2, JSON.stringify(geometry))
+      await panel.evaluate((node) => { node.scrollTop = 0 })
       await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, `home-mobile-menu-${width}.png`), fullPage: false })
       await menu.getByRole('button', { name: 'Закрыть меню' }).scrollIntoViewIfNeeded()
     }
@@ -480,6 +489,16 @@ await check('home mobile: menu fits narrow and short viewports', async () => {
   }
   await mobile.page.keyboard.press('Escape')
   await menu.waitFor({ state: 'detached' })
+  assert.notEqual(await mobile.page.locator('body').evaluate((body) => body.style.overflow), 'hidden')
+})
+await check('home mobile: tapping outside compact menu dismisses it without navigating', async () => {
+  await mobileBanner.getByRole('button', { name: 'Открыть меню' }).click()
+  const panel = mobile.page.locator('#mobile-navigation-menu')
+  await panel.waitFor({ state: 'visible' })
+  const box = await panel.boundingBox()
+  assert.ok(box && box.y + box.height < 800)
+  await mobile.page.mouse.click(195, box.y + box.height + 16)
+  await panel.waitFor({ state: 'detached' })
   assert.notEqual(await mobile.page.locator('body').evaluate((body) => body.style.overflow), 'hidden')
 })
 await check('home mobile: search palette fits viewport and closes with Escape', async () => {

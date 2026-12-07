@@ -493,44 +493,27 @@ a {
     border-color: var(--text-accent);
     color: var(--text-primary);
   }
+  .site-header-shell[aria-modal="true"] header { background: var(--bg-main); backdrop-filter: none; }
+  .mobile-menu-backdrop { background: rgba(0, 0, 0, .40); touch-action: none; }
   .mobile-menu-scene {
     box-sizing: border-box;
+    max-height: calc(100dvh - var(--header-height) - 2px);
     overflow-y: auto;
     overscroll-behavior: contain;
     padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-bottom: 1px solid var(--border-lux);
+    border-radius: 0 0 16px 16px;
     background: var(--bg-main);
     color: var(--text-primary);
+    box-shadow: 0 18px 40px rgba(0,0,0,.24);
   }
-  .mobile-menu-top {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: var(--header-height);
-    padding: max(16px, env(safe-area-inset-top)) 16px 16px;
-    border-bottom: 1px solid var(--border-subtle);
-    background: var(--bg-main);
-  }
-  .mobile-menu-brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-    font: 600 1.1rem/1.2 var(--font-serif);
-    letter-spacing: -.04em;
-  }
-  .mobile-menu-brand img { flex: none; border-radius: 3px; }
-  .mobile-menu-close { display: grid; place-items: center; flex: none; width: 44px; height: 44px; }
-  .mobile-menu-content { width: min(100% - 32px, 560px); margin-inline: auto; padding-block: 28px 24px; }
+  .mobile-menu-content { width: min(100% - 32px, 560px); margin-inline: auto; padding-block: 16px 12px; }
   .mobile-menu-kicker {
     font: 500 10px/1.5 var(--font-mono);
     letter-spacing: .14em;
     text-transform: uppercase;
     color: var(--text-muted);
-    margin-bottom: 14px;
+    margin-bottom: 8px;
   }
   .mobile-menu-primary { border-top: 1px solid var(--border-subtle); }
   .mobile-menu-link {
@@ -539,8 +522,8 @@ a {
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    min-height: 60px;
-    padding: 10px 12px;
+    min-height: 50px;
+    padding: 8px 12px;
     border-bottom: 1px solid var(--border-subtle);
     font: 500 clamp(22px, 6vw, 26px)/1.2 var(--font-serif);
     text-decoration: none;
@@ -549,12 +532,12 @@ a {
   }
   .mobile-menu-link svg { flex: none; color: var(--text-muted); }
   .mobile-menu-link[aria-current] {
-    background: color-mix(in srgb, var(--accent-gold) 8%, transparent);
+    background: color-mix(in srgb, var(--accent-gold) 5%, transparent);
     color: var(--text-accent);
     box-shadow: inset 2px 0 var(--text-accent);
   }
   .mobile-menu-link[aria-current] svg { color: var(--text-accent); }
-  .mobile-menu-utility { padding-top: 20px; }
+  .mobile-menu-utility { padding-top: 6px; }
   .mobile-menu-utility a {
     display: flex;
     align-items: center;
@@ -566,9 +549,24 @@ a {
     text-decoration: none;
   }
   .mobile-menu-utility a[aria-current] { color: var(--text-accent); }
-  html:has(#mobile-navigation-menu) nav[aria-label="Основная навигация"],
-  html:has(#mobile-navigation-menu) .prs-consent[inert],
-  html:has(#mobile-navigation-menu) .prs-consent-settings[inert] { visibility: hidden; }
+  html:has(.site-header-shell[aria-modal="true"]) .prs-consent[inert],
+  html:has(.site-header-shell[aria-modal="true"]) .prs-consent-settings[inert] { visibility: hidden; }
+  .mobile-app-bar { bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
+  .mobile-app-tab:focus-visible { outline: 2px solid var(--text-accent); outline-offset: -2px; box-shadow: none; border-radius: 10px; }
+}
+@media (min-width: 560px) and (max-width: 1023px) and (max-height: 500px) {
+  .mobile-menu-content { width: min(100% - 48px, 720px); padding-block: 10px 10px; }
+  .mobile-menu-primary {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(44px, auto));
+    column-gap: 24px;
+  }
+  .mobile-menu-link { min-height: 44px; font-size: 22px; padding-block: 6px; }
+  .mobile-menu-utility { padding-top: 0; align-self: stretch; }
+  .mobile-menu-utility a { height: 100%; gap: 12px; justify-content: flex-start; }
+
 }
 @media (max-width: 1023px) and (hover: hover) and (pointer: fine) {
   .site-header-action:hover, .mobile-menu-link:hover {
