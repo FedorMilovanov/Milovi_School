@@ -573,6 +573,8 @@ a {
 }
 @media (max-width: 360px) {
   .mobile-app-bar { inset-inline: max(8px, env(safe-area-inset-left, 0px)) max(8px, env(safe-area-inset-right, 0px)); }
+  /* Give the longest Russian label enough space without shrinking type. */
+  .mobile-app-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.2fr) minmax(0, 1fr); }
   .site-header-shell .logo-text-lux > span:first-child {
     white-space: normal;
     overflow: visible;
