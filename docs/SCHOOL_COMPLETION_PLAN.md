@@ -161,6 +161,12 @@ VIS-01/03: изменения только в проверках, не испр�
 - VIS-04 capture clean mobile matrix after actual denial and reset focus, preserving original screenshot and all earlier tests. No further Canon design modification.
 - MS-00 technical gates passed at W11; W12 candidate must independently pass before owner approval and merge. Production/live proof still open. No new PR, dependencies, gate weakening or RDC.
 
+### W13 — owner-requested consent button refinement (2026-12-07)
+
+- Owner rejected pill-shaped bold consent buttons and the double external focus ring. Actual CSS change only, not generated concept: 10px radius, warm matte surface, muted single border, medium-weight 14px UI typography, equal treatment of grant/deny; single inset 2px focus outline replaces global outer ring and shadow only for these buttons. Keep actual first-button focus, 44px minimum targets, hover/active/reduced-motion/forced-colors states, existing privacy behavior and panel geometry. No change to other site buttons or font loading.
+- Existing mobile audit verifies equal visual styling and single keyboard focus contour; retain all geometry/deny checks and real before/after screenshots. Full actual browser acceptance pending new HEAD.
+- W12 607d9d05 Gallery, Deep polish, Canon gateway, hygiene PASS; main CI failed strict source links, not layout. Do not waive strict link gate. Preserve W11 4cf7406a as fully green rollback.
+
 ## Визуальный контракт владельца
 
 - До реализации значимой переработки показать **реальный baseline** (URL, SHA если известен, viewport, theme), а затем отдельно явно маркированный концепт/preview. Не выдавать референсы/генерированные макеты за сайт. Не менять фирменный dark-first, premium hover и native MPA автоматически.

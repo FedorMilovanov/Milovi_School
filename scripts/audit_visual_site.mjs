@@ -366,6 +366,19 @@ await check('home mobile: first-visit consent is compact and offers equal-sized 
     await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, name), fullPage: false })
   }
   await captureConsent('home-mobile-consent-first-visit.png')
+  const choices = panel.getByRole('button')
+  const styles = await choices.evaluateAll((buttons) => buttons.map((button) => {
+    const style = getComputedStyle(button)
+    return { background: style.backgroundImage, color: style.color, radius: style.borderRadius, weight: style.fontWeight, shadow: style.boxShadow }
+  }))
+  assert.equal(styles.length, 2)
+  assert.deepEqual(styles[0], styles[1], 'Both consent choices must have equal visual weight')
+  await choices.first().focus()
+  const focusStyle = await choices.first().evaluate((button) => {
+    const style = getComputedStyle(button)
+    return { width: style.outlineWidth, offset: style.outlineOffset, shadow: style.boxShadow, outline: style.outlineStyle }
+  })
+  assert.deepEqual(focusStyle, { width: '2px', offset: '-2px', shadow: 'none', outline: 'solid' })
   try {
     for (const [width, height] of [[390, 844], [320, 568], [844, 390]]) {
       await mobile.page.setViewportSize({ width, height })
