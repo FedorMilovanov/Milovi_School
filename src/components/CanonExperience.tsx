@@ -158,6 +158,7 @@ function CanonWorkCard({ work, article }: { work: CanonWork; article?: CanonDoss
     <article
       id={`canon-${work.id}`}
       data-canon-order={work.order}
+      data-canon-grid-row={work.gridRow}
       className={`canon-work ${work.isAnchor ? 'canon-work-anchor' : ''} has-media`}
       style={gridStyle}
     >

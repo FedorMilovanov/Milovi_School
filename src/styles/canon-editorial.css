@@ -37,7 +37,7 @@
 }
 
 .canon-work-dossier {
-  margin: 1.15rem 0 0 42px;
+  margin: 1.15rem 0 0 var(--canon-work-text-inset);
   padding: 1rem 0 0;
   border-top: 1px solid rgba(230, 207, 169, 0.08);
 }
@@ -83,10 +83,6 @@
 }
 
 @media (max-width: 540px) {
-  .canon-work-dossier {
-    margin-left: 34px;
-  }
-
   .canon-work-excerpt {
     font-size: 0.98rem;
     line-height: 1.56;

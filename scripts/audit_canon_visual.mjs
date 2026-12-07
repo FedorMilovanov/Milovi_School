@@ -145,6 +145,28 @@ await check('desktop: works do not geometrically overlap inside an act', async (
     }
   }
 })
+await check('desktop: work titles and supporting text share one optical axis', async () => {
+  const offsets = await desktop.page.locator('.canon-work').evaluateAll((works) => works.map((work) => {
+    const title = work.querySelector('.canon-work-name').getBoundingClientRect().left
+    const children = [...work.querySelectorAll('.canon-work-curator, .canon-work-dossier, .canon-work-techniques, .canon-work-footer-row')]
+    return children.map((child) => Math.abs(child.getBoundingClientRect().left - title))
+  }))
+  assert.ok(offsets.every((values) => values.length > 0 && values.every((offset) => offset <= 2)), JSON.stringify(offsets))
+})
+await check('desktop: equal Territoire cards share one closing baseline', async () => {
+  await desktop.page.evaluate(() => globalThis.document.fonts.ready)
+  const peers = desktop.page.locator('#canon-act-territoire .canon-work[data-canon-grid-row="1"]:not(.canon-work-anchor)')
+  assert.equal(await peers.count(), 3)
+  const geometry = await peers.evaluateAll((works) => works.map((work) => ({
+    top: work.getBoundingClientRect().top,
+    imageBottom: work.querySelector('.canon-work-media').getBoundingClientRect().bottom,
+    footerBottom: work.querySelector('.canon-work-footer-row').getBoundingClientRect().bottom,
+  })))
+  for (const key of ['top', 'imageBottom', 'footerBottom']) {
+    const values = geometry.map((item) => item[key])
+    assert.ok(Math.max(...values) - Math.min(...values) <= 2, JSON.stringify(geometry))
+  }
+})
 await check('desktop: all 15 works use the dedicated Canon media pack', async () => {
   const images = desktop.page.locator('.canon-work .canon-work-image')
   const catalogue = desktop.page.locator('.canon-work .canon-catalogue-plate')
@@ -173,10 +195,14 @@ await check('desktop: Technique Index has 8 rows, 15 headers and 21 active marks
   assert.equal(await desktop.page.locator('.canon-technique-work-head').count(), 15)
   assert.equal(await desktop.page.locator('.canon-technique-cell.is-active').count(), 21)
 })
-await check('desktop: Technique Index exposes only 15 keyboard navigation links', async () => {
+await check('desktop: Technique Index has 15 navigation links and one named keyboard scroll region', async () => {
   assert.equal(await desktop.page.locator('.canon-technique-index a').count(), 15)
   assert.equal(await desktop.page.locator('a.canon-technique-cell').count(), 0)
-  assert.equal(await desktop.page.locator('.canon-technique-index [tabindex]').count(), 0)
+  assert.equal(await desktop.page.locator('.canon-technique-index [tabindex]').count(), 1)
+  const region = desktop.page.getByRole('region', { name: 'Матрица техник Le Canon Sucré' })
+  assert.equal(await region.getAttribute('tabindex'), '0')
+  await region.focus()
+  assert.equal(await region.evaluate((node) => node === globalThis.document.activeElement), true)
 })
 await check('desktop: Technique Index fits its own viewport without inner horizontal scrolling', async () => {
   const state = await desktop.page.locator('.canon-technique-scroll').evaluate((node) => ({
@@ -307,7 +333,7 @@ await check('mobile: Technique Index uses contained horizontal scrolling', async
     const labels = [...node.querySelectorAll('.canon-technique-corner, .canon-technique-label')]
     return labels.map((label) => ({
       offset: label.getBoundingClientRect().left - left,
-      position: getComputedStyle(label).position,
+      position: globalThis.getComputedStyle(label).position,
       scrollWidth: label.scrollWidth,
       clientWidth: label.clientWidth,
     }))
