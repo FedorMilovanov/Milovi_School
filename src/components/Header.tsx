@@ -22,6 +22,10 @@ function currentMenuDestination(): string {
   return pathname
 }
 
+function MenuChevron() {
+  return <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}><path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+}
+
 interface HeaderProps {
   theme: Theme
   onToggleTheme: () => void
@@ -205,11 +209,11 @@ export default function Header({ theme, onToggleTheme, onGoHome, onGoCategories,
                     }}
                   >
                     <span>{label}</span>
-                    <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}><path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    <MenuChevron />
                   </a>
                 ))}
                 <div className="mobile-menu-utility">
-                  <a href="/privacy/" aria-current={mobileCurrent === '/privacy/' ? 'page' : undefined} onClick={() => setMobileMenuOpen(false)}>Конфиденциальность <span aria-hidden="true">›</span></a>
+                  <a href="/privacy/" aria-current={mobileCurrent === '/privacy/' ? 'page' : undefined} onClick={() => setMobileMenuOpen(false)}><span>Конфиденциальность</span><MenuChevron /></a>
                 </div>
               </nav>
             </div>

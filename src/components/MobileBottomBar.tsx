@@ -55,7 +55,7 @@ export default function MobileBottomBar({ onGoHome, onGoCategories, onGoArticles
       {visible && (
         <motion.nav
           aria-label="Основная навигация"
-          className="mobile-app-bar fixed inset-x-3 z-40 md:hidden"
+          className="mobile-app-bar fixed z-40"
           initial={false}
           animate={{ y: 0, opacity: 1 }}
           exit={reduceMotion ? { opacity: 0 } : { y: 32, opacity: 0 }}
@@ -63,7 +63,7 @@ export default function MobileBottomBar({ onGoHome, onGoCategories, onGoArticles
         >
           <div className="relative overflow-hidden rounded-[16px] border border-[var(--border-lux)] bg-[var(--bg-overlay-95)] shadow-xl shadow-black/10 backdrop-blur-xl">
             <div className="h-px w-full bg-gradient-to-r from-transparent via-amber-400/40 to-transparent" />
-            <div className="grid grid-cols-5 items-center justify-items-center p-1.5">
+            <div className="grid grid-cols-5 items-stretch justify-items-center p-1.5">
               {tabs.map((tab) => {
                 const active = tab.id !== 'search' && activeSection === tab.id
                 const ariaLabel = tab.id === 'search' ? 'Открыть поиск' : tab.label

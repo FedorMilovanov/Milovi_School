@@ -365,6 +365,7 @@ await check('home mobile: first-visit consent is compact and offers equal-sized 
     })
     await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, name), fullPage: false })
   }
+  assert.equal(await mobile.page.locator('.mobile-app-bar').isVisible(), false, 'Consent must own the bottom edge without an exposed second frame')
   await captureConsent('home-mobile-consent-first-visit.png')
   const choices = panel.getByRole('button')
   const styles = await choices.evaluateAll((buttons) => buttons.map((button) => {
@@ -402,6 +403,7 @@ await check('home mobile: first-visit consent is compact and offers equal-sized 
   await captureConsent('home-mobile-consent-after-resize.png')
   await panel.getByRole('button', { name: 'Без аналитики' }).click()
   assert.equal(await panel.isVisible(), false)
+  assert.equal(await mobile.page.locator('.mobile-app-bar').isVisible(), true, 'App navigation must return after consent choice')
   assert.equal(await mobile.page.evaluate(() => window.MiloviSchoolConsent.getChoice()), 'denied')
   assert.equal(await mobile.page.locator('script[data-prs-ga], script[data-prs-ym]').count(), 0)
   await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'home-mobile-consent-denied.png'), fullPage: false })
@@ -481,6 +483,7 @@ await check('home mobile: menu fits narrow and short viewports', async () => {
       assert.ok(geometry.scrollWidth <= geometry.clientWidth + 2, JSON.stringify(geometry))
       if (width >= 560) assert.ok(geometry.scrollHeight <= geometry.clientHeight + 2, JSON.stringify(geometry))
       await panel.evaluate((node) => { node.scrollTop = 0 })
+      assert.equal(await mobile.page.locator('.mobile-app-bar').isVisible(), true, `App navigation remains visible behind menu at ${width}×${height}`)
       if (width <= 360) {
         const brand = await mobileBanner.locator('.logo-text-lux > span').first().evaluate((node) => ({ scrollWidth: node.scrollWidth, clientWidth: node.clientWidth }))
         assert.ok(brand.scrollWidth <= brand.clientWidth + 2, JSON.stringify(brand))
@@ -555,12 +558,27 @@ await check('home mobile: bottom navigation targets are at least 44px high', asy
   const nav = mobile.page.getByRole('navigation', { name: 'Основная навигация' })
   assert.equal(await nav.locator('a, button').evaluateAll((items) => items.filter((item) => item.getBoundingClientRect().height < 44).length), 0)
 })
-await check('home mobile: bottom labels use legible UI type and fit narrow cells', async () => {
-  const labels = await mobile.page.locator('.mobile-app-label').evaluateAll((nodes) => nodes.map((node) => ({
-    family: getComputedStyle(node).fontFamily, size: getComputedStyle(node).fontSize, width: node.getBoundingClientRect().width, parentWidth: node.closest('.mobile-app-tab').getBoundingClientRect().width
-  })))
-  assert.equal(labels.length, 5)
-  assert.ok(labels.every((label) => label.family.includes('system-ui') && label.size === '11px' && label.width <= label.parentWidth + 1), JSON.stringify(labels))
+await check('home mobile: bottom labels fit real cells in portrait and touch landscape', async () => {
+  try {
+    for (const [width, height] of [[320, 568], [360, 640], [390, 844], [667, 375], [844, 390]]) {
+      await mobile.page.setViewportSize({ width, height })
+      const bar = mobile.page.locator('.mobile-app-bar')
+      assert.equal(await bar.isVisible(), true)
+      assertInside(await bar.boundingBox(), width, height)
+      const labels = await bar.locator('.mobile-app-label').evaluateAll((nodes) => nodes.map((node) => ({
+        family: getComputedStyle(node).fontFamily, size: getComputedStyle(node).fontSize,
+        width: node.getBoundingClientRect().width, parentWidth: node.closest('.mobile-app-tab').getBoundingClientRect().width,
+        scrollWidth: node.scrollWidth, clientWidth: node.clientWidth,
+        left: node.getBoundingClientRect().left, right: node.getBoundingClientRect().right
+      })))
+      assert.equal(labels.length, 5)
+      assert.ok(labels.every((label) => label.family.includes('system-ui') && label.size === '11px' && label.width <= label.parentWidth - 3 && label.scrollWidth <= label.clientWidth + 1), JSON.stringify(labels))
+      assert.ok(labels.slice(1).every((label, index) => label.left >= labels[index].right + 2), JSON.stringify(labels))
+      await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, `home-mobile-appbar-${width}.png`), fullPage: false })
+    }
+  } finally {
+    await mobile.page.setViewportSize({ width: 390, height: 844 })
+  }
 })
 await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'home-mobile.png'), fullPage: false })
 await check('home mobile: archive and about navigation agree across header and app bar', async () => {
@@ -571,10 +589,8 @@ await check('home mobile: archive and about navigation agree across header and a
     await menu.waitFor({ state: 'detached' })
     await mobile.page.waitForFunction((expected) => window.location.hash === expected, hash)
     const active = mobile.page.locator('.mobile-app-bar [aria-current="location"]')
-    // The existing scroll-direction contract may temporarily hide the bar.
-    await mobile.page.waitForTimeout(650)
-    await mobile.page.evaluate(() => window.scrollBy(0, -30))
-    await active.waitFor({ state: 'attached' })
+    await active.waitFor({ state: 'visible', timeout: 5000 })
+    assert.equal(await mobile.page.locator('.mobile-app-bar').isVisible(), true)
     assert.equal(await active.getAttribute('aria-label'), label)
     await mobileBanner.getByRole('button', { name: 'Открыть меню' }).click()
     assert.equal(await menu.locator('[aria-current="location"]').innerText(), label)

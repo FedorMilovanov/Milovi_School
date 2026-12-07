@@ -22,7 +22,6 @@ import ToastContainer from './Toast'
 import ScrollProgress from './ScrollProgress'
 import ScrollToTop from './ScrollToTop'
 import Cursor from './Cursor'
-import { useChromeVisible } from '../hooks/useScrollDirection'
 import { type ArticleClientMeta } from '../data/types'
 import { categories, NON_CHEF_CATEGORY_IDS } from '../data/categories'
 import { ARTICLE_FUSE_OPTIONS } from '../utils/search'
@@ -107,10 +106,8 @@ export default function HomeApp({ articles }: HomeAppProps) {
     setThemeReady(true)
   }, [])
 
-  // FIX P-2: bottom bar visibility now reads from the shared chrome-visibility
-  // store (single passive scroll listener, rAF-throttled). Previously HomeApp
-  // attached its OWN scroll listener in addition to useScrollProgress'.
-  const barVisible = useChromeVisible()
+  // Primary app navigation is persistent on the home surface. Scroll direction
+  // remains a presentation policy for secondary chrome, not the route controls.
 
   useEffect(() => {
     if (!themeReady) return
@@ -233,7 +230,7 @@ export default function HomeApp({ articles }: HomeAppProps) {
   const activeHomeDestination = activeSection === 'archive' ? '/#categories' : activeSection === 'about' ? '/#about' : '/'
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)] transition-colors dark:bg-stone-950">
+    <div className="home-app-shell min-h-screen bg-[var(--bg-main)] transition-colors dark:bg-stone-950">
       <ErrorBoundary>
         <Header
           theme={theme}
@@ -311,7 +308,6 @@ export default function HomeApp({ articles }: HomeAppProps) {
           onGoArticles={() => { navigateTo('/materials/') }}
           onGoAbout={() => scrollToSection('about')}
           onOpenCommand={() => setCommandOpen(v => !v)}
-          visible={barVisible}
           activeSection={activeSection}
         />
         <UpdateNotification />
