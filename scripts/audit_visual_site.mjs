@@ -481,6 +481,10 @@ await check('home mobile: menu fits narrow and short viewports', async () => {
       assert.ok(geometry.scrollWidth <= geometry.clientWidth + 2, JSON.stringify(geometry))
       if (width >= 560) assert.ok(geometry.scrollHeight <= geometry.clientHeight + 2, JSON.stringify(geometry))
       await panel.evaluate((node) => { node.scrollTop = 0 })
+      if (width <= 360) {
+        const brand = await mobileBanner.locator('.logo-text-lux > span').first().evaluate((node) => ({ scrollWidth: node.scrollWidth, clientWidth: node.clientWidth }))
+        assert.ok(brand.scrollWidth <= brand.clientWidth + 2, JSON.stringify(brand))
+      }
       await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, `home-mobile-menu-${width}.png`), fullPage: false })
       await menu.getByRole('button', { name: 'Закрыть меню' }).scrollIntoViewIfNeeded()
     }
@@ -499,6 +503,26 @@ await check('home mobile: tapping outside compact menu dismisses it without navi
   assert.ok(box && box.y + box.height < 800)
   await mobile.page.mouse.click(195, box.y + box.height + 16)
   await panel.waitFor({ state: 'detached' })
+  assert.notEqual(await mobile.page.locator('body').evaluate((body) => body.style.overflow), 'hidden')
+})
+await check('home mobile: theme and search remain functional from compact menu', async () => {
+  await mobileBanner.getByRole('button', { name: 'Открыть меню' }).click()
+  const menu = mobile.page.getByRole('dialog', { name: 'Навигационное меню' })
+  await menu.waitFor({ state: 'visible' })
+  const before = await mobile.page.locator('html').getAttribute('class')
+  await menu.getByRole('button', { name: /Переключить на/ }).click()
+  await mobile.page.waitForFunction((previous) => document.documentElement.className !== previous, before)
+  assert.ok(await menu.isVisible())
+  await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'home-mobile-menu-light.png'), fullPage: false })
+  await menu.getByRole('button', { name: /Переключить на/ }).click()
+  await mobile.page.waitForFunction((previous) => document.documentElement.className === previous, before)
+  await menu.getByRole('button', { name: 'Открыть поиск' }).click()
+  await menu.waitFor({ state: 'detached' })
+  const search = mobile.page.getByRole('dialog', { name: 'Поиск по материалам' })
+  await search.waitFor({ state: 'visible' })
+  assert.equal(await mobile.page.locator('body').evaluate((body) => body.style.overflow), 'hidden')
+  await mobile.page.keyboard.press('Escape')
+  await search.waitFor({ state: 'detached' })
   assert.notEqual(await mobile.page.locator('body').evaluate((body) => body.style.overflow), 'hidden')
 })
 await check('home mobile: search palette fits viewport and closes with Escape', async () => {

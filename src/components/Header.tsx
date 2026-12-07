@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { useModalFocus } from '../hooks/useModalFocus'
 
 type Theme = 'light' | 'dark'
@@ -177,14 +177,12 @@ export default function Header({ theme, onToggleTheme, onGoHome, onGoCategories,
       </header>
 
       {mobileMenuOpen && <div className="mobile-menu-backdrop fixed inset-0 z-0 lg:hidden" aria-hidden="true" onClick={() => setMobileMenuOpen(false)} />}
-      <AnimatePresence>
-        {mobileMenuOpen && (
+      {mobileMenuOpen && (
           <motion.div
             id="mobile-navigation-menu"
             className="mobile-menu-scene absolute inset-x-0 top-full z-10 lg:hidden"
             initial={shouldReduce ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, pointerEvents: 'none' }}
             transition={shouldReduce ? { duration: 0 } : { duration: 0.16 }}
           >
             <div className="mobile-menu-content">
@@ -215,8 +213,7 @@ export default function Header({ theme, onToggleTheme, onGoHome, onGoCategories,
               </nav>
             </div>
           </motion.div>
-        )}
-      </AnimatePresence>
+      )}
     </div>
   )
 }
