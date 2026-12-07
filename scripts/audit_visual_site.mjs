@@ -255,6 +255,26 @@ await check('materials desktop: read action points to an article', async () => {
   const href = await desktop.page.locator('#gallery-preview').getByRole('link', { name: /Читать материал/ }).getAttribute('href')
   assert.ok(href && /^\/articles\/[^/]+\/$/.test(href), href ?? 'missing href')
 })
+// Keep the immediate post-switch frame: it can expose a genuine loading flash.
+await desktop.page.screenshot({ path: path.join(OUTPUT_DIR, 'materials-desktop-preview-transition.png'), fullPage: false })
+await check('materials desktop: switched preview image decodes and transition settles', async () => {
+  const preview = desktop.page.locator('#gallery-preview')
+  await desktop.page.waitForFunction(() => {
+    const panel = document.querySelector('#gallery-preview')
+    const image = panel?.querySelector('img.gallery-preview-image')
+    if (!panel || !image || !image.complete || !image.naturalWidth || !image.naturalHeight) return false
+    return !panel.getAnimations({ subtree: true }).some((animation) => animation.playState === 'running' || animation.pending)
+  }, null, { timeout: 5000 })
+  const image = preview.locator('img.gallery-preview-image')
+  await image.evaluate((element) => element.decode())
+  const href = await preview.getByRole('link', { name: /Читать материал/ }).getAttribute('href')
+  const matchingCard = await desktopCards.evaluateAll((cards, target) => {
+    const card = cards.find((element) => element.getAttribute('href') === target)
+    return card?.querySelector('img')?.getAttribute('src') ?? null
+  }, href)
+  assert.ok(matchingCard, 'Preview read action has no corresponding gallery card')
+  assert.equal(await image.getAttribute('src'), matchingCard, 'Preview image does not match the selected article')
+})
 await desktop.page.screenshot({ path: path.join(OUTPUT_DIR, 'materials-desktop-preview.png'), fullPage: false })
 await check('materials desktop: Escape closes preview', async () => {
   await desktop.page.keyboard.press('Escape')
@@ -480,6 +500,19 @@ await check('tablet: no browser or network errors', async () => {
     await check(`no-js ${slug}: content text is in the document`, async () =>
       assert.ok(state.words >= minWords, `${state.words} words without JS, expected >= ${minWords}`))
 
+    if (slug === 'history') {
+      // The former no-JS witness contained an empty feature-image region.
+      // Verify the actual rendered asset rather than relying on heading/word counts.
+      await check('no-js history: featured image decodes', async () => {
+        const image = page.locator('main article img').first()
+        await image.waitFor({ state: 'visible', timeout: 5000 })
+        await page.waitForFunction(() => {
+          const image = document.querySelector('main article img')
+          return image?.complete && image.naturalWidth > 0 && image.naturalHeight > 0
+        }, null, { timeout: 5000 })
+        await image.evaluate((element) => element.decode())
+      })
+    }
     await page.screenshot({ path: path.join(OUTPUT_DIR, `nojs-${slug}.png`) })
     await page.close()
   }

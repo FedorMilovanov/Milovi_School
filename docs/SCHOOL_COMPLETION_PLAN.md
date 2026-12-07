@@ -51,6 +51,21 @@ Chiffres: себестоимость/ценообразование, произ�
 
 Techniques: эмульсии, пектины/желирование, сахар/кристаллизация, пены, физика теста, охлаждение/заморозка, активность воды, food safety, масштабирование рецептур. Глубина определяется предметной полнотой, не одинаковым числом статей. История и Canon сохраняются; новые исторические темы только при доказанном редакционном смысле.
 
+## Визуальная приёмка baseline — открытые дефекты (W03, 2026-12-07)
+
+Все 29 PNG из artifact 15245207898 просмотрены; baseline bfbc9b0e, не live/current HEAD. Не считать 174/174 PASS доказательством pixel-quality.
+
+| ID | Приоритет | Статус | Наблюдение / следующий шаг |
+|---|---|---|---|
+| VIS-01 | P1 | ACTIVE | materials-desktop-preview.png: чёрная область фото после смены материала, одновременно выделена другая карточка. Заголовок обрывается внутри scrollable body. Сначала воспроизвести на settled frame; добавлен decode + matching article image witness в существующий visual script, сохранён и переходный кадр. Не менять hover contract до диагноза. |
+| VIS-02 | P1 | TODO | home-mobile.png и почти все mobile frames: consent занимает ~300/844 px (36%), перекрывает контент; desktop тоже заметно. Компактный текст/layout, равноправные allow/deny, 44px targets и privacy links, без изменений consent semantics; проверить short viewport, zoom, safe-area, меню и возврат фокуса. |
+| VIS-03 | P1 | ACTIVE | nojs-history.png: пустая область featured image при наличии текста; в JS-on history фото видно. Добавлен decode witness для реального featured img в no-JS browser. Не утверждать, что asset сломан: возможен async paint/timing. |
+| VIS-04 | P2 | TODO | Canon/галерея: микронадписи и controls местами 9–10px с большим tracking и приглушённым цветом; проверить фактический контраст/zoom/target size. Сохранить editorial typographic hierarchy и визуал Canon, менять только доказанную проблему. |
+| VIS-05 | P2 | TODO | Desktop gallery: заметный золотой след курсора; mobile hero — заголовок частично на границе изображения и фона, основной CTA ниже перекрытия. Проверить cursor lifecycle/reduced-motion и композицию первого экрана, не удалять protected effects автоматически. |
+| VIS-06 | P2 | TODO | No-JS desktop кадры имеют светлую оболочку при dark browser preference; Canon сохраняет тёмный art direction. Проверить intentional SSR fallback, не классифицировать как регрессию без product contract. |
+
+VIS-01/03: изменения только в проверках, не исправление runtime. CI пока не подтверждён; не присваивать DONE. VIS-02/04/05/06 требуют точных reproductions и owner visual approval; не переносить все идеи в отдельные PR без необходимости.
+
 ## Визуальный контракт владельца
 
 - До реализации значимой переработки показать **реальный baseline** (URL, SHA если известен, viewport, theme), а затем отдельно явно маркированный концепт/preview. Не выдавать референсы/генерированные макеты за сайт. Не менять фирменный dark-first, premium hover и native MPA автоматически.
