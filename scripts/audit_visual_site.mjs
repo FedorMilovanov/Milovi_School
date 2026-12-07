@@ -294,6 +294,18 @@ await check('materials desktop: switched preview image decodes and transition se
   assert.ok(matchingCard, 'Preview read action has no corresponding gallery card')
   assert.equal(await image.getAttribute('src'), matchingCard, 'Preview image does not match the selected article')
 })
+await check('materials desktop: switched full heading fits the initial preview body', async () => {
+  const panel = desktop.page.locator('#gallery-preview')
+  const geometry = await panel.evaluate((node) => {
+    const body = node.querySelector('.gallery-preview-body')
+    const heading = node.querySelector('h2')
+    const rect = body.getBoundingClientRect()
+    const title = heading.getBoundingClientRect()
+    return { top: title.top - rect.top, bottom: rect.bottom - title.bottom, scrollTop: body.scrollTop, text: heading.textContent }
+  })
+  assert.ok(geometry.text.trim().length > 0)
+  assert.ok(geometry.top >= -1 && geometry.bottom >= -1 && geometry.scrollTop <= 1, JSON.stringify(geometry))
+})
 await desktop.page.screenshot({ path: path.join(OUTPUT_DIR, 'materials-desktop-preview.png'), fullPage: false })
 await check('materials desktop: Escape closes preview', async () => {
   await desktop.page.keyboard.press('Escape')
@@ -345,6 +357,15 @@ await check('home mobile: first-visit consent is compact and offers equal-sized 
   const panel = mobile.page.locator('.prs-consent')
   if (!(await panel.count())) return // Analytics not configured in this build.
   await panel.waitFor({ state: 'visible' })
+  // Keep the true untouched first-visit witness separate from responsive resize.
+  const captureConsent = async (name) => {
+    await mobile.page.evaluate(async () => {
+      await document.fonts.ready
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    })
+    await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, name), fullPage: false })
+  }
+  await captureConsent('home-mobile-consent-first-visit.png')
   try {
     for (const [width, height] of [[390, 844], [320, 568], [844, 390]]) {
       await mobile.page.setViewportSize({ width, height })
@@ -365,7 +386,7 @@ await check('home mobile: first-visit consent is compact and offers equal-sized 
   } finally {
     await mobile.page.setViewportSize({ width: 390, height: 844 })
   }
-  await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'home-mobile-consent-first-visit.png'), fullPage: false })
+  await captureConsent('home-mobile-consent-after-resize.png')
   await panel.getByRole('button', { name: 'Без аналитики' }).click()
   assert.equal(await panel.isVisible(), false)
   assert.equal(await mobile.page.evaluate(() => window.MiloviSchoolConsent.getChoice()), 'denied')

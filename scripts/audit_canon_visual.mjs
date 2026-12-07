@@ -364,6 +364,22 @@ await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'canon-mobile.png'), 
 await mobile.page.locator('.canon-technique-index').scrollIntoViewIfNeeded()
 await mobile.page.waitForTimeout(250)
 await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'canon-mobile-technique.png'), fullPage: false })
+await check('mobile: capture clean Technique Index after actual consent choice', async () => {
+  const panel = mobile.page.locator('.prs-consent:visible')
+  if (await panel.count()) {
+    await panel.getByRole('button', { name: 'Без аналитики' }).click()
+    await panel.waitFor({ state: 'hidden' })
+  }
+  const scroll = mobile.page.locator('.canon-technique-scroll')
+  await scroll.evaluate((node) => {
+    if (globalThis.document.activeElement instanceof globalThis.HTMLElement) globalThis.document.activeElement.blur()
+    node.scrollLeft = 180
+    node.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
+  })
+  await mobile.page.evaluate(() => globalThis.document.fonts.ready)
+  await mobile.page.waitForTimeout(250)
+  await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'canon-mobile-technique-clean.png'), fullPage: false })
+})
 
 const reduced = await observedPage(browser, {
   viewport: { width: 1024, height: 900 },

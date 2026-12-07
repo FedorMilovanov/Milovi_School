@@ -946,6 +946,11 @@ a:hover .logo-name-patisserie {
   .gallery-preview-content {
     min-height: 0;
     overflow: hidden;
+    container-type: inline-size;
+  }
+  .gallery-preview-title {
+    font-size: clamp(1.75rem, 8.5cqi, 2.25rem);
+    overflow-wrap: anywhere;
   }
   .gallery-preview-body {
     flex: 1;
@@ -954,6 +959,7 @@ a:hover .logo-name-patisserie {
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: rgba(212, 169, 106, 0.45) transparent;
+    scrollbar-gutter: stable;
   }
   .gallery-preview-actions {
     margin-top: 1rem;

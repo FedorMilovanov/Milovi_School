@@ -424,24 +424,26 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
                   </div>
                 </div>
 
-                <div className="gallery-preview-content relative flex min-h-0 flex-col justify-between p-7 text-amber-50 lg:p-9">
-                  <button
-                    type="button"
-                    onClick={() => closePreview(true)}
-                    className="absolute right-5 top-5 border border-amber-100/20 px-3 py-2 font-mono text-[9px] uppercase tracking-[0.22em] text-amber-100/70 transition hover:border-amber-100/60 hover:bg-amber-100 hover:text-stone-950"
-                    aria-label="Свернуть предпросмотр"
-                  >
-                    Свернуть
-                  </button>
-
-                  <div className="gallery-preview-body pt-10">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-amber-200/65">
+                <div className="gallery-preview-content relative flex min-h-0 min-w-0 flex-col p-6 text-amber-50">
+                  <div className="gallery-preview-header flex shrink-0 items-center justify-between gap-3">
+                    <p className="min-w-0 font-mono text-[10px] leading-relaxed uppercase tracking-[0.16em] text-amber-200/75">
                       {previewCategory} · {previewArticle.readTime} мин чтения
                     </p>
-                    <h2 id={`gallery-preview-title-${previewArticle.id}`} className="mt-4 font-serif text-[clamp(2rem,4vw,3.4rem)] font-semibold leading-[0.94] tracking-[-0.06em] text-white">
+                    <button
+                      type="button"
+                      onClick={() => closePreview(true)}
+                      className="shrink-0 border border-amber-100/20 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-amber-100/80 transition hover:border-amber-100/60 hover:bg-amber-100 hover:text-stone-950"
+                      aria-label="Свернуть предпросмотр"
+                    >
+                      Свернуть
+                    </button>
+                  </div>
+
+                  <div className="gallery-preview-body mt-3">
+                    <h2 id={`gallery-preview-title-${previewArticle.id}`} className="gallery-preview-title font-serif font-semibold leading-[1.05] tracking-[-0.045em] text-white">
                       {previewArticle.title}
                     </h2>
-                    <p className="mt-5 max-w-xl font-serif text-lg italic leading-8 text-stone-300">
+                    <p className="mt-3 max-w-xl font-serif text-base italic leading-relaxed text-stone-300">
                       {previewArticle.excerpt}
                     </p>
                     {previewArticle.tags.length > 0 && (
@@ -455,7 +457,7 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
                     )}
                   </div>
 
-                  <div className="gallery-preview-actions mt-8 flex shrink-0 flex-wrap items-center justify-between gap-4 border-t border-amber-100/10 pt-5">
+                  <div className="gallery-preview-actions mt-4 flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-amber-100/10 pt-3">
                     <div className="flex gap-2">
                       <button
                         type="button"
