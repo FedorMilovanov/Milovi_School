@@ -301,6 +301,34 @@ await check('mobile: Technique Index uses contained horizontal scrolling', async
   await mobile.page.locator('.canon-technique-scroll').evaluate((node) => { node.scrollLeft = 180 })
   const after = await mobile.page.locator('.canon-technique-scroll').evaluate((node) => node.scrollLeft)
   assert.ok(after > 100, `scrollLeft=${after}`)
+  const scroll = mobile.page.locator('.canon-technique-scroll')
+  const stickyState = await scroll.evaluate((node) => {
+    const left = node.getBoundingClientRect().left
+    const labels = [...node.querySelectorAll('.canon-technique-corner, .canon-technique-label')]
+    return labels.map((label) => ({
+      offset: label.getBoundingClientRect().left - left,
+      position: getComputedStyle(label).position,
+      scrollWidth: label.scrollWidth,
+      clientWidth: label.clientWidth,
+    }))
+  })
+  assert.ok(stickyState.length > 1)
+  assert.ok(stickyState.every((label) => label.position === 'sticky' && Math.abs(label.offset) <= 2 && label.scrollWidth <= label.clientWidth + 2), JSON.stringify(stickyState))
+  await scroll.evaluate((node) => { node.scrollLeft = node.scrollWidth })
+  const endState = await scroll.evaluate((node) => {
+    const bounds = node.getBoundingClientRect()
+    const last = node.querySelector('.canon-technique-work-head:last-of-type')
+    const label = node.querySelector('.canon-technique-label')
+    return {
+      lastRight: last?.getBoundingClientRect().right,
+      right: bounds.right,
+      labelLeft: label?.getBoundingClientRect().left,
+      left: bounds.left,
+    }
+  })
+  assert.ok(endState.lastRight !== undefined && Math.abs(endState.lastRight - endState.right) <= 2, JSON.stringify(endState))
+  assert.ok(Math.abs(endState.labelLeft - endState.left) <= 2, JSON.stringify(endState))
+  await scroll.evaluate((node) => { node.scrollLeft = 180 })
   await assertNoHorizontalOverflow(mobile.page)
 })
 
