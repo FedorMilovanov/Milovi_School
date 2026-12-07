@@ -370,9 +370,38 @@ await desktop.page.screenshot({ path: path.join(OUTPUT_DIR, 'article-desktop.png
 
 await desktop.page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' })
 await desktop.page.waitForTimeout(1400)
+async function checkChefStrip(theme) {
+  await check(`home desktop: ${theme} chef strip is readable and matches theme surface`, async () => {
+    const strip = desktop.page.locator('.hero-chef-strip')
+    const state = await strip.evaluate((node) => {
+      const label = node.querySelector('button.hero-chef-name')
+      const root = getComputedStyle(document.documentElement)
+      const foreground = getComputedStyle(label)
+      const surface = getComputedStyle(node)
+      const luminance = (value) => {
+        const channels = value.match(/[\d.]+/g).slice(0, 3).map((part) => {
+          const s = Number(part) / 255
+          return s <= .04045 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4
+        })
+        return .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2]
+      }
+      const a = luminance(foreground.color)
+      const b = luminance(surface.backgroundColor)
+      const probe = document.createElement('span')
+      probe.style.color = root.getPropertyValue('--bg-main').trim()
+      node.appendChild(probe)
+      const expectedSurface = getComputedStyle(probe).color
+      probe.remove()
+      return { contrast: (Math.max(a, b) + .05) / (Math.min(a, b) + .05), surface: surface.backgroundColor, expectedSurface, font: parseFloat(foreground.fontSize), height: label.getBoundingClientRect().height, buttons: node.querySelectorAll('button.hero-chef-name:not([tabindex="-1"])').length }
+    })
+    assert.ok(state.contrast >= 4.5 && state.surface === state.expectedSurface && state.font >= 11 && state.height >= 24 && state.buttons > 0, JSON.stringify(state))
+  })
+}
+await checkChefStrip('dark')
 await desktop.page.screenshot({ path: path.join(OUTPUT_DIR, 'home-desktop-dark.png'), fullPage: false })
 await desktopBanner.getByRole('button', { name: /Переключить на (светлую|тёмную) тему/ }).click()
 await desktop.page.waitForTimeout(250)
+await checkChefStrip('light')
 await desktop.page.screenshot({ path: path.join(OUTPUT_DIR, 'home-desktop-light.png'), fullPage: false })
 
 const mobile = await observedPage({
@@ -725,19 +754,24 @@ await check('article mobile: bookmark, text size and focus controls remain synch
   assert.equal(await toggles.count(), 3)
   const initial = await toggles.evaluateAll((items) => items.map((item) => item.getAttribute('aria-pressed')))
   const initialSize = await mobileParagraph.evaluate((node) => parseFloat(getComputedStyle(node).fontSize))
-  for (let index = 0; index < 3; index += 1) {
-    await toggles.nth(index).click()
-    assert.equal(await toggles.nth(index).getAttribute('aria-pressed'), String(initial[index] !== 'true'))
-  }
-  assert.equal(await mobile.page.locator('.article-heading-actions button[aria-pressed]').getAttribute('aria-pressed'), await toggles.nth(0).getAttribute('aria-pressed'))
-  assert.equal(await mobile.page.locator('html').evaluate((node) => node.classList.contains('pref-large-text')), initial[1] !== 'true')
-  assert.equal(await mobile.page.locator('html').evaluate((node) => node.classList.contains('focus-mode-active')), initial[2] !== 'true')
-  const changedSize = await mobileParagraph.evaluate((node) => parseFloat(getComputedStyle(node).fontSize))
-  assert.ok(initial[1] === 'true' ? changedSize < initialSize : changedSize > initialSize)
-  await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'article-mobile-reading-toggles.png'), fullPage: false })
-  for (let index = 2; index >= 0; index -= 1) {
-    await toggles.nth(index).click()
-    assert.equal(await toggles.nth(index).getAttribute('aria-pressed'), initial[index])
+  try {
+    for (let index = 0; index < 3; index += 1) {
+      await toggles.nth(index).click()
+      assert.equal(await toggles.nth(index).getAttribute('aria-pressed'), String(initial[index] !== 'true'))
+    }
+    const headerBookmark = mobile.page.locator('.article-heading-actions').getByRole('button', { name: /^(Добавить в закладки|Убрать из закладок)$/ })
+    assert.equal(await headerBookmark.count(), 1)
+    assert.equal(await headerBookmark.getAttribute('aria-pressed'), await toggles.nth(0).getAttribute('aria-pressed'))
+    assert.equal(await mobile.page.locator('html').evaluate((node) => node.classList.contains('pref-large-text')), initial[1] !== 'true')
+    assert.equal(await mobile.page.locator('html').evaluate((node) => node.classList.contains('focus-mode-active')), initial[2] !== 'true')
+    const changedSize = await mobileParagraph.evaluate((node) => parseFloat(getComputedStyle(node).fontSize))
+    assert.ok(initial[1] === 'true' ? changedSize < initialSize : changedSize > initialSize)
+    await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'article-mobile-reading-toggles.png'), fullPage: false })
+  } finally {
+    for (let index = 2; index >= 0; index -= 1) {
+      if (await toggles.nth(index).getAttribute('aria-pressed') !== initial[index]) await toggles.nth(index).click()
+      assert.equal(await toggles.nth(index).getAttribute('aria-pressed'), initial[index])
+    }
   }
 })
 

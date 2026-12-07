@@ -169,16 +169,16 @@ export default function Hero({ totalArticles, onSelectCategory }: HeroProps) {
       </div>
 
       {/* Marquee strip — F-11: chef names are now clickable buttons */}
-      <div className="relative bg-stone-950/80 backdrop-blur-sm">
-        <div className="h-px w-full bg-gradient-to-r from-transparent via-amber-700/40 to-transparent" />
-        <div className="overflow-hidden py-3">
+      <div className="hero-chef-strip relative">
+        <div className="hero-chef-rule h-px w-full" />
+        <div className="overflow-hidden py-0.5">
           <div className="animate-marquee flex whitespace-nowrap">
             {/* Two copies are sufficient for a seamless marquee loop:
                 CSS keyframe shifts the strip by translateX(-50%), so after
                 animation the second copy lands where the first started.
                 Previously had four copies (~48 DOM nodes for nothing). */}
             {Array.from({ length: 2 }).map((_, i) => (
-              <span key={i} className="mx-8 inline-flex items-center gap-0 font-mono text-[10px] uppercase tracking-[0.4em]" aria-hidden={i === 1 ? "true" : undefined}>
+              <span key={i} className="mx-8 inline-flex items-center gap-0 hero-chef-names" aria-hidden={i === 1 ? "true" : undefined}>
                 {MARQUEE_CHEFS.map((chef, j) => (
                   <span key={chef.id}>
                     {onSelectCategory ? (
@@ -186,25 +186,25 @@ export default function Hero({ totalArticles, onSelectCategory }: HeroProps) {
                         type="button"
                         onClick={() => onSelectCategory(chef.id)}
                         tabIndex={i === 1 ? -1 : undefined}
-                        className="text-stone-500 transition-colors hover:text-amber-400 cursor-pointer"
+                        className="hero-chef-name transition-colors cursor-pointer"
                         title={`Перейти к материалам — ${chef.name}`}
                       >
                         {chef.name}
                       </button>
                     ) : (
-                      <span className="text-stone-500">{chef.name}</span>
+                      <span className="hero-chef-name">{chef.name}</span>
                     )}
                     {j < MARQUEE_CHEFS.length - 1 && (
-                      <span className="text-stone-700 mx-3">·</span>
+                      <span className="hero-chef-separator mx-3" aria-hidden="true">·</span>
                     )}
                   </span>
                 ))}
-                <span className="text-stone-700 mx-3">·&nbsp;</span>
+                <span className="hero-chef-separator mx-3" aria-hidden="true">·&nbsp;</span>
               </span>
             ))}
           </div>
         </div>
-        <div className="h-px w-full bg-gradient-to-r from-transparent via-amber-700/40 to-transparent" />
+        <div className="hero-chef-rule h-px w-full" />
       </div>
     </section>
   )

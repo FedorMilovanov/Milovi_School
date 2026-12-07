@@ -696,6 +696,25 @@ a {
   .animate-marquee { animation: none; }
 }
 
+/* Hero-to-library seam: theme-aware surface, readable secondary typography.
+   Keep the editorial marquee and its category actions. */
+.hero-chef-strip { background: var(--bg-main); }
+.hero-chef-rule { background: linear-gradient(90deg, transparent, var(--border-subtle), transparent); }
+.hero-chef-names {
+  font: 500 11px/1.35 var(--font-mono);
+  letter-spacing: .10em;
+  text-transform: uppercase;
+}
+.hero-chef-name { color: var(--text-muted); }
+.hero-chef-strip button.hero-chef-name { min-height: 32px; }
+.hero-chef-strip button.hero-chef-name:is(:hover, :focus-visible) { color: var(--text-accent); }
+.hero-chef-strip button.hero-chef-name:focus-visible { outline: 2px solid var(--text-accent); outline-offset: -2px; box-shadow: none; }
+.hero-chef-separator { color: var(--text-accent); }
+.hero-chef-strip:focus-within .animate-marquee { animation-play-state: paused; }
+@media (hover: hover) and (pointer: fine) {
+  .hero-chef-strip:hover .animate-marquee { animation-play-state: paused; }
+}
+
 /* ── Back button (ArticleView) ────────────────────────────────── */
 /* BUG FIX: back-btn class was applied in ArticleView but never defined.
    Provides a consistent touch-target size for the back navigation control. */
