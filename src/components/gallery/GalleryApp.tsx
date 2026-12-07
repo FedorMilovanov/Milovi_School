@@ -307,7 +307,7 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
                 <LuxuryText tone="section" as="span">Галерея материалов</LuxuryText>
               </h1>
               <p className="max-w-xl font-serif text-lg italic leading-[1.82] text-[var(--ink-50)]">
-                Все статьи, рецепты и переводы — в визуальной галерее с аккуратным предпросмотром при наведении.
+                Все статьи, рецепты и переводы — в единой визуальной галерее библиотеки.
               </p>
             </div>
 
@@ -361,17 +361,17 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
                       <div className="cat-overlay-lux absolute inset-0 z-[2]" />
 
                       <div className="cat-card-body-lux absolute inset-x-0 bottom-0 z-[5] p-6">
-                        <span className="mb-3.5 inline-block border border-[rgba(212,169,106,0.25)] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.18em] text-[rgba(212,169,106,0.75)]">
+                        <span className="gallery-card-category mb-3.5 inline-block px-2.5 py-1">
                           {categoryLabel}
                         </span>
                         <span className="cat-card-name-lux block font-serif text-[1.4rem] font-semibold leading-tight tracking-[-0.03em] text-white">
                           {article.title}
                         </span>
                         <div id={`gallery-card-meta-${article.id}`} className="mt-4 flex items-center justify-between border-t border-[rgba(255,255,255,0.1)] pt-3">
-                          <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-[rgba(212,169,106,0.6)]">
+                          <span className="gallery-card-meta">
                             {article.readTime} мин чтения
                           </span>
-                          <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center border border-[rgba(255,255,255,0.2)] transition-all duration-300 group-hover:border-[var(--gold-pale)] group-hover:bg-[var(--gold-pale)]">
+                          <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[rgba(255,255,255,0.2)] transition-all duration-300 group-hover:border-[var(--gold-pale)] group-hover:bg-[var(--gold-pale)]">
                             <svg className="h-2.5 w-2.5 stroke-white transition-[stroke] duration-300 group-hover:stroke-[var(--ink)]" fill="none" viewBox="0 0 24 24" strokeWidth={2}>
                               <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                             </svg>
@@ -419,37 +419,37 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
                     onError={(event) => applyImageFallback(event.currentTarget, fallbackImageFor(previewArticle.category))}
                   />
                   <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_18%_14%,rgba(255,236,200,0.22),transparent_28%),linear-gradient(180deg,rgba(0,0,0,0.02),rgba(0,0,0,0.55))]" />
-                  <div className="absolute left-6 top-6 border border-white/20 bg-black/35 px-3 py-2 font-mono text-[9px] uppercase tracking-[0.24em] text-amber-100 backdrop-blur-md">
+                  <div className="gallery-preview-counter absolute left-6 top-6 px-3 py-2">
                     {`${(previewIndex ?? 0) + 1}`.padStart(2, '0')} / {articles.length}
                   </div>
                 </div>
 
-                <div className="gallery-preview-content relative flex min-h-0 min-w-0 flex-col p-6 text-amber-50">
+                <div className="gallery-preview-content relative flex min-h-0 min-w-0 flex-col p-5 text-amber-50">
                   <div className="gallery-preview-header flex shrink-0 items-center justify-between gap-3">
-                    <p className="min-w-0 font-mono text-[10px] leading-relaxed uppercase tracking-[0.16em] text-amber-200/75">
+                    <p className="gallery-preview-meta min-w-0">
                       {previewCategory} · {previewArticle.readTime} мин чтения
                     </p>
                     <button
                       type="button"
                       onClick={() => closePreview(true)}
-                      className="shrink-0 border border-amber-100/20 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-amber-100/80 transition hover:border-amber-100/60 hover:bg-amber-100 hover:text-stone-950"
+                      className="gallery-preview-nav shrink-0"
                       aria-label="Свернуть предпросмотр"
                     >
                       Свернуть
                     </button>
                   </div>
 
-                  <div className="gallery-preview-body mt-3">
+                  <div className="gallery-preview-body mt-3" tabIndex={0} role="region" aria-label="Описание материала">
                     <h2 id={`gallery-preview-title-${previewArticle.id}`} className="gallery-preview-title font-serif font-semibold leading-[1.05] tracking-[-0.045em] text-white">
                       {previewArticle.title}
                     </h2>
-                    <p className="mt-3 max-w-xl font-serif text-base italic leading-relaxed text-stone-300">
+                    <p className="gallery-preview-excerpt mt-2 max-w-xl font-serif italic text-stone-300">
                       {previewArticle.excerpt}
                     </p>
                     {previewArticle.tags.length > 0 && (
-                      <div className="mt-6 flex flex-wrap gap-2">
+                      <div className="gallery-preview-tags mt-3 flex flex-wrap gap-1.5">
                         {previewArticle.tags.slice(0, 4).map((tag) => (
-                          <span key={tag} className="border border-amber-100/15 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-amber-100/55">
+                          <span key={tag} className="gallery-preview-tag">
                             {tag}
                           </span>
                         ))}
@@ -457,7 +457,7 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
                     )}
                   </div>
 
-                  <div className="gallery-preview-actions mt-4 flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-amber-100/10 pt-3">
+                  <div className="gallery-preview-actions mt-3 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-amber-100/10 pt-3">
                     <div className="flex gap-2">
                       <button
                         type="button"

@@ -306,6 +306,29 @@ await check('materials desktop: switched full heading fits the initial preview b
   assert.ok(geometry.text.trim().length > 0)
   assert.ok(geometry.top >= -1 && geometry.bottom >= -1 && geometry.scrollTop <= 1, JSON.stringify(geometry))
 })
+await check('materials desktop: preview controls and metadata are legible, with reachable scroll content', async () => {
+  const panel = desktop.page.locator('#gallery-preview')
+  const controls = panel.locator('button, a.gallery-preview-read')
+  const dimensions = await controls.evaluateAll((nodes) => nodes.map((node) => ({
+    height: node.getBoundingClientRect().height,
+    font: parseFloat(getComputedStyle(node).fontSize),
+    radius: parseFloat(getComputedStyle(node).borderRadius)
+  })))
+  assert.equal(dimensions.length, 4)
+  assert.ok(dimensions.every((item) => item.height >= 44 && item.font >= 12 && item.radius === 8), JSON.stringify(dimensions))
+  const body = panel.locator('.gallery-preview-body')
+  const before = await panel.locator('.gallery-preview-actions').boundingBox()
+  await body.evaluate((node) => { node.scrollTop = node.scrollHeight })
+  const bottom = await body.evaluate((node) => {
+    const last = node.lastElementChild
+    return { end: last.getBoundingClientRect().bottom, visibleEnd: node.getBoundingClientRect().bottom }
+  })
+  assert.ok(bottom.end <= bottom.visibleEnd + 1, JSON.stringify(bottom))
+  const after = await panel.locator('.gallery-preview-actions').boundingBox()
+  assert.ok(before && after && Math.abs(before.y - after.y) <= 1, JSON.stringify({ before, after }))
+  await desktop.page.screenshot({ path: path.join(OUTPUT_DIR, 'materials-desktop-preview-scroll-end.png'), fullPage: false })
+  await body.evaluate((node) => { node.scrollTop = 0 })
+})
 await desktop.page.screenshot({ path: path.join(OUTPUT_DIR, 'materials-desktop-preview.png'), fullPage: false })
 await check('materials desktop: Escape closes preview', async () => {
   await desktop.page.keyboard.press('Escape')
@@ -619,6 +642,13 @@ await check('materials mobile: hover preview stays disabled', async () => {
   await mobileCards.first().hover()
   await mobile.page.waitForTimeout(500)
   assert.equal(await mobile.page.locator('#gallery-preview').count(), 0)
+})
+await check('materials mobile: gallery secondary text remains legible without clipping', async () => {
+  const labels = await mobileCards.first().locator('.gallery-card-category, .gallery-card-meta').evaluateAll((nodes) => nodes.map((node) => ({
+    font: parseFloat(getComputedStyle(node).fontSize), scrollWidth: node.scrollWidth, clientWidth: node.clientWidth
+  })))
+  assert.equal(labels.length, 2)
+  assert.ok(labels.every((label) => label.font >= 11 && label.scrollWidth <= label.clientWidth + 1), JSON.stringify(labels))
 })
 await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'materials-mobile.png'), fullPage: false })
 await check('materials mobile: card tap opens article', async () => {
