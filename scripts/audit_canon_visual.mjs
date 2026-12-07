@@ -367,8 +367,12 @@ await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'canon-mobile-techniq
 await check('mobile: capture clean Technique Index after actual consent choice', async () => {
   const panel = mobile.page.locator('.prs-consent:visible')
   if (await panel.count()) {
+    const backToTop = mobile.page.locator('.secondary-floating-chrome')
+    await backToTop.waitFor({ state: 'attached', timeout: 5000 })
+    assert.equal(await backToTop.isVisible(), false, 'Pending consent must suppress competing secondary floating chrome')
     await panel.getByRole('button', { name: 'Без аналитики' }).click()
     await panel.waitFor({ state: 'hidden' })
+    await backToTop.waitFor({ state: 'visible', timeout: 5000 })
   }
   const scroll = mobile.page.locator('.canon-technique-scroll')
   await scroll.evaluate((node) => {

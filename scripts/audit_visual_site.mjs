@@ -599,6 +599,20 @@ await check('home mobile: bottom labels fit real cells in portrait and touch lan
       assert.ok(labels.every((label) => label.family.includes('system-ui') && label.size === '11px' && label.width <= label.parentWidth - 3 && label.scrollWidth <= label.clientWidth + 1), JSON.stringify(labels))
       assert.ok(labels.slice(1).every((label, index) => label.left >= labels[index].right + 2), JSON.stringify(labels))
       assert.ok(labels.every((label) => Math.abs(label.top - labels[0].top) <= 1 && Math.abs(label.height - labels[0].height) <= 1), JSON.stringify(labels))
+      if (width > height) {
+        await mobile.page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+        await mobile.page.evaluate(async () => {
+          await document.fonts.ready
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        })
+        const geometry = await mobile.page.evaluate(() => {
+          const title = document.querySelector('#hero h1').getBoundingClientRect()
+          const header = document.querySelector('.site-header-shell header').getBoundingClientRect()
+          const bar = document.querySelector('.mobile-app-bar').getBoundingClientRect()
+          return { titleTop: title.top, titleBottom: title.bottom, headerBottom: header.bottom, barTop: bar.top, titleWidth: title.width, viewportWidth: window.innerWidth }
+        })
+        assert.ok(geometry.titleTop >= geometry.headerBottom - 1 && geometry.titleBottom <= geometry.barTop - 8 && geometry.titleWidth <= geometry.viewportWidth, JSON.stringify(geometry))
+      }
       await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, `home-mobile-appbar-${width}.png`), fullPage: false })
     }
   } finally {

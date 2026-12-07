@@ -106,10 +106,10 @@ export default function Hero({ totalArticles, onSelectCategory }: HeroProps) {
         <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[var(--bg-main)] to-transparent" />
       </div>
 
-      <div className="relative mx-auto flex min-h-[88svh] max-w-7xl items-end px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+      <div className="hero-composition relative mx-auto flex min-h-[88svh] max-w-7xl items-end px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
         <div className="max-w-4xl hero-text text-white">
           <p
-            className="enter-up mb-5 font-mono text-[10px] uppercase tracking-[0.2em] text-amber-200/85 sm:text-xs"
+            className="hero-kicker enter-up mb-5 font-mono text-[10px] uppercase tracking-[0.2em] text-amber-200/85 sm:text-xs"
             style={enterStyle('0.15s', '16px')}
           >
             Patisserie Russe · Образовательный проект{' '}
@@ -135,7 +135,7 @@ export default function Hero({ totalArticles, onSelectCategory }: HeroProps) {
           </h1>
 
           <div
-            className="enter-up mt-8 max-w-2xl border-l border-amber-100/40 pl-6"
+            className="hero-intro enter-up mt-8 max-w-2xl border-l border-amber-100/40 pl-6"
             style={enterStyle('0.4s', '18px')}
           >
             <p className="text-lg leading-8 text-stone-100 sm:text-xl sm:leading-9">
@@ -147,7 +147,7 @@ export default function Hero({ totalArticles, onSelectCategory }: HeroProps) {
           </div>
 
           <div
-            className="enter-up mt-10 flex flex-wrap gap-4"
+            className="hero-actions enter-up mt-10 flex flex-wrap gap-4"
             style={enterStyle('0.56s', '16px')}
           >
             <a
