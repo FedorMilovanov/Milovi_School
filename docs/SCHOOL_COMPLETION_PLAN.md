@@ -167,6 +167,12 @@ VIS-01/03: изменения только в проверках, не испр�
 - Existing mobile audit verifies equal visual styling and single keyboard focus contour; retain all geometry/deny checks and real before/after screenshots. Full actual browser acceptance pending new HEAD.
 - W12 607d9d05 Gallery, Deep polish, Canon gateway, hygiene PASS; main CI failed strict source links, not layout. Do not waive strict link gate. Preserve W11 4cf7406a as fully green rollback.
 
+### W14 — mobile navigation, functional and visual correction (2026-12-07)
+
+- Owner approved W13 consent style as significantly improved; W13 exact 3656d87f 5/5 workflow SUCCESS, artifact 16082654110. Keep approved buttons; no image generation for UI. Every meaningful visual wave must provide real before/after screenshots; if only isolated CSS fixture is available, explicitly label it.
+- W14 baseline home-mobile-menu.png shows duplicate visible bottom navigation, 12px uppercase tracked mono list, privacy/close mixed with primary navigation. Code confirms useModalFocus inerts sibling header (visible original X not operable during modal). Fix root cause with self-contained full-viewport dialog, one close inside focus trap, five true destination links, separate privacy link, route/hash current state, serif hierarchy, subtle lines and compact header controls with single focus outline. Native hash navigation after unlock; preserve modified clicks, desktop nav, all routes, existing body/focus lifecycle and reduced motion. Hide background bottom navigation and inert consent while menu open; no consent state change.
+- Tests: full-viewport geometry, six links + one visible close, current state, inert background, focus cycling/restoration, 44px targets, 320/360/844 widths, Escape/scroll unlock and existing privacy/search tests. Fresh 390/320/360/landscape screenshots; additional light/route/current/scroll state check required before final acceptance. No fake production claims. Keep W13 fully green checkpoint. Next bounded tasks: verify actual new menu, then header and gallery microtype/contrast if evidence warrants. Do not redesign Canon or create new branches.
+
 ## Визуальный контракт владельца
 
 - До реализации значимой переработки показать **реальный baseline** (URL, SHA если известен, viewport, theme), а затем отдельно явно маркированный концепт/preview. Не выдавать референсы/генерированные макеты за сайт. Не менять фирменный dark-first, premium hover и native MPA автоматически.

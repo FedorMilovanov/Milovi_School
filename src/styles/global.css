@@ -474,6 +474,113 @@ a {
   text-underline-offset: 4px;
 }
 
+/* ── Compact editorial navigation ──────────────────────────── */
+@media (max-width: 1023px) {
+  .site-header-action {
+    border: 1px solid color-mix(in srgb, var(--text-muted) 34%, transparent);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--bg-deep) 85%, var(--bg-main));
+    color: var(--text-primary);
+  }
+  .site-header-action:focus-visible,
+  .mobile-menu-scene a:focus-visible {
+    outline: 2px solid var(--text-accent);
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+  .site-header-action:active {
+    background: color-mix(in srgb, var(--accent-gold) 12%, var(--bg-deep));
+    border-color: var(--text-accent);
+    color: var(--text-primary);
+  }
+  .mobile-menu-scene {
+    box-sizing: border-box;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--bg-main);
+    color: var(--text-primary);
+  }
+  .mobile-menu-top {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: var(--header-height);
+    padding: max(16px, env(safe-area-inset-top)) 16px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-main);
+  }
+  .mobile-menu-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    font: 600 1.1rem/1.2 var(--font-serif);
+    letter-spacing: -.04em;
+  }
+  .mobile-menu-brand img { flex: none; border-radius: 3px; }
+  .mobile-menu-close { display: grid; place-items: center; flex: none; width: 44px; height: 44px; }
+  .mobile-menu-content { width: min(100% - 32px, 560px); margin-inline: auto; padding-block: 28px 24px; }
+  .mobile-menu-kicker {
+    font: 500 10px/1.5 var(--font-mono);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+  .mobile-menu-primary { border-top: 1px solid var(--border-subtle); }
+  .mobile-menu-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 60px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    font: 500 clamp(22px, 6vw, 26px)/1.2 var(--font-serif);
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: background .2s ease, color .2s ease;
+  }
+  .mobile-menu-link svg { flex: none; color: var(--text-muted); }
+  .mobile-menu-link[aria-current] {
+    background: color-mix(in srgb, var(--accent-gold) 8%, transparent);
+    color: var(--text-accent);
+    box-shadow: inset 2px 0 var(--text-accent);
+  }
+  .mobile-menu-link[aria-current] svg { color: var(--text-accent); }
+  .mobile-menu-utility { padding-top: 20px; }
+  .mobile-menu-utility a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 8px 12px;
+    font: 400 14px/1.4 system-ui, sans-serif;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  .mobile-menu-utility a[aria-current] { color: var(--text-accent); }
+  html:has(#mobile-navigation-menu) nav[aria-label="Основная навигация"],
+  html:has(#mobile-navigation-menu) .prs-consent[inert],
+  html:has(#mobile-navigation-menu) .prs-consent-settings[inert] { visibility: hidden; }
+}
+@media (max-width: 1023px) and (hover: hover) and (pointer: fine) {
+  .site-header-action:hover, .mobile-menu-link:hover {
+    background: color-mix(in srgb, var(--accent-gold) 10%, var(--bg-deep));
+    color: var(--text-primary);
+  }
+  .mobile-menu-utility a:hover { color: var(--text-accent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu-link, .site-header-action { transition: none; }
+}
+
 /* ── Focus states (split for accessibility vs premium feel) ─────── */
 /* Buttons, links, tabs: double-ring is fine — they need high visibility. */
 :where(a, button, select, summary, [tabindex]:not([tabindex="-1"])):focus-visible {

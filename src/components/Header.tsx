@@ -4,6 +4,24 @@ import { useModalFocus } from '../hooks/useModalFocus'
 
 type Theme = 'light' | 'dark'
 
+const mobileDestinations = [
+  { href: '/', label: 'Главная' },
+  { href: '/#categories', label: 'Архив' },
+  { href: '/materials/', label: 'Галерея' },
+  { href: '/history/', label: 'История' },
+  { href: '/#about', label: 'О проекте' },
+] as const
+
+function currentMenuDestination(): string {
+  const { pathname, hash } = window.location
+  if (pathname === '/') {
+    if (hash === '#categories' || hash === '#archive') return '/#categories'
+    if (hash === '#about') return '/#about'
+  }
+  if (pathname === '/about/') return '/#about'
+  return pathname
+}
+
 interface HeaderProps {
   theme: Theme
   onToggleTheme: () => void
@@ -17,6 +35,11 @@ interface HeaderProps {
 export default function Header({ theme, onToggleTheme, onGoHome, onGoCategories, onGoArticles, onGoAbout, onOpenCommand }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [mobileCurrent, setMobileCurrent] = useState('')
+  const openMobileMenu = () => {
+    setMobileCurrent(currentMenuDestination())
+    setMobileMenuOpen(true)
+  }
   const mobileMenuRef = useRef<HTMLDivElement>(null)
   const shouldReduce = useReducedMotion()
 
@@ -49,8 +72,6 @@ export default function Header({ theme, onToggleTheme, onGoHome, onGoCategories,
     document.addEventListener('keydown', onEscape)
     return () => document.removeEventListener('keydown', onEscape)
   }, [mobileMenuOpen])
-
-  const mobileMenuItemClass = 'flex min-h-11 w-full items-center py-2 text-left font-mono text-[12px] uppercase tracking-[0.24em] text-stone-600 transition hover:text-stone-950 dark:text-stone-400 dark:hover:text-amber-100'
 
   return (
     <>
@@ -96,7 +117,7 @@ export default function Header({ theme, onToggleTheme, onGoHome, onGoCategories,
               type="button"
               onClick={() => { setMobileMenuOpen(false); onOpenCommand() }}
               aria-label="Открыть поиск"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center gap-2 border border-[var(--border-subtle)] px-0 text-[11px] font-mono uppercase tracking-[0.22em] text-stone-700 transition hover:border-stone-400 hover:bg-stone-950 hover:text-amber-50 sm:w-auto sm:px-4 dark:text-stone-300 dark:hover:border-stone-500 dark:hover:bg-amber-100 dark:hover:text-stone-950"
+              className="site-header-action inline-flex h-11 w-11 shrink-0 items-center justify-center gap-2 border border-[var(--border-subtle)] px-0 text-[11px] font-mono uppercase tracking-[0.22em] text-stone-700 transition hover:border-stone-400 hover:bg-stone-950 hover:text-amber-50 sm:w-auto sm:px-4 dark:text-stone-300 dark:hover:border-stone-500 dark:hover:bg-amber-100 dark:hover:text-stone-950"
               whileHover={{ y: -1 }}
               whileTap={{ scale: 0.98 }}
             >
@@ -109,7 +130,7 @@ export default function Header({ theme, onToggleTheme, onGoHome, onGoCategories,
             <button
               type="button"
               onClick={onToggleTheme}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-[var(--border-subtle)] text-stone-700 transition hover:border-stone-400 hover:bg-stone-950 hover:text-amber-50 dark:text-stone-300 dark:hover:border-stone-500 dark:hover:bg-amber-100 dark:hover:text-stone-950"
+              className="site-header-action inline-flex h-11 w-11 shrink-0 items-center justify-center border border-[var(--border-subtle)] text-stone-700 transition hover:border-stone-400 hover:bg-stone-950 hover:text-amber-50 dark:text-stone-300 dark:hover:border-stone-500 dark:hover:bg-amber-100 dark:hover:text-stone-950"
               aria-label={theme === 'dark' ? 'Переключить на светлую тему' : 'Переключить на тёмную тему'}
             >
               {theme === 'dark' ? (
@@ -124,8 +145,8 @@ export default function Header({ theme, onToggleTheme, onGoHome, onGoCategories,
             </button>
             <button
               type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="flex h-11 w-11 shrink-0 items-center justify-center border border-[var(--border-subtle)] text-stone-700 transition hover:border-stone-400 lg:hidden dark:text-stone-300"
+              onClick={() => mobileMenuOpen ? setMobileMenuOpen(false) : openMobileMenu()}
+              className="site-header-action flex h-11 w-11 shrink-0 items-center justify-center border border-[var(--border-subtle)] text-stone-700 transition hover:border-stone-400 lg:hidden dark:text-stone-300"
               aria-label={mobileMenuOpen ? 'Закрыть меню' : 'Открыть меню'}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation-menu"
@@ -153,46 +174,49 @@ export default function Header({ theme, onToggleTheme, onGoHome, onGoCategories,
             aria-label="Навигационное меню"
             id="mobile-navigation-menu"
             tabIndex={-1}
-            className="fixed inset-x-0 top-[var(--header-height)] max-h-[calc(100dvh-var(--header-height))] overflow-y-auto z-50 border-b border-[var(--border-subtle)] bg-[var(--bg-overlay-95)] p-6 backdrop-blur-xl lg:hidden"
+            className="mobile-menu-scene fixed inset-0 z-50 lg:hidden"
             initial={shouldReduce ? false : { opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={shouldReduce ? { opacity: 0 } : { opacity: 0, y: -10 }}
             transition={shouldReduce ? { duration: 0 } : { duration: 0.2 }}
           >
-            <div className="flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={() => { setMobileMenuOpen(false); onGoHome() }}
-                className={mobileMenuItemClass}
-              >
-                Главная
+            <div className="mobile-menu-top">
+              <span className="mobile-menu-brand">
+                <img src="/images/logo-64.webp" alt="" width="44" height="44" />
+                <span><span className="logo-name-patisserie">Pâtisserie</span>{' '}<span className="logo-name-russe">Russe</span></span>
+              </span>
+              <button type="button" className="site-header-action mobile-menu-close" onClick={() => setMobileMenuOpen(false)} aria-label="Закрыть меню">
+                <svg aria-hidden="true" focusable="false" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
               </button>
-              <button
-                type="button"
-                onClick={() => { setMobileMenuOpen(false); onGoCategories() }}
-                className={mobileMenuItemClass}
-              >
-                Архив
-              </button>
-              <button
-                type="button"
-                onClick={() => { setMobileMenuOpen(false); onGoArticles() }}
-                className={mobileMenuItemClass}
-              >
-                Галерея
-              </button>
-              <a href="/history/" onClick={() => setMobileMenuOpen(false)} className={mobileMenuItemClass}>История</a>
-              <button
-                type="button"
-                onClick={() => { setMobileMenuOpen(false); onGoAbout() }}
-                className={mobileMenuItemClass}
-              >
-                О проекте
-              </button>
-              <button type="button" onClick={() => setMobileMenuOpen(false)} className={mobileMenuItemClass}>Закрыть меню</button>
-              <a href="/privacy/" onClick={() => setMobileMenuOpen(false)} className={mobileMenuItemClass}>
-                Конфиденциальность
-              </a>
+            </div>
+            <div className="mobile-menu-content">
+              <p className="mobile-menu-kicker">Библиотека · Навигация</p>
+              <nav aria-label="Разделы библиотеки" className="mobile-menu-primary">
+                {mobileDestinations.map(({ href, label }) => (
+                  <a key={href} href={href} aria-current={mobileCurrent === href ? (href.includes('#') ? 'location' : 'page') : undefined}
+                    className="mobile-menu-link"
+                    onClick={(event) => {
+                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+                      setMobileMenuOpen(false)
+                      // Native links keep new-tab behavior and canonical destinations.
+                      // For same-document anchors, restore scrolling before moving.
+                      if (window.location.pathname === '/' && href.startsWith('/#')) {
+                        event.preventDefault()
+                        window.history.pushState(null, '', href)
+                        requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(href.slice(2))?.scrollIntoView({ block: 'start', behavior: shouldReduce ? 'auto' : 'smooth' })))
+                      }
+                    }}
+                  >
+                    <span>{label}</span>
+                    <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}><path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  </a>
+                ))}
+              </nav>
+              <div className="mobile-menu-utility">
+                <a href="/privacy/" aria-current={mobileCurrent === '/privacy/' ? 'page' : undefined} onClick={() => setMobileMenuOpen(false)}>Конфиденциальность <span aria-hidden="true">↗</span></a>
+              </div>
             </div>
           </motion.div>
         )}

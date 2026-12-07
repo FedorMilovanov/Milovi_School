@@ -426,22 +426,60 @@ await check('home mobile: menu opens as modal dialog', async () => {
   assert.equal(await dialog.getAttribute('aria-modal'), 'true')
 })
 await check('home mobile: open menu locks body scroll', async () => assert.equal(await mobile.page.locator('body').evaluate((body) => body.style.overflow), 'hidden'))
-await check('home mobile: menu sits below banner inside viewport', async () => {
+await check('home mobile: menu is a complete independent navigation scene', async () => {
   await mobile.page.waitForTimeout(260)
-  const menu = await mobile.page.getByRole('dialog', { name: 'Навигационное меню' }).boundingBox()
-  const banner = await mobileBanner.boundingBox()
-  assert.ok(menu && banner)
-  assert.ok(menu.y >= banner.y + banner.height - 2, JSON.stringify({ menu, banner }))
-  assert.ok(menu.y + menu.height <= 846, JSON.stringify({ menu, banner }))
-})
-await check('home mobile: menu items provide 44px touch targets', async () => {
   const menu = mobile.page.getByRole('dialog', { name: 'Навигационное меню' })
-  assert.equal(await menu.getByRole('button').evaluateAll((buttons) => buttons.filter((button) => button.getBoundingClientRect().height < 43.5).length), 0)
+  const box = await menu.boundingBox()
+  assertInside(box, 390, 844)
+  assert.ok(box.width >= 388 && box.height >= 842, JSON.stringify(box))
+  assert.equal(await menu.getByRole('link').count(), 6)
+  assert.equal(await menu.getByRole('button', { name: 'Закрыть меню' }).count(), 1)
+  assert.equal(await menu.locator('[aria-current="page"]').innerText(), 'Главная')
+  assert.equal(await mobile.page.locator('nav[aria-label="Основная навигация"]').isVisible(), false)
+  assert.equal(await mobileBanner.evaluate((node) => Boolean(node.closest('[inert]'))), true)
+})
+await check('home mobile: all navigation targets provide 44px touch targets', async () => {
+  const menu = mobile.page.getByRole('dialog', { name: 'Навигационное меню' })
+  assert.equal(await menu.locator('a, button').evaluateAll((items) => items.filter((item) => {
+    const rect = item.getBoundingClientRect()
+    return rect.height < 43.5 || rect.width < 43.5
+  }).length), 0)
 })
 await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'home-mobile-menu.png'), fullPage: false })
-await check('home mobile: Escape closes menu and unlocks body', async () => {
+await check('home mobile: menu traps focus and visible close works', async () => {
+  const menu = mobile.page.getByRole('dialog', { name: 'Навигационное меню' })
+  const close = menu.getByRole('button', { name: 'Закрыть меню' })
+  await close.focus()
+  await mobile.page.keyboard.press('Shift+Tab')
+  assert.equal(await menu.getByRole('link', { name: 'Конфиденциальность' }).evaluate((node) => node === document.activeElement), true)
+  await mobile.page.keyboard.press('Tab')
+  assert.equal(await close.evaluate((node) => node === document.activeElement), true)
+  await close.click()
+  await menu.waitFor({ state: 'detached' })
+  assert.equal(await mobileBanner.getByRole('button', { name: 'Открыть меню' }).evaluate((node) => node === document.activeElement), true)
+  assert.notEqual(await mobile.page.locator('body').evaluate((body) => body.style.overflow), 'hidden')
+})
+await check('home mobile: menu fits narrow and short viewports', async () => {
+  const trigger = mobileBanner.getByRole('button', { name: 'Открыть меню' })
+  await trigger.click()
+  const menu = mobile.page.getByRole('dialog', { name: 'Навигационное меню' })
+  await menu.waitFor({ state: 'visible' })
+  try {
+    for (const [width, height] of [[320, 568], [360, 640], [844, 390]]) {
+      await mobile.page.setViewportSize({ width, height })
+      await mobile.page.waitForTimeout(250)
+      assertInside(await menu.boundingBox(), width, height)
+      const geometry = await menu.evaluate((node) => ({ scrollWidth: node.scrollWidth, clientWidth: node.clientWidth }))
+      assert.ok(geometry.scrollWidth <= geometry.clientWidth + 2, JSON.stringify(geometry))
+      await menu.getByRole('link', { name: 'Конфиденциальность' }).scrollIntoViewIfNeeded()
+      await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, `home-mobile-menu-${width}.png`), fullPage: false })
+      await menu.getByRole('button', { name: 'Закрыть меню' }).scrollIntoViewIfNeeded()
+    }
+  } finally {
+    await mobile.page.setViewportSize({ width: 390, height: 844 })
+  }
   await mobile.page.keyboard.press('Escape')
-  await mobile.page.getByRole('dialog', { name: 'Навигационное меню' }).waitFor({ state: 'detached' })
+  await menu.waitFor({ state: 'detached' })
   assert.notEqual(await mobile.page.locator('body').evaluate((body) => body.style.overflow), 'hidden')
 })
 await check('home mobile: search palette fits viewport and closes with Escape', async () => {
