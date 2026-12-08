@@ -156,12 +156,13 @@ html, body {
 }
 
 
-/* FIX: overscroll-behavior-y scoped to modal-like containers only.
-   Previously applied globally to html,body, disabling iOS rubber-band scroll
-   and pull-to-refresh — perceived as a bug by iPhone users. */
+/* Contain only actual modal scroll surfaces. Ordinary archive/gallery
+   cards use overflow:hidden for their artwork, not independent scrolling.
+   Putting overscroll-behavior:contain on those boxes prevents touch gestures
+   from chaining to the document (including non-overflowing cards).
+   Preserve native root scrolling, pull-to-refresh and modal containment. */
 .cp-list,
-.modal-overlay,
-.cat-img-card-lux {
+.modal-overlay {
   overscroll-behavior: contain;
 }
 

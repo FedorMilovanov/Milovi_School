@@ -1506,6 +1506,154 @@ for (const [slug, route, assertLazy, maxRatio] of RASTER_ROUTES) {
   await brokenContext.close()
 }
 
+// Native touch-scroll contract. A mouse wheel, tap, locator scrollIntoView or
+// script scrollTo alone cannot detect an overflow:hidden card which traps a
+// finger gesture through overscroll-behavior:contain. Position the target
+// programmatically only for setup; require actual CDP touch movement while
+// the finger is still down, and reject accidental card navigation.
+const touchScrollEvidence = []
+async function assertNativeSwipe(page, session, target, label, direction, axis = 'y') {
+  await target.evaluate((node) => node.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }))
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  const point = await target.evaluate((node) => {
+    const rect = node.getBoundingClientRect()
+    const x = Math.round((Math.max(0, rect.left) + Math.min(innerWidth, rect.right)) / 2)
+    const y = Math.round((Math.max(0, rect.top) + Math.min(innerHeight, rect.bottom)) / 2)
+    const hit = document.elementFromPoint(x, y)
+    return { x, y, width: innerWidth, height: innerHeight, hit: node.contains(hit),
+      hitName: hit?.className?.baseVal ?? hit?.className ?? hit?.tagName ?? null,
+      lock: document.body.style.overflow }
+  })
+  assert.ok(point.hit && point.lock !== 'hidden', JSON.stringify({ label, point }))
+  const start = axis === 'y' ? point.y : point.x
+  const limit = axis === 'y' ? point.height : point.width
+  const distance = Math.min(160, direction < 0 ? start - 12 : limit - start - 12)
+  assert.ok(distance >= 100, JSON.stringify({ label, point, distance }))
+  const position = () => axis === 'y' ? page.evaluate(() => window.scrollY) : target.evaluate((node) => node.scrollLeft)
+  const url = page.url()
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: point.x, y: point.y }] })
+  let before
+  let after
+  let frameGaps = []
+  try {
+    before = await position()
+    await page.evaluate(() => {
+      const probe = { gaps: [], last: performance.now(), frame: 0 }
+      window.__miloviTouchAudit = probe
+      const sample = (now) => {
+        probe.gaps.push(now - probe.last)
+        probe.last = now
+        probe.frame = requestAnimationFrame(sample)
+      }
+      probe.frame = requestAnimationFrame(sample)
+    })
+    for (let step = 1; step <= 10; step++) {
+      const offset = direction * distance * step / 10
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x: point.x + (axis === 'x' ? offset : 0), y: point.y + (axis === 'y' ? offset : 0) }],
+      })
+      await page.waitForTimeout(16)
+    }
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    after = await position()
+  } finally {
+    try {
+      frameGaps = await page.evaluate(() => {
+        const probe = window.__miloviTouchAudit
+        if (!probe) return []
+        cancelAnimationFrame(probe.frame)
+        delete window.__miloviTouchAudit
+        return probe.gaps.filter((gap) => gap >= 0)
+      })
+    } finally { await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) }
+  }
+  const moved = (after - before) * -direction
+  const evidence = { label, viewport: [point.width, point.height], axis, direction, distance,
+    moved, frameSamples: frameGaps.length, maxMainThreadFrameGapMs: frameGaps.length ? Math.round(Math.max(...frameGaps)) : null }
+  touchScrollEvidence.push(evidence)
+  console.log('[native-touch]', JSON.stringify(evidence))
+  // Frame gaps are diagnostics, not physical-device FPS or a timing gate
+  // on shared CI hardware. Document movement is the hard functional gate.
+  assert.ok(moved >= Math.max(50, distance * 0.4), JSON.stringify(evidence))
+  assert.equal(page.url(), url, 'A swipe must not activate a link or category')
+}
+
+for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [844, 390]]) {
+  const touch = await observedPage({
+    viewport: { width, height }, colorScheme: 'dark', hasTouch: true, isMobile: true,
+  })
+  let session
+  try {
+    session = await touch.context.newCDPSession(touch.page)
+    const load = async (route) => {
+      const response = await touch.page.goto(BASE_URL + route, { waitUntil: 'networkidle' })
+      assert.equal(response?.status(), 200)
+      const deny = touch.page.locator('.prs-consent__deny')
+      if (await deny.isVisible()) await deny.tap()
+      await touch.page.evaluate(() => document.fonts.ready)
+    }
+    await load('/materials/')
+    const card = touch.page.locator('.cat-img-card-lux').nth(4)
+    for (const [name, selector] of [
+      ['photo', '.cat-card-img-wrap-lux'], ['title', '.cat-card-name-lux'],
+      ['read plaque', '.gallery-card-cta'], ['arrow', '.gallery-card-arrow'],
+    ]) {
+      for (const direction of [-1, 1]) {
+        const label = `gallery ${width}×${height}: finger ${direction < 0 ? 'up' : 'down'} on ${name}`
+        await check(label, () => assertNativeSwipe(touch.page, session, card.locator(selector), label, direction))
+      }
+    }
+    if (width === 390) {
+      await load('/')
+      const banner = touch.page.getByRole('banner')
+      await check('touch: opening/closing mobile menu preserves native page scroll', async () => {
+        await banner.getByRole('button', { name: 'Открыть меню' }).tap()
+        const menu = touch.page.getByRole('dialog', { name: 'Навигационное меню' })
+        await menu.waitFor({ state: 'visible' })
+        assert.equal(await touch.page.evaluate(() => document.body.style.overflow), 'hidden')
+        await menu.getByRole('button', { name: 'Закрыть меню' }).tap()
+        await menu.waitFor({ state: 'detached' })
+        assert.notEqual(await touch.page.evaluate(() => document.body.style.overflow), 'hidden')
+        await assertNativeSwipe(touch.page, session, touch.page.locator('#categories .cat-img-card-lux').nth(1), 'home category after menu', -1)
+      })
+      await check('touch: closing search restores native hero/category scrolling', async () => {
+        await banner.getByRole('button', { name: 'Открыть поиск' }).tap()
+        const search = touch.page.getByRole('dialog', { name: 'Поиск по материалам' })
+        await search.waitFor({ state: 'visible' })
+        assert.equal(await touch.page.evaluate(() => document.body.style.overflow), 'hidden')
+        await touch.page.keyboard.press('Escape')
+        await search.waitFor({ state: 'detached' })
+        await assertNativeSwipe(touch.page, session, touch.page.locator('#categories .cat-img-card-lux').nth(1), 'home category after search', 1)
+      })
+      await load('/articles/recipe-kouglof/')
+      for (const direction of [-1, 1]) {
+        const label = `reader: finger ${direction < 0 ? 'up' : 'down'} on article text`
+        await check(label, () => assertNativeSwipe(touch.page, session, touch.page.locator('.article-body .drop-cap > p:visible').first(), label, direction))
+      }
+      await load('/canon/')
+      const matrix = touch.page.locator('.canon-technique-scroll')
+      for (const direction of [-1, 1]) {
+        const label = `Canon matrix: vertical finger ${direction < 0 ? 'up' : 'down'} chains to page`
+        await check(label, () => assertNativeSwipe(touch.page, session, matrix, label, direction))
+      }
+      await check('Canon matrix: horizontal finger swipe still moves the matrix', async () => {
+        await matrix.evaluate((node) => { node.scrollLeft = 0 })
+        await assertNativeSwipe(touch.page, session, matrix, 'Canon horizontal matrix', -1, 'x')
+      })
+    }
+    await check(`touch ${width}×${height}: no unexpected browser or network errors`, async () => {
+      assert.deepEqual(touch.telemetry.page, [])
+      assert.deepEqual(touch.telemetry.console, [])
+      assert.deepEqual(touch.telemetry.responses, [])
+    })
+  } finally {
+    if (session) await session.detach()
+    await touch.context.close()
+  }
+}
+await fs.writeFile(path.join(OUTPUT_DIR, 'native-touch-scroll.json'), JSON.stringify(touchScrollEvidence, null, 2) + '\n', 'utf8')
+
 process.on('unhandledRejection', (error) => {
   const detail = String(error instanceof Error ? error.stack ?? error.message : error)
     .split('\n').filter((line) => line.trim() && !/^\s+at\s/.test(line)).slice(0, 3).join(' | ')
