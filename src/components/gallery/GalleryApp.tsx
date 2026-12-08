@@ -442,7 +442,7 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
                     </button>
                   </div>
 
-                  <div ref={previewBodyRef} className="gallery-preview-body mt-3" tabIndex={0} role="region" aria-label="Описание материала">
+                  <div ref={previewBodyRef} className="gallery-preview-body mt-2" tabIndex={0} role="region" aria-label="Описание материала">
                     <h2 id={`gallery-preview-title-${previewArticle.id}`} className="gallery-preview-title font-serif font-semibold leading-[1.05] tracking-[-0.045em] text-white">
                       {previewArticle.title}
                     </h2>
@@ -450,7 +450,7 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
                       {previewArticle.excerpt}
                     </p>
                     {previewArticle.tags.length > 0 && (
-                      <div className="gallery-preview-tags mt-3 flex flex-wrap gap-1.5">
+                      <div className="gallery-preview-tags mt-2 flex flex-wrap gap-1.5">
                         {previewArticle.tags.slice(0, 4).map((tag) => (
                           <span key={tag} className="gallery-preview-tag">
                             {tag}
@@ -460,7 +460,7 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
                     )}
                   </div>
 
-                  <div className="gallery-preview-actions mt-3 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-amber-100/10 pt-3">
+                  <div className="gallery-preview-actions mt-2 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-amber-100/10 pt-2">
                     <div className="flex gap-2">
                       <button
                         type="button"
@@ -481,15 +481,32 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
                         <svg aria-hidden="true" viewBox="0 0 20 20" className="gallery-preview-chevron"><path d="m8 4 6 6-6 6" /></svg>
                       </button>
                     </div>
-                    <a
-                      href={`/articles/${previewArticle.id}/`}
-                      className="gallery-preview-read"
-                    >
-                      Читать материал
-                      <span className="gallery-preview-read-medallion" aria-hidden="true">
-                        <svg viewBox="0 0 20 20"><path d="M3 10h13m-5-5 5 5-5 5" /></svg>
-                      </span>
-                    </a>
+                    <div className="gallery-preview-read-wrap">
+                      <a
+                        href={`/articles/${previewArticle.id}/`}
+                        className="gallery-preview-read"
+                      >
+                        <svg aria-hidden="true" viewBox="0 0 24 24" className="gallery-preview-read-hat"><path d="M6 14a5 5 0 0 1-1-9 5 5 0 0 1 7-2 5 5 0 0 1 7 2 5 5 0 0 1-1 9v7H6zM6 17h12M9 12v3m6-3v3" /></svg>
+                        <span>Читать материал</span>
+                        <svg aria-hidden="true" viewBox="0 0 20 20" className="gallery-preview-read-arrow"><path d="M3 10h13m-5-5 5 5-5 5" /></svg>
+                      </a>
+                      <svg aria-hidden="true" focusable="false" className="gallery-preview-bow" viewBox="0 0 40 40">
+                        <defs>
+                          <linearGradient id="gallery-bow-satin" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop stopColor="#f3d9ae" />
+                            <stop offset=".38" stopColor="#c79556" />
+                            <stop offset=".7" stopColor="#95602e" />
+                            <stop offset="1" stopColor="#dfb984" />
+                          </linearGradient>
+                        </defs>
+                        <g fill="url(#gallery-bow-satin)" stroke="#9b6937" strokeWidth=".6" strokeLinejoin="round">
+                          <path d="M18 18 10 38 17 33 21 37 23 19Z M22 18 33 35 26 32 23 38 19 20Z" />
+                          <path d="M19 18C11 9 2 7 3 16 3 25 12 23 19 20Z M21 18C29 8 38 7 37 16 37 25 28 23 21 20Z" />
+                          <path d="M17 16Q20 14 23 16L24 21Q20 24 16 21Z" />
+                        </g>
+                        <path d="M6 13Q11 12 17 18M34 13Q29 12 23 18" fill="none" stroke="#f2d5a5" strokeWidth=".9" opacity=".8" />
+                      </svg>
+                    </div>
                   </div>
                 </div>
               </div>

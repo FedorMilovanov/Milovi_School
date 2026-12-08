@@ -345,10 +345,11 @@ await check('materials desktop: preview controls and metadata are legible, with 
   const dimensions = await controls.evaluateAll((nodes) => nodes.map((node) => ({
     height: node.getBoundingClientRect().height,
     font: parseFloat(getComputedStyle(node).fontSize),
-    radius: parseFloat(getComputedStyle(node).borderRadius)
+    radius: parseFloat(getComputedStyle(node).borderRadius),
+    border: parseFloat(getComputedStyle(node).borderTopWidth)
   })))
   assert.equal(dimensions.length, 4)
-  assert.ok(dimensions.every((item) => item.height >= 44 && item.font >= 12 && item.radius === 8), JSON.stringify(dimensions))
+  assert.ok(dimensions.every((item) => item.height >= 44 && item.font >= 12 && item.radius === 6 && item.border === 1), JSON.stringify(dimensions))
   const body = panel.locator('.gallery-preview-body')
   const before = await panel.locator('.gallery-preview-actions').boundingBox()
   await body.evaluate((node) => { node.scrollTop = node.scrollHeight })
@@ -363,6 +364,27 @@ await check('materials desktop: preview controls and metadata are legible, with 
   await body.evaluate((node) => { node.scrollTop = 0 })
 })
 await desktop.page.screenshot({ path: path.join(OUTPUT_DIR, 'materials-desktop-preview.png'), fullPage: false })
+await check('materials desktop: decorative bow leaves read action unobstructed', async () => {
+  const panel = desktop.page.locator('#gallery-preview')
+  const bow = panel.locator('.gallery-preview-bow')
+  const read = panel.getByRole('link', { name: /Читать материал/ })
+  const arrow = read.locator('.gallery-preview-read-arrow')
+  const [b, a, r] = await Promise.all([bow.boundingBox(), arrow.boundingBox(), read.boundingBox()])
+  assert.ok(b && a && r)
+  assert.ok(b.x >= a.x + a.width - 1, JSON.stringify({ b, a, r }))
+  assert.equal(await bow.evaluate((el) => getComputedStyle(el).pointerEvents), 'none')
+  assert.equal(await bow.getAttribute('aria-hidden'), 'true')
+  await read.hover()
+  await desktop.page.waitForTimeout(250)
+  await desktop.page.screenshot({ path: path.join(OUTPUT_DIR, 'materials-desktop-preview-read-hover.png'), fullPage: false })
+  const body = panel.locator('.gallery-preview-body')
+  await body.hover()
+  await panel.getByRole('button', { name: 'Следующий материал' }).focus()
+  await desktop.page.keyboard.press('Tab')
+  assert.ok(await read.evaluate((el) => el.matches(':focus-visible')))
+  await desktop.page.waitForTimeout(250)
+  await desktop.page.screenshot({ path: path.join(OUTPUT_DIR, 'materials-desktop-preview-read-focus.png'), fullPage: false })
+})
 await check('materials desktop: Escape closes preview', async () => {
   await desktop.page.keyboard.press('Escape')
   await desktop.page.locator('#gallery-preview').waitFor({ state: 'detached' })
