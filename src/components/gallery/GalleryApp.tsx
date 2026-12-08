@@ -450,7 +450,7 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
                       {previewArticle.excerpt}
                     </p>
                     {previewArticle.tags.length > 0 && (
-                      <div className="gallery-preview-tags mt-2 flex flex-wrap gap-1.5">
+                      <div className="gallery-preview-tags mt-2 flex flex-wrap gap-[5px]">
                         {previewArticle.tags.slice(0, 4).map((tag) => (
                           <span key={tag} className="gallery-preview-tag">
                             {tag}

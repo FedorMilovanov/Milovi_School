@@ -1144,7 +1144,8 @@ a:hover .logo-name-patisserie {
 .gallery-preview-tag {
   border: 1px solid rgba(255,236,200,.22);
   border-radius: 4px;
-  padding: 4px 8px;
+  padding: 3px 6px;
+  letter-spacing: .025em;
   color: #dfcdb1;
   max-width: 100%;
   overflow-wrap: anywhere;
