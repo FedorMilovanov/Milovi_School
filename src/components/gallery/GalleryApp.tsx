@@ -19,33 +19,32 @@ function GalleryReadArtwork() {
   return (
     <svg aria-hidden="true" focusable="false" width="0" height="0" className="absolute pointer-events-none">
       <defs>
-                          <linearGradient id="gallery-bow-satin" x1="0%" y1="0%" x2="75%" y2="100%">
-                            <stop stopColor="#f3d9b6" />
-                            <stop offset=".24" stopColor="#d4aa7b" />
-                            <stop offset=".48" stopColor="#9c673e" />
-                            <stop offset=".75" stopColor="#e1bd8f" />
-                            <stop offset="1" stopColor="#b78250" />
-                          </linearGradient>
-                          <linearGradient id="gallery-bow-fold" x1="0%" y1="0%" x2="100%" y2="90%">
-                            <stop stopColor="#83502e" />
-                            <stop offset=".46" stopColor="#d8af80" />
-                            <stop offset="1" stopColor="#a56d40" />
-                          </linearGradient>
-                          <linearGradient id="gallery-bow-knot" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop stopColor="#ac7646" />
-                            <stop offset=".48" stopColor="#efd0a5" />
-                            <stop offset="1" stopColor="#986139" />
-                          </linearGradient>
-                        </defs>
+          <linearGradient id="gallery-bow-satin" x1="0%" y1="0%" x2="75%" y2="100%">
+            <stop stopColor="#f3d9b6" />
+            <stop offset=".24" stopColor="#d4aa7b" />
+            <stop offset=".48" stopColor="#9c673e" />
+            <stop offset=".75" stopColor="#e1bd8f" />
+            <stop offset="1" stopColor="#b78250" />
+          </linearGradient>
+          <linearGradient id="gallery-bow-fold" x1="0%" y1="0%" x2="100%" y2="90%">
+            <stop stopColor="#83502e" />
+            <stop offset=".46" stopColor="#d8af80" />
+            <stop offset="1" stopColor="#a56d40" />
+          </linearGradient>
+          <linearGradient id="gallery-bow-knot" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop stopColor="#ac7646" />
+            <stop offset=".48" stopColor="#efd0a5" />
+            <stop offset="1" stopColor="#986139" />
+          </linearGradient>
+        </defs>
       <symbol id="gallery-satin-bow" viewBox="0 0 56 40">
-                        <g stroke="#97663e" strokeWidth=".45" strokeLinejoin="round">
-                          <path fill="url(#gallery-bow-fold)" d="M24 18C23 25 16 31 12 38L21 34 24 38C27 30 29 24 29 20Z M29 18C34 24 39 31 45 37L35 33 32 38C30 30 27 25 26 20Z" />
-                          <path fill="url(#gallery-bow-satin)" d="M26 16C19 12 11 2 5 4 1 5 1 14 3 19 6 26 16 25 26 21Z M30 16C37 10 46 2 51 4 55 6 55 14 53 19 50 26 40 25 30 21Z" />
-                          <path fill="url(#gallery-bow-fold)" d="M4 19C9 15 19 17 26 19 18 24 10 25 4 19Z M52 19C47 15 37 17 30 19 38 24 46 25 52 19Z" />
-                          <path fill="url(#gallery-bow-knot)" d="M24 14Q28 12 32 14L33 22Q28 25 23 22Z" />
-                        </g>
-                        <path d="M5 7Q14 8 24 16M51 7Q42 8 32 16M25 15Q28 14 31 15M25 17 24.7 21" fill="none" stroke="#fff0d4" strokeWidth=".65" opacity=".8" />
-                      
+        <g stroke="#97663e" strokeWidth=".45" strokeLinejoin="round">
+          <path fill="url(#gallery-bow-fold)" d="M24 18C23 25 16 31 12 38L21 34 24 38C27 30 29 24 29 20Z M29 18C34 24 39 31 45 37L35 33 32 38C30 30 27 25 26 20Z" />
+          <path fill="url(#gallery-bow-satin)" d="M26 16C19 12 11 2 5 4 1 5 1 14 3 19 6 26 16 25 26 21Z M30 16C37 10 46 2 51 4 55 6 55 14 53 19 50 26 40 25 30 21Z" />
+          <path fill="url(#gallery-bow-fold)" d="M4 19C9 15 19 17 26 19 18 24 10 25 4 19Z M52 19C47 15 37 17 30 19 38 24 46 25 52 19Z" />
+          <path fill="url(#gallery-bow-knot)" d="M24 14Q28 12 32 14L33 22Q28 25 23 22Z" />
+        </g>
+        <path d="M5 7Q14 8 24 16M51 7Q42 8 32 16M25 15Q28 14 31 15M25 17 24.7 21" fill="none" stroke="#fff0d4" strokeWidth=".65" opacity=".8" />
       </symbol>
     </svg>
   )

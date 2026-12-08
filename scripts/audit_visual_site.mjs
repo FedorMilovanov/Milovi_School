@@ -810,11 +810,12 @@ await check('materials mobile: CTA is part of one link and long titles do not cl
         assert.equal(metrics.nestedControls, 0)
         assert.ok(metrics.name.top >= metrics.card.top - 1 && metrics.name.bottom <= metrics.cta.top, JSON.stringify(metrics))
         assert.ok(metrics.cta.height >= 44 && metrics.cta.bottom <= metrics.card.bottom && metrics.cta.left >= metrics.card.left && metrics.cta.right <= metrics.card.right, JSON.stringify(metrics))
-        assert.ok(metrics.arrow.width >= 44 && metrics.arrow.height >= 44 && metrics.arrow.left > metrics.cta.right && Math.abs(metrics.arrow.top - metrics.cta.top) <= 1, JSON.stringify(metrics))
+        assert.ok(metrics.arrow.width >= 44 && metrics.arrow.height >= 44 && metrics.arrow.left > metrics.cta.right && Math.abs(metrics.arrow.top - metrics.cta.top) <= 1 && Math.abs(metrics.arrow.height - metrics.cta.height) <= 1, JSON.stringify(metrics))
         assert.ok(metrics.hat.width >= 20 && metrics.hat.height >= 20, JSON.stringify(metrics))
         assert.ok(metrics.bow.top < metrics.cta.top && metrics.bow.bottom <= metrics.hat.top + 1 && metrics.bow.right < metrics.arrow.left && Math.abs(metrics.bow.left + metrics.bow.width / 2 - metrics.cta.right) <= 6, JSON.stringify(metrics))
         assert.equal(await card.locator('.gallery-card-bow').evaluate((svg) => getComputedStyle(svg).pointerEvents), 'none')
         assert.equal(await mobile.page.locator('[id="gallery-satin-bow"]').count(), 1)
+        assert.ok(await card.locator('.gallery-card-bow').evaluate((svg) => svg.getBBox().width > 0), 'Shared bow symbol must render')
       }
       await mobile.page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
       await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, `materials-mobile-cta-${width}.png`), fullPage: false })
