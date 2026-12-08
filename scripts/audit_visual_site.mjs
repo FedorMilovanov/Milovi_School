@@ -1588,6 +1588,93 @@ async function assertNativeSwipe(page, session, target, label, direction, axis =
   assert.equal(page.url(), url, 'A swipe must not activate a link or category')
 }
 
+// Measure real-build Reader scrolling under a bounded CPU stress profile.
+// Timing is observational: shared CI hardware is not a physical phone.
+// The hard contracts are native movement, no navigation and exact progress.
+const readerScrollProfiles = []
+async function profileReaderScroll(page, session, rate) {
+  const fill = page.locator('.article-reading-progress-fill')
+  await page.evaluate(() => {
+    const body = document.querySelector('.article-body')
+    const bounds = body.getBoundingClientRect()
+    window.scrollTo({ top: window.scrollY + bounds.top + Math.max(0, (bounds.height - window.innerHeight) / 2), behavior: 'instant' })
+  })
+  await page.waitForTimeout(300)
+  const metrics = async () => Object.fromEntries((await session.send('Performance.getMetrics')).metrics.map(({ name, value }) => [name, value]))
+  await session.send('Performance.enable')
+  await session.send('Emulation.setCPUThrottlingRate', { rate })
+  try {
+    const start = await metrics()
+    const url = page.url()
+    const samples = []
+    const movement = []
+    await page.evaluate(() => {
+      const probe = { gaps: [], last: performance.now(), frame: 0 }
+      window.__miloviReaderFrames = probe
+      const sample = (now) => {
+        probe.gaps.push(now - probe.last)
+        probe.last = now
+        probe.frame = requestAnimationFrame(sample)
+      }
+      probe.frame = requestAnimationFrame(sample)
+    })
+    try {
+      // Two same-direction swipes then reverse; no script repositioning between
+      // gestures. A brief stationary hold before release reduces fling carryover.
+      for (const direction of [-1, -1, 1, 1]) {
+        const point = await page.evaluate(() => {
+          const x = Math.round(window.innerWidth / 2)
+          const y = Math.round(window.innerHeight / 2)
+          const hit = document.elementFromPoint(x, y)
+          return { x, y, valid: Boolean(hit?.closest('.article-body')), before: window.scrollY }
+        })
+        assert.ok(point.valid, JSON.stringify(point))
+        await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: point.x, y: point.y }] })
+        let moved
+        try {
+          for (let step = 1; step <= 16; step++) {
+            await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x, y: point.y + direction * 240 * step / 16 }] })
+            await page.waitForTimeout(20)
+          }
+          await page.waitForTimeout(180)
+          moved = ((await page.evaluate(() => window.scrollY)) - point.before) * -direction
+        } finally {
+          await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+        }
+        movement.push(moved)
+        await page.waitForTimeout(300)
+      }
+    } finally {
+      samples.push(...await page.evaluate(() => {
+        const probe = window.__miloviReaderFrames
+        cancelAnimationFrame(probe.frame)
+        delete window.__miloviReaderFrames
+        return probe.gaps.filter((gap) => gap >= 0)
+      }))
+    }
+    const finish = await metrics()
+    await page.waitForFunction(() => {
+      const el = document.documentElement
+      const expected = Math.min(100, Math.max(0, el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight) * 100))
+      const fill = document.querySelector('.article-reading-progress-fill')
+      return fill && Math.abs(parseFloat(fill.style.width) - expected) < 0.5
+    }, null, { timeout: 5000 })
+    assert.equal(await fill.count(), 1)
+    const sorted = samples.sort((a, b) => a - b)
+    const evidence = { rate, movement, frameSamples: sorted.length,
+      p95MainThreadGapMs: sorted.length ? sorted[Math.floor((sorted.length - 1) * 0.95)] : null,
+      maxMainThreadGapMs: sorted.length ? sorted[sorted.length - 1] : null,
+      metrics: Object.fromEntries(['TaskDuration', 'ScriptDuration', 'LayoutCount', 'LayoutDuration', 'RecalcStyleCount', 'RecalcStyleDuration'].map((name) => [name, start[name] == null || finish[name] == null ? null : finish[name] - start[name]])) }
+    readerScrollProfiles.push(evidence)
+    console.log('[reader-scroll-profile]', JSON.stringify(evidence))
+    assert.ok(movement.length === 4 && movement.every((delta) => delta >= 100), JSON.stringify(evidence))
+    assert.equal(page.url(), url, 'Reader swipes must not navigate')
+  } finally {
+    await session.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+    await session.send('Performance.disable')
+  }
+}
+
 for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [844, 390]]) {
   const touch = await observedPage({
     viewport: { width, height }, colorScheme: 'dark', hasTouch: true, isMobile: true,
@@ -1640,6 +1727,12 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [844, 390]])
         const label = `reader: finger ${direction < 0 ? 'up' : 'down'} on article text`
         await check(label, () => assertNativeSwipe(touch.page, session, touch.page.locator('.article-body .drop-cap > p:visible').first(), label, direction))
       }
+      for (const rate of [1, 4]) {
+        await check(`reader: continuous native swipes and progress at CPU ×${rate}`, async () => {
+          await load('/articles/recipe-kouglof/')
+          await profileReaderScroll(touch.page, session, rate)
+        })
+      }
       await load('/canon/')
       const matrix = touch.page.locator('.canon-technique-scroll')
       for (const direction of [-1, 1]) {
@@ -1662,6 +1755,7 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [844, 390]])
   }
 }
 await fs.writeFile(path.join(OUTPUT_DIR, 'native-touch-scroll.json'), JSON.stringify(touchScrollEvidence, null, 2) + '\n', 'utf8')
+await fs.writeFile(path.join(OUTPUT_DIR, 'reader-scroll-profile.json'), JSON.stringify(readerScrollProfiles, null, 2) + '\n', 'utf8')
 
 process.on('unhandledRejection', (error) => {
   const detail = String(error instanceof Error ? error.stack ?? error.message : error)
