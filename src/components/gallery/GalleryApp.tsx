@@ -490,21 +490,28 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
                         <span>Читать материал</span>
                         <svg aria-hidden="true" viewBox="0 0 20 20" className="gallery-preview-read-arrow"><path d="M3 10h13m-5-5 5 5-5 5" /></svg>
                       </a>
-                      <svg aria-hidden="true" focusable="false" className="gallery-preview-bow" viewBox="0 0 40 40">
+                      <svg aria-hidden="true" focusable="false" className="gallery-preview-bow" viewBox="0 0 56 40">
                         <defs>
-                          <linearGradient id="gallery-bow-satin" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop stopColor="#f3d9ae" />
-                            <stop offset=".38" stopColor="#c79556" />
-                            <stop offset=".7" stopColor="#95602e" />
-                            <stop offset="1" stopColor="#dfb984" />
+                          <linearGradient id="gallery-bow-satin" x1="0%" y1="0%" x2="95%" y2="100%">
+                            <stop stopColor="#f4dcbc" />
+                            <stop offset=".25" stopColor="#d7ad79" />
+                            <stop offset=".52" stopColor="#a57345" />
+                            <stop offset=".78" stopColor="#e9c79d" />
+                            <stop offset="1" stopColor="#a97445" />
+                          </linearGradient>
+                          <linearGradient id="gallery-bow-fold" x1="0%" y1="0%" x2="100%" y2="90%">
+                            <stop stopColor="#92603a" />
+                            <stop offset=".5" stopColor="#eac99e" />
+                            <stop offset="1" stopColor="#b27c4a" />
                           </linearGradient>
                         </defs>
-                        <g fill="url(#gallery-bow-satin)" stroke="#9b6937" strokeWidth=".6" strokeLinejoin="round">
-                          <path d="M18 18 10 38 17 33 21 37 23 19Z M22 18 33 35 26 32 23 38 19 20Z" />
-                          <path d="M19 18C11 9 2 7 3 16 3 25 12 23 19 20Z M21 18C29 8 38 7 37 16 37 25 28 23 21 20Z" />
-                          <path d="M17 16Q20 14 23 16L24 21Q20 24 16 21Z" />
+                        <g stroke="#a5764b" strokeWidth=".45" strokeLinejoin="round">
+                          <path fill="url(#gallery-bow-fold)" d="M25 19C21 26 15 31 12 38L21 34 24 39C26 30 29 26 30 21Z M29 19C36 27 41 30 44 38L35 34 32 39C30 31 27 26 25 21Z" />
+                          <path fill="url(#gallery-bow-satin)" d="M27 17C20 11 12 2 5 5 1 7 2 17 4 22 8 27 21 24 27 20Z M29 17C36 11 44 2 51 5 55 7 54 17 52 22 48 27 35 24 29 20Z" />
+                          <path fill="url(#gallery-bow-fold)" d="M5 21C10 17 18 18 25 19 18 24 10 26 5 21Z M51 21C46 17 38 18 31 19 38 24 46 26 51 21Z" />
+                          <path fill="url(#gallery-bow-satin)" d="M24 15Q28 13 32 15L33 22Q28 25 23 22Z" />
                         </g>
-                        <path d="M6 13Q11 12 17 18M34 13Q29 12 23 18" fill="none" stroke="#f2d5a5" strokeWidth=".9" opacity=".8" />
+                        <path d="M6 8Q16 10 24 17M50 8Q40 10 32 17M25 16Q28 15 31 16" fill="none" stroke="#fff0d4" strokeWidth=".8" opacity=".8" />
                       </svg>
                     </div>
                   </div>
