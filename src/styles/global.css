@@ -1171,35 +1171,54 @@ a:hover .logo-name-patisserie {
   }
   .gallery-materials-grid .cat-card-name-lux { overflow-wrap: anywhere; }
   .gallery-materials-grid .gallery-card-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    column-gap: 20px;
+    row-gap: 9px;
     margin-top: 12px;
-    gap: 8px;
-    flex-wrap: wrap;
   }
-  .gallery-materials-grid .gallery-card-arrow { display: none; }
+  .gallery-materials-grid .gallery-card-meta { grid-column: 1 / -1; }
+  .gallery-materials-grid .gallery-card-arrow {
+    grid-area: 2 / 2;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #886b49;
+    border-radius: 6px;
+    background: linear-gradient(160deg,#2c2118,#1c1510);
+    color: #e8cba6;
+    box-shadow: inset 0 1px 0 rgba(255,228,190,.09), 0 2px 4px rgba(0,0,0,.24);
+  }
+  .gallery-materials-grid .gallery-card-arrow svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+  }
   .gallery-card-cta {
+    grid-area: 2 / 1;
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    min-height: 36px;
-    padding: 7px 10px;
+    gap: 8px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 9px 10px;
     border: 1px solid #b48b60;
     border-radius: 6px;
     background: linear-gradient(150deg,#ead0aa,#d6ac7d);
     color: #50251f;
-    font: 650 12px/1.3 system-ui, sans-serif;
+    font: 650 13px/1.25 system-ui, sans-serif;
     white-space: normal;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 2px 6px rgba(0,0,0,.3);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 3px 8px rgba(0,0,0,.33);
   }
-  .gallery-card-cta svg {
-    width: 14px;
-    height: 14px;
-    flex: none;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.55;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  .gallery-card-bow {
+    position: absolute;
+    top: -15px;
+    right: -15px;
+    width: 38px;
+    height: 27px;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 1px rgba(0,0,0,.4));
   }
 }
 .gallery-preview-counter {
