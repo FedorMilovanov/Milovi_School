@@ -369,6 +369,15 @@ await check('materials desktop: decorative bow leaves read action unobstructed',
   const bow = panel.locator('.gallery-preview-bow')
   const read = panel.getByRole('link', { name: /Читать материал/ })
   const arrow = read.locator('.gallery-preview-read-arrow')
+  const hat = read.locator('.gallery-preview-read-hat')
+  const hatBox = await hat.boundingBox()
+  assert.ok(hatBox && hatBox.width >= 20 && hatBox.height >= 20, 'Chef hat must remain legible')
+  assert.equal(await hat.getAttribute('aria-hidden'), 'true')
+  assert.equal(await hat.getAttribute('focusable'), 'false')
+  assert.ok(await hat.evaluate((svg) => {
+    const bounds = svg.getBBox()
+    return bounds.x >= 1 && bounds.y >= 1 && bounds.x + bounds.width <= 23 && bounds.y + bounds.height <= 23
+  }), 'Chef hat contour must remain inside its viewBox')
   const [b, a, r] = await Promise.all([bow.boundingBox(), arrow.boundingBox(), read.boundingBox()])
   assert.ok(b && a && r)
   assert.ok(b.y + b.height / 2 <= r.y + 1, 'Bow must sit above the CTA top edge')

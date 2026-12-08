@@ -486,7 +486,7 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
                         href={`/articles/${previewArticle.id}/`}
                         className="gallery-preview-read"
                       >
-                        <svg aria-hidden="true" viewBox="0 0 24 24" className="gallery-preview-read-hat"><path d="M6 14a5 5 0 0 1-1-9 5 5 0 0 1 7-2 5 5 0 0 1 7 2 5 5 0 0 1-1 9v7H6zM6 17h12M9 12v3m6-3v3" /></svg>
+                        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" className="gallery-preview-read-hat"><path d="M6 14.5C3.5 14 2 12 2 9.5a5 5 0 0 1 6.1-4.9C9 2.9 10.4 2 12 2s3 .9 3.9 2.6A5 5 0 0 1 22 9.5c0 2.5-1.5 4.5-4 5V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zM6 17h12M9.5 12.5v4.5m5-4.5v4.5" /></svg>
                         <span>Читать материал</span>
                         <svg aria-hidden="true" viewBox="0 0 20 20" className="gallery-preview-read-arrow"><path d="M3 10h13m-5-5 5 5-5 5" /></svg>
                       </a>
