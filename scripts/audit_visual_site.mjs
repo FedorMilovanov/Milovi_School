@@ -64,7 +64,7 @@ async function brokenVisibleImages(page) {
 // Touch contexts can receive a synthetic mouse hover in Playwright. Check
 // the actual visual properties rather than only the absence of the preview.
 async function assertTouchCardAppearance(page, card, slug) {
-  assert.equal(await page.evaluate(() => matchMedia('(hover: none) and (pointer: coarse)').matches), true)
+  assert.equal(await page.evaluate(() => globalThis.matchMedia('(hover: none) and (pointer: coarse)').matches), true)
   const appearance = () => card.evaluate((node) => {
     const root = getComputedStyle(node)
     const overlay = getComputedStyle(node.querySelector('.cat-overlay-lux'))
