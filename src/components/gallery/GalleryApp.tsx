@@ -51,6 +51,7 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
   const previewHoveredRef = useRef(false)
   const previewOpenedScrollYRef = useRef(0)
   const previewShellRef = useRef<HTMLElement | null>(null)
+  const previewBodyRef = useRef<HTMLDivElement | null>(null)
 
   const categoryNameById = useMemo(() => {
     const map = new Map<string, string>()
@@ -157,6 +158,7 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
 
   useEffect(() => {
     previewIndexRef.current = previewIndex
+    if (previewBodyRef.current) previewBodyRef.current.scrollTop = 0
   }, [previewIndex])
 
   useEffect(() => {
@@ -405,9 +407,10 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
           >
             <div className="gallery-preview-aura" aria-hidden="true" />
             <div className="gallery-preview-card border border-amber-100/20 bg-[rgba(16,14,12,0.88)] shadow-[0_30px_90px_rgba(0,0,0,0.55)] backdrop-blur-2xl dark:bg-[rgba(10,9,8,0.9)]">
-              <div key={previewArticle.id} className="gallery-preview-layout grid min-h-[360px] lg:grid-cols-[1fr_1fr]">
+              <div className="gallery-preview-layout grid min-h-[360px] lg:grid-cols-[1fr_1fr]">
                 <div className="gallery-preview-image-wrap relative overflow-hidden bg-stone-950">
                   <img
+                    key={previewArticle.id}
                     src={previewImage}
                     srcSet={variantSrcSet(previewImage)}
                     sizes="450px"
@@ -439,7 +442,7 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
                     </button>
                   </div>
 
-                  <div className="gallery-preview-body mt-3" tabIndex={0} role="region" aria-label="Описание материала">
+                  <div ref={previewBodyRef} className="gallery-preview-body mt-3" tabIndex={0} role="region" aria-label="Описание материала">
                     <h2 id={`gallery-preview-title-${previewArticle.id}`} className="gallery-preview-title font-serif font-semibold leading-[1.05] tracking-[-0.045em] text-white">
                       {previewArticle.title}
                     </h2>
@@ -465,7 +468,8 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
                         className="gallery-preview-nav"
                         aria-label="Предыдущий материал"
                       >
-                        ← Пред.
+                        <svg aria-hidden="true" viewBox="0 0 20 20" className="gallery-preview-chevron"><path d="m12 4-6 6 6 6" /></svg>
+                        Пред.
                       </button>
                       <button
                         type="button"
@@ -473,14 +477,18 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
                         className="gallery-preview-nav"
                         aria-label="Следующий материал"
                       >
-                        След. →
+                        След.
+                        <svg aria-hidden="true" viewBox="0 0 20 20" className="gallery-preview-chevron"><path d="m8 4 6 6-6 6" /></svg>
                       </button>
                     </div>
                     <a
                       href={`/articles/${previewArticle.id}/`}
                       className="gallery-preview-read"
                     >
-                      Читать материал →
+                      Читать материал
+                      <span className="gallery-preview-read-medallion" aria-hidden="true">
+                        <svg viewBox="0 0 20 20"><path d="M3 10h13m-5-5 5 5-5 5" /></svg>
+                      </span>
                     </a>
                   </div>
                 </div>

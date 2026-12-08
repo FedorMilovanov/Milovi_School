@@ -309,6 +309,21 @@ await logCheck('Next button changes preview material', async () => {
   assert.notEqual(await previewTitle(), before)
 })
 
+await logCheck('preview navigation preserves keyboard focus across consecutive switches', async () => {
+  await loadDesktop()
+  await openViaHover(0)
+  const next = preview().getByRole('button', { name: 'Следующий материал' })
+  await next.click()
+  assert.equal(await next.evaluate((element) => document.activeElement === element), true)
+  assert.equal(await previewTitle(), await cardTitle(1))
+  await page.keyboard.press('Enter')
+  assert.equal(await previewTitle(), await cardTitle(2))
+  assert.equal(await next.evaluate((element) => document.activeElement === element), true)
+  await page.keyboard.press('Enter')
+  assert.equal(await previewTitle(), await cardTitle(3))
+  assert.equal(await next.evaluate((element) => document.activeElement === element), true)
+})
+
 await logCheck('preview navigation keeps the chosen dock stable', async () => {
   await loadDesktop()
   await openViaHover(0)

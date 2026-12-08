@@ -1269,33 +1269,77 @@ a:hover .logo-name-patisserie {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   min-height: 44px;
-  border: 1px solid #786449;
-  border-radius: 8px;
-  font: 500 12px/1.25 system-ui, sans-serif;
-  letter-spacing: .01em;
+  border: 1px solid #91744f;
+  border-radius: 7px;
+  font: 500 13px/1.25 system-ui, sans-serif;
+  letter-spacing: .015em;
   text-decoration: none;
-  transition: background .2s ease, border-color .2s ease, color .2s ease;
+  transition: background .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;
 }
 .gallery-preview-nav {
-  padding: 8px 11px;
-  color: #f5ead8;
-  background: linear-gradient(180deg,#30291f,#241f19);
+  padding: 8px 12px;
+  color: #e9dac4;
+  background: linear-gradient(155deg,#382c20,#201a14);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.13), 0 2px 6px rgba(0,0,0,.33);
 }
 .gallery-preview-nav:hover {
-  border-color: #b99a65;
-  background: #3a3023;
+  border-color: #c8a373;
+  background: #463522;
   color: #fff4df;
 }
+.gallery-preview-nav:active {
+  border-color: #d4ad75;
+  background: #22180f;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.5);
+}
+.gallery-preview-chevron,
+.gallery-preview-read-medallion svg {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gallery-preview-chevron {
+  width: 12px;
+  color: #c5a475;
+}
 .gallery-preview-read {
-  padding: 8px 14px;
-  color: #1a1510;
-  background: linear-gradient(135deg,#f3dfb8,#d4a96a 65%,#c39660);
-  border-color: #d7b783;
+  gap: 8px;
+  padding: 7px 7px 7px 14px;
+  color: #f0dfc2;
+  background: linear-gradient(150deg,#37291c,#211b14);
+  border-color: #a78a61;
+  font-weight: 650;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 3px 8px rgba(0,0,0,.4);
+}
+.gallery-preview-read-medallion {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: #352517;
+  background: #c9aa7b;
 }
 .gallery-preview-read:hover {
-  background: #f3dfb8;
-  border-color: #f3dfb8;
+  background: linear-gradient(150deg,#4c3824,#2c2118);
+  border-color: #d6b77f;
+  color: #fff1d8;
+}
+.gallery-preview-read:hover .gallery-preview-read-medallion {
+  background: #e1c59a;
+}
+.gallery-preview-read:active {
+  background: #251b13;
+  border-color: #e0bd85;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.5);
 }
 .gallery-preview-nav:focus-visible,
 .gallery-preview-read:focus-visible {
