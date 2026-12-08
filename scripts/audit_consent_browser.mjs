@@ -73,7 +73,32 @@ try {
     await page.waitForFunction((key) => localStorage.getItem(key) === 'denied', CONSENT_KEY)
     check(requests.length === 0, 'analytics requested after denial')
 
+    // The persistent settings control also exists on returning visits.
+    // Its measured clearance must follow the breakpoint, not a hardcoded height.
+    const originalViewport = page.viewportSize()
+    try {
+      for (const width of [1440, 1023, 1024]) {
+        await page.setViewportSize({ width, height: 720 })
+        await page.waitForFunction(() => {
+          const settings = document.querySelector('.prs-consent-settings')
+          if (!settings) return false
+          const bounds = settings.getBoundingClientRect()
+          const expected = bounds.width > 0 && bounds.height > 0 ? Math.max(0, Math.ceil(window.innerHeight - bounds.top)) : 0
+          const styles = window.getComputedStyle(document.documentElement)
+          return Number.parseFloat(styles.getPropertyValue('--prs-settings-clearance')) === expected &&
+            Number.parseFloat(styles.getPropertyValue('--prs-consent-clearance')) === 0
+        })
+      }
+    } finally { if (originalViewport) await page.setViewportSize(originalViewport) }
+
     await page.goto(`${BASE_URL}/privacy/?consent-audit=denied`, { waitUntil: 'domcontentloaded' })
+    await page.waitForFunction(() => {
+      const settings = document.querySelector('.prs-consent-settings')
+      if (!settings) return false
+      const bounds = settings.getBoundingClientRect()
+      const expected = bounds.width > 0 && bounds.height > 0 ? Math.max(0, Math.ceil(window.innerHeight - bounds.top)) : 0
+      return Number.parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue('--prs-settings-clearance')) === expected
+    })
     check(!(await page.locator('.prs-consent').isVisible().catch(() => false)), 'denial was not retained across native page navigation')
     const privacyControl = page.getByRole('button', { name: 'Открыть настройки аналитики' })
     check(await privacyControl.count() === 1, 'privacy page lacks settings control after denial')

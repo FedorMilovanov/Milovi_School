@@ -474,6 +474,155 @@ a {
   text-underline-offset: 4px;
 }
 
+/* ── Compact editorial navigation ──────────────────────────── */
+@media (max-width: 1023px) {
+  .site-header-action {
+    border: 1px solid color-mix(in srgb, var(--text-muted) 34%, transparent);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--bg-deep) 85%, var(--bg-main));
+    color: var(--text-primary);
+  }
+  .site-header-action:focus-visible,
+  .mobile-menu-scene a:focus-visible {
+    outline: 2px solid var(--text-accent);
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+  .site-header-action:active {
+    background: color-mix(in srgb, var(--accent-gold) 12%, var(--bg-deep));
+    border-color: var(--text-accent);
+    color: var(--text-primary);
+  }
+  .site-header-shell[aria-modal="true"] header { background: var(--bg-main); backdrop-filter: none; transition: none; }
+  .site-header-shell[aria-modal="true"] .mobile-menu-link,
+  .site-header-shell[aria-modal="true"] .site-header-action { transition: none; }
+  .mobile-menu-backdrop { background: rgba(0, 0, 0, .40); touch-action: none; }
+  .mobile-menu-scene {
+    box-sizing: border-box;
+    max-height: calc(100dvh - var(--header-height) - 2px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-bottom: 1px solid var(--border-lux);
+    border-radius: 0 0 16px 16px;
+    background: var(--bg-main);
+    color: var(--text-primary);
+    box-shadow: 0 18px 40px rgba(0,0,0,.24);
+  }
+  .mobile-menu-content { width: min(100% - 32px, 560px); margin-inline: auto; padding-block: 12px 12px; }
+  .mobile-menu-kicker {
+    font: 500 11px/1.5 var(--font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .mobile-menu-primary { border-top: 1px solid var(--border-subtle); }
+  .mobile-menu-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 50px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    font: 500 clamp(22px, 6vw, 26px)/1.2 var(--font-serif);
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: background .2s ease, color .2s ease;
+  }
+  .mobile-menu-link svg, .mobile-menu-utility svg { flex: none; color: var(--text-muted); }
+  .mobile-menu-link[aria-current] {
+    background: color-mix(in srgb, var(--accent-gold) 5%, transparent);
+    color: var(--text-accent);
+    box-shadow: inset 2px 0 var(--text-accent);
+  }
+  .mobile-menu-link[aria-current] svg { color: var(--text-accent); }
+  .mobile-menu-utility { padding-top: 6px; }
+  .mobile-menu-utility a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 8px 12px;
+    font: 400 14px/1.4 system-ui, sans-serif;
+    color: var(--text-primary);
+    opacity: .84;
+    text-decoration: none;
+  }
+  .mobile-menu-utility a[aria-current] { color: var(--text-accent); }
+  html:has(.site-header-shell[aria-modal="true"]) .prs-consent[inert],
+  html:has(.site-header-shell[aria-modal="true"]) .prs-consent-settings[inert] { visibility: hidden; }
+  .mobile-app-bar { bottom: max(12px, env(safe-area-inset-bottom, 0px)); inset-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px)); margin-inline: auto; max-width: 560px; }
+  .mobile-app-label { font-family: system-ui, sans-serif; max-width: calc(100% - 4px); white-space: normal; }
+  /* Consent is the only bottom-edge surface while its choice is pending.
+     Hidden or temporarily inert consent must not suppress the app bar. */
+  html:has(.prs-consent:not([hidden]):not([inert])) :is(.mobile-app-bar, .secondary-floating-chrome) { visibility: hidden; pointer-events: none; }
+  .mobile-app-tab:focus-visible { outline: 2px solid var(--text-accent); outline-offset: -2px; box-shadow: none; border-radius: 10px; }
+}
+/* Compact touch landscape keeps the same app routes; desktop/tablet navigation
+   otherwise keeps its established breakpoint. Reserve footer space for the bar. */
+@media (min-width: 768px) {
+  .mobile-app-bar { display: none; }
+}
+@media (max-width: 767px), (min-width: 768px) and (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  .mobile-app-bar { display: block; }
+  .home-app-shell { --app-bottom-clearance: calc(84px + env(safe-area-inset-bottom, 0px)); padding-bottom: var(--app-bottom-clearance); }
+  html:has(.home-app-shell) { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 360px) {
+  .mobile-app-bar { inset-inline: max(8px, env(safe-area-inset-left, 0px)) max(8px, env(safe-area-inset-right, 0px)); }
+  /* Give the longest Russian label enough space without shrinking type. */
+  .mobile-app-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.2fr) minmax(0, 1fr); }
+  .site-header-shell .logo-text-lux > span:first-child {
+    white-space: normal;
+    overflow: visible;
+    font-size: 15px;
+    line-height: 1.05;
+  }
+  .site-header-shell .logo-text-lux :is(.logo-name-patisserie, .logo-name-russe) { display: block; }
+}
+@media (min-width: 560px) and (max-width: 1023px) and (max-height: 500px) {
+  .mobile-menu-content { width: min(100% - 48px, 720px); padding-block: 10px 10px; }
+  .mobile-menu-primary {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(44px, auto));
+    column-gap: 24px;
+  }
+  .mobile-menu-link { min-height: 44px; font-size: 22px; padding-block: 6px; }
+  .mobile-menu-utility { padding-top: 0; align-self: stretch; }
+  .mobile-menu-utility a { height: 100%; gap: 12px; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); }
+
+}
+@media (max-width: 1023px) and (hover: hover) and (pointer: fine) {
+  .site-header-action:hover, .mobile-menu-link:hover {
+    background: color-mix(in srgb, var(--accent-gold) 10%, var(--bg-deep));
+    color: var(--text-primary);
+  }
+  .mobile-menu-utility a:hover { color: var(--text-accent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu-link, .site-header-action { transition: none; }
+}
+
+/* Brief reading/action feedback shares the matte application surface. */
+.site-toast {
+  border-radius: 10px;
+  border-color: color-mix(in srgb, var(--text-accent) 36%, var(--border-subtle));
+  background: var(--bg-command);
+  color: var(--text-primary);
+  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+}
+.site-toast-icon { flex: none; color: var(--text-accent); }
+.site-toast-copy {
+  font: 500 13px/1.4 system-ui, sans-serif;
+  letter-spacing: .01em;
+  overflow-wrap: anywhere;
+}
+
 /* ── Focus states (split for accessibility vs premium feel) ─────── */
 /* Buttons, links, tabs: double-ring is fine — they need high visibility. */
 :where(a, button, select, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
@@ -521,7 +670,7 @@ a {
 /* ── Category image cards (MainCategories) ────────────────────── */
 /* BUG FIX: .cat-img and .cat-img-card used but never defined */
 .cat-img-card { cursor: pointer; }
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .cat-img-card .cat-img {
     transition: transform 0.65s cubic-bezier(0.23, 1, 0.32, 1),
                 filter 0.65s ease;
@@ -562,6 +711,25 @@ a {
   .animate-marquee { animation: none; }
 }
 
+/* Hero-to-library seam: theme-aware surface, readable secondary typography.
+   Keep the editorial marquee and its category actions. */
+.hero-chef-strip { background: var(--bg-main); }
+.hero-chef-rule { background: linear-gradient(90deg, transparent, var(--border-subtle), transparent); }
+.hero-chef-names {
+  font: 500 11px/1.35 var(--font-mono);
+  letter-spacing: .10em;
+  text-transform: uppercase;
+}
+.hero-chef-name { color: var(--text-muted); }
+.hero-chef-strip button.hero-chef-name { min-height: 32px; }
+.hero-chef-strip button.hero-chef-name:is(:hover, :focus-visible) { color: var(--text-accent); }
+.hero-chef-strip button.hero-chef-name:focus-visible { outline: 2px solid var(--text-accent); outline-offset: -2px; box-shadow: none; }
+.hero-chef-separator { color: var(--text-accent); }
+.hero-chef-strip:focus-within .animate-marquee { animation-play-state: paused; }
+@media (hover: hover) and (pointer: fine) {
+  .hero-chef-strip:hover .animate-marquee { animation-play-state: paused; }
+}
+
 /* ── Back button (ArticleView) ────────────────────────────────── */
 /* BUG FIX: back-btn class was applied in ArticleView but never defined.
    Provides a consistent touch-target size for the back navigation control. */
@@ -591,6 +759,10 @@ a {
   html.cursor-effects-enabled body,
   html.cursor-effects-enabled * { cursor: none !important; }
 }
+/* SSR, hydration and non-pointer users must never see the decorative ring. */
+#cursorCanvas, #cursorAim { visibility: hidden; }
+html.cursor-effects-enabled #cursorCanvas,
+html.cursor-effects-enabled #cursorAim { visibility: visible; }
 #cursorCanvas {
   position: fixed;
   inset: 0;
@@ -692,8 +864,68 @@ a {
   color: #6da8e2;
   margin-top: -0.04em;
 }
-.dark .hero-h1-lux .hero-line-2 { color: #6da8e2; }
-:root:not(.dark) .hero-h1-lux .hero-line-2 { color: #2f5f94; }
+/* Hero photo stays dark in both themes; inherit the same local blue. */
+/* Short touch landscape uses the wide axis: editorial title/action group
+   and introduction side by side, with shared navigation clearance.
+   Keep intrinsic growth at zoom and smaller viewports; never clip copy. */
+@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  #hero .hero-composition {
+    min-height: max(0px, calc(100svh - var(--header-height)));
+    align-items: center;
+    padding-block: 12px calc(16px + var(--app-bottom-clearance, 84px));
+  }
+  #hero .hero-text {
+    display: grid;
+    width: 100%;
+    max-width: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px 20px;
+    align-items: start;
+  }
+  #hero .hero-photo-scrim {
+    background: linear-gradient(90deg, rgba(12,10,9,.86), rgba(12,10,9,.64) 56%, rgba(12,10,9,.66));
+  }
+  #hero .hero-kicker {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 10px;
+    line-height: 1.35;
+    letter-spacing: .10em;
+  }
+  #hero .hero-h1-lux {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: clamp(32px, min(7.5vw, 13svh), 56px);
+    line-height: 1;
+  }
+  #hero .hero-intro {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    margin: 0;
+    padding-left: 12px;
+  }
+  #hero .hero-intro > p:first-child { font-size: 15px; line-height: 1.4; }
+  #hero .hero-intro > p + p { margin-top: 8px; line-height: 1.4; letter-spacing: .08em; }
+  #hero .hero-actions {
+    grid-column: 1;
+    grid-row: 3;
+    margin: 0;
+    gap: 8px;
+  }
+  #hero .hero-actions a {
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font: 500 11px/1.35 system-ui, sans-serif;
+    letter-spacing: .01em;
+    text-transform: none;
+  }
+  #hero .hero-actions a:focus-visible { outline: 2px solid #e8c670; outline-offset: -2px; box-shadow: none; }
+}
+@media (max-width: 559px) and (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  #hero .hero-text { grid-template-columns: minmax(0, 1fr); }
+  #hero .hero-text > * { grid-column: 1; grid-row: auto; }
+}
 
 /* ── 3. INTERACTIVE TEXT (group glow по близости курсора) ───────────────── */
 /* Управляется через CSS-переменную --wave-alpha (Cursor.tsx). */
@@ -730,6 +962,30 @@ a {
     0 0 calc(28px * var(--wave-alpha)) rgba(26,122,239, 0.10);
 }
 .dark .about-h2 em.interactive-text { color: #6da8e2; }
+
+/* Header only: keep the original responsive raster and monochrome PR artwork.
+   Warm its neutral paper tone in dark mode without changing the app icon,
+   publisher logo, dimensions or light-theme asset. */
+.dark .site-brand-emblem { filter: brightness(.81) sepia(.43); }
+
+/* The hero photograph is dark in both themes. Coordinate its actions
+   with the gallery's cream/cocoa palette, retaining the square geometry. */
+.hero-archive-action {
+  border-color: #d5b68f;
+  background: #ead0aa;
+  color: #50251f;
+}
+.hero-cake-action {
+  border-color: #b79b76;
+  background: rgba(25,18,13,.44);
+  color: #f5efe5;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero-archive-action:hover { background: #f1dcb9; }
+  .hero-cake-action:hover { border-color: #ead0aa; background: rgba(25,18,13,.7); }
+}
+.hero-archive-action:focus-visible,
+.hero-cake-action:focus-visible { outline: 2px solid #f5efe5; outline-offset: 3px; }
 
 /* ── 4. LOGO Pâtisserie BLUE (header + footer) ──────────────────────────── */
 .logo-name-patisserie {
@@ -778,13 +1034,17 @@ a:hover .logo-name-patisserie {
               box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
               transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.cat-img-card-lux:hover {
-  z-index: 3;
-  border-color: var(--gold);
-  box-shadow: 0 18px 50px -12px rgba(0,0,0,0.35);
-}
-.dark .cat-img-card-lux:hover {
-  box-shadow: 0 18px 50px -12px rgba(0,0,0,0.65), 0 0 0 1px rgba(197,168,128,0.15);
+/* Touch browsers can retain a synthetic :hover after a tap. Keep the
+   resting photograph and border on coarse pointers; desktop art is unchanged. */
+@media (hover: hover) and (pointer: fine) {
+  .cat-img-card-lux:hover {
+    z-index: 3;
+    border-color: var(--gold);
+    box-shadow: 0 18px 50px -12px rgba(0,0,0,0.35);
+  }
+  .dark .cat-img-card-lux:hover {
+    box-shadow: 0 18px 50px -12px rgba(0,0,0,0.65), 0 0 0 1px rgba(197,168,128,0.15);
+  }
 }
 .cat-overlay-lux {
   background: linear-gradient(175deg,
@@ -801,12 +1061,14 @@ a:hover .logo-name-patisserie {
     rgba(6,5,5,0.96) 100%
   );
 }
-.cat-img-card-lux:hover .cat-overlay-lux {
-  background: linear-gradient(175deg,
-    rgba(0,0,0,0.6) 0%,
-    rgba(0,0,0,0.85) 45%,
-    rgba(0,0,0,0.98) 100%
-  );
+@media (hover: hover) and (pointer: fine) {
+  .cat-img-card-lux:hover .cat-overlay-lux {
+    background: linear-gradient(175deg,
+      rgba(0,0,0,0.6) 0%,
+      rgba(0,0,0,0.85) 45%,
+      rgba(0,0,0,0.98) 100%
+    );
+  }
 }
 .cat-img-card-lux .cat-card-img-wrap-lux {
   position: relative;
@@ -835,7 +1097,7 @@ a:hover .logo-name-patisserie {
   pointer-events: none;
   will-change: opacity, filter;
 }
-@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .cat-img-card-lux:hover .cat-card-img-lux {
     opacity: 0;
     transform: none;
@@ -861,7 +1123,7 @@ a:hover .logo-name-patisserie {
   text-shadow: 0 1px 8px rgba(0,0,0,0.4);
   transition: transform 0.6s ease, color 0.6s ease, opacity 0.6s ease;
 }
-@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .cat-img-card-lux:hover .cat-card-body-lux { transform: translateY(-12px); }
   .cat-img-card-lux:hover .cat-card-name-lux {
     transform: scale(1.02) translateY(-6px);
@@ -877,14 +1139,150 @@ a:hover .logo-name-patisserie {
 }
 
 
+/* Gallery-only secondary type, independent of the shared category cards. */
+.gallery-card-category,
+.gallery-card-meta,
+.gallery-preview-counter,
+.gallery-preview-meta,
+.gallery-preview-tag {
+  font: 500 11px/1.35 var(--font-mono);
+  letter-spacing: .045em;
+  color: #e7c894;
+}
+.gallery-card-category {
+  border: 1px solid rgba(212,169,106,.42);
+  border-radius: 4px;
+  background: rgba(15,12,9,.78);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.gallery-card-meta { color: #e3c9a1; }
+.gallery-card-cta { display: none; }
+@media (max-width: 1023px) {
+  .gallery-materials { padding-block-start: 48px; }
+  .gallery-materials-heading { margin-bottom: 28px; gap: 16px; padding-bottom: 24px; }
+  .gallery-materials-intro {
+    color: color-mix(in srgb, var(--text-primary) 82%, var(--bg-deep));
+    line-height: 1.55;
+  }
+  /* A single real link remains the card's entire touch target.
+     Let long titles grow naturally instead of clipping the footer.
+     The image wrapper stretches with its grid row, so unequal titles
+     never expose an empty band below a neighbouring photograph. */
+  .gallery-materials-grid .cat-img-card-lux {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gallery-materials-grid .cat-card-img-wrap-lux {
+    display: grid;
+    aspect-ratio: auto;
+    min-width: 0;
+    align-items: end;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Ratio spacer and content share one grid cell. This is a minimum
+     visual height, not a hard height that clips very long titles. */
+  .gallery-materials-grid .cat-card-img-wrap-lux::before {
+    content: '';
+    grid-area: 1 / 1;
+    align-self: start;
+    aspect-ratio: 4 / 5;
+    width: 100%;
+    pointer-events: none;
+  }
+  .gallery-materials-grid .cat-card-img-lux {
+    position: absolute;
+    inset: 0;
+  }
+  .gallery-materials-grid .cat-card-body-lux {
+    grid-area: 1 / 1;
+    position: relative;
+    min-width: 0;
+    padding: 18px;
+  }
+  .gallery-materials-grid .cat-card-name-lux { overflow-wrap: anywhere; }
+  .gallery-materials-grid .gallery-card-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    column-gap: 10px;
+    row-gap: 9px;
+    margin-top: 12px;
+  }
+  .gallery-materials-grid .gallery-card-meta { grid-column: 1 / -1; }
+  .gallery-materials-grid .gallery-card-arrow {
+    grid-area: 2 / 2;
+    width: 44px;
+    min-height: 44px;
+    align-self: stretch;
+    border: 1px solid #886b49;
+    border-radius: 6px;
+    background: linear-gradient(160deg,#2c2118,#1c1510);
+    color: #e8cba6;
+    box-shadow: inset 0 1px 0 rgba(255,228,190,.09), 0 2px 4px rgba(0,0,0,.24);
+  }
+  .gallery-materials-grid .gallery-card-arrow svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+  }
+  .gallery-card-cta {
+    grid-area: 2 / 1;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 9px 7px;
+    border: 1px solid #b48b60;
+    border-radius: 6px;
+    background: linear-gradient(150deg,#ead0aa,#d6ac7d);
+    color: #50251f;
+    font: 650 13px/1.25 system-ui, sans-serif;
+    white-space: normal;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 3px 8px rgba(0,0,0,.33);
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .gallery-materials { padding-block-start: 56px; }
+  .gallery-materials-heading { margin-bottom: 36px; }
+}
+
+.gallery-preview-counter {
+  border: 1px solid rgba(255,236,200,.22);
+  border-radius: 6px;
+  background: rgba(12,10,8,.78);
+  font-variant-numeric: tabular-nums;
+}
+.gallery-preview-meta { overflow-wrap: anywhere; }
+.gallery-preview-excerpt { font-size: 15px; line-height: 1.45; }
+.gallery-preview-tag {
+  border: 1px solid rgba(255,236,200,.22);
+  border-radius: 4px;
+  padding: 3px 6px;
+  letter-spacing: .025em;
+  color: #dfcdb1;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.gallery-preview-body:focus-visible {
+  outline: 2px solid #e8c670;
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
 /* ── Premium gallery expanded preview ─────────────────────────────── */
 .gallery-preview-shell {
   pointer-events: none;
   transform: translateZ(0);
-  /* Keep the preview below the header and above an open privacy dialog.
-     The clearance is measured by analytics-consent.js at runtime. */
-  bottom: calc(1.25rem + var(--prs-consent-clearance, 0px));
-  max-height: max(8rem, calc(100dvh - var(--header-height, 84px) - 2rem - var(--prs-consent-clearance, 0px)));
+  /* Use the same available-height budget for positioning and layout.
+     Preserve the dialog clearance and keep the persistent privacy
+     settings reachable after consent; never stack the two clearances. */
+  --gallery-preview-bottom: max(calc(1.25rem + var(--prs-consent-clearance, 0px)), calc(var(--prs-settings-clearance, 0px) + 8px));
+  --gallery-preview-available: calc(100dvh - var(--header-height, 84px) - .75rem - var(--gallery-preview-bottom));
+  bottom: var(--gallery-preview-bottom);
+  max-height: max(8rem, var(--gallery-preview-available));
 }
 .gallery-preview-shell::before {
   content: '';
@@ -929,9 +1327,11 @@ a:hover .logo-name-patisserie {
     overflow: hidden;
   }
   .gallery-preview-layout {
-    height: min(430px, calc(100dvh - var(--header-height, 84px) - 2rem - var(--prs-consent-clearance, 0px)));
+    height: min(430px, var(--gallery-preview-available));
     max-height: inherit;
     min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    container: gallery-preview-layout / size;
   }
   .gallery-preview-image-wrap {
     min-height: 0;
@@ -943,6 +1343,11 @@ a:hover .logo-name-patisserie {
   .gallery-preview-content {
     min-height: 0;
     overflow: hidden;
+    container-type: inline-size;
+  }
+  .gallery-preview-title {
+    font-size: clamp(1.75rem, 8cqi, 2.125rem);
+    overflow-wrap: anywhere;
   }
   .gallery-preview-body {
     flex: 1;
@@ -951,10 +1356,35 @@ a:hover .logo-name-patisserie {
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: rgba(212, 169, 106, 0.45) transparent;
+    scrollbar-gutter: stable;
+    padding-inline-end: 4px;
+    padding-block-end: 4px;
   }
   .gallery-preview-actions {
-    margin-top: 1rem;
+    margin-top: .5rem;
   }
+}
+/* Compact the actual panel, not the viewport: consent can consume the
+   same vertical space on otherwise tall screens. Preserve 44px controls
+   and the right inset required by the satin bow. */
+@container gallery-preview-layout (max-height: 360px) {
+  .gallery-preview-content { padding: 14px 20px 14px 14px; }
+  .gallery-preview-body { margin-top: 6px; }
+  .gallery-preview-title {
+    font-size: clamp(1.375rem, 6.6cqi, 1.75rem);
+    letter-spacing: -.03em;
+  }
+  .gallery-preview-excerpt {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .gallery-preview-tags { margin-top: 6px; }
+  .gallery-preview-actions { margin-top: 6px; }
+}
+@container gallery-preview-layout (max-height: 260px) {
+  .gallery-preview-content { padding-block: 10px; }
+  .gallery-preview-title { font-size: 1.375rem; }
 }
 
 .gallery-preview-card::before {
@@ -980,44 +1410,98 @@ a:hover .logo-name-patisserie {
 }
 .gallery-preview-nav,
 .gallery-preview-read {
-  border: 1px solid rgba(255, 236, 200, 0.18);
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
-}
-.gallery-preview-nav {
-  padding: 0.75rem 0.9rem;
-  color: rgba(255, 236, 200, 0.68);
-  background: rgba(255,255,255,0.02);
-}
-.gallery-preview-nav:hover {
-  transform: translateY(-1px);
-  border-color: rgba(255,236,200,0.55);
-  background: rgba(255,255,255,0.08);
-  color: #fff;
-}
-.gallery-preview-read {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.9rem 1.15rem;
+  gap: 8px;
+  min-height: 44px;
+  border: 1px solid #91744f;
+  border-radius: 6px;
+  font: 500 13px/1.25 system-ui, sans-serif;
+  letter-spacing: .015em;
   text-decoration: none;
-  color: #1a1510;
-  background: linear-gradient(135deg, #f3dfb8, #d4a96a 48%, #b08050);
-  border-color: rgba(255,236,200,0.46);
-  box-shadow: 0 14px 35px rgba(212,169,106,0.18);
+  transition: background .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.gallery-preview-nav {
+  padding: 8px 12px;
+  color: #e8cba6;
+  border-color: #886b49;
+  background: linear-gradient(160deg,#2c2118,#1c1510);
+  box-shadow: inset 0 1px 0 rgba(255,228,190,.09), 0 2px 4px rgba(0,0,0,.24);
+}
+.gallery-preview-nav:hover {
+  border-color: #c09b6d;
+  background: linear-gradient(160deg,#39291d,#241a12);
+  color: #f9e3c5;
+}
+.gallery-preview-nav:active {
+  border-color: #d4ad75;
+  background: #22180f;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.5);
+}
+.gallery-preview-chevron,
+.gallery-preview-read-hat,
+.gallery-preview-read-arrow {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gallery-preview-chevron {
+  width: 12px;
+  color: #d3b38b;
+}
+.gallery-preview-read-wrap {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  isolation: isolate;
+}
+.gallery-preview-read {
+  gap: 6px;
+  padding: 9px 12px;
+  color: #50251f;
+  background: linear-gradient(150deg,#ead0aa,#d6ac7d);
+  border-color: #b48b60;
+  font-weight: 650;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 3px 8px rgba(0,0,0,.33);
+}
+.gallery-preview-read-hat {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.75;
+}
+.gallery-preview-bow {
+  position: absolute;
+  right: -18px;
+  top: -16px;
+  width: 44px;
+  height: 30px;
+  z-index: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.4));
 }
 .gallery-preview-read:hover {
-  transform: translateY(-2px);
-  background: linear-gradient(135deg, #fff4d8, #e8c98a 48%, #c8873e);
-  box-shadow: 0 18px 46px rgba(212,169,106,0.28);
+  background: linear-gradient(150deg,#f1dcb9,#e0b989);
+  border-color: #e4c397;
+}
+.gallery-preview-read:active {
+  background: #cba277;
+  box-shadow: inset 0 2px 4px rgba(80,37,31,.25);
 }
 .gallery-preview-nav:focus-visible,
 .gallery-preview-read:focus-visible {
   outline: 2px solid #f3dfb8;
-  outline-offset: 3px;
+  outline-offset: -3px;
+  box-shadow: none;
+}
+.gallery-preview-read:focus-visible {
+  outline-color: #50251f;
+  outline-offset: -4px;
 }
 @keyframes galleryPreviewIn {
   from { opacity: 0; transform: translateY(22px) scale(0.985); filter: blur(8px); }

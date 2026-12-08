@@ -655,7 +655,7 @@ const renderedContent = useMemo(() => {
         <div className="h-[3px] bg-gradient-to-r from-amber-700 to-amber-500 transition-[width] duration-100" style={{ width: `${progress * 100}%` }} />
       </div>
 
-      <div className="px-4 pt-8 sm:px-6">
+      <div className="article-heading-shell px-4 pt-8 sm:px-6">
         <article className="mx-auto max-w-7xl">
           {/* Back */}
           <button type="button" onClick={onBack} className="back-btn mb-8 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.24em] text-stone-600 transition-colors hover:text-amber-800 dark:text-stone-400 dark:hover:text-amber-400">
@@ -664,15 +664,15 @@ const renderedContent = useMemo(() => {
           </button>
 
           {/* Header */}
-          <header className={`grid grid-cols-[minmax(0,1fr)] gap-8 border-y border-[var(--border-subtle)] py-10 dark:border-stone-800 ${focusMode ? 'lg:grid-cols-1 lg:mx-auto lg:max-w-3xl' : 'lg:grid-cols-[0.88fr_1.12fr] lg:items-end'}`}>
+          <header className={`article-heading grid grid-cols-[minmax(0,1fr)] gap-8 border-y border-[var(--border-subtle)] py-10 dark:border-stone-800 ${focusMode ? 'lg:grid-cols-1 lg:mx-auto lg:max-w-3xl' : 'lg:grid-cols-[0.88fr_1.12fr] lg:items-end'}`}>
             <div>
-              <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.28em] text-amber-800 dark:text-amber-500">
+              <p className="article-heading-meta mb-4 font-mono text-[11px] uppercase tracking-[0.28em] text-amber-800 dark:text-amber-500">
                 {category?.name ?? article.category}
                 <span className="mx-2 text-stone-400">·</span>
                 <ReadingTime minutes={article.readTime} />
                 {progress > 0.05 && progress < 0.995 && readingTimeLeft > 0 && <span className="text-stone-400"> · ещё ~{readingTimeLeft} мин</span>}
               </p>
-              <p className="mb-2 text-sm text-stone-500 dark:text-stone-400">
+              <p className="article-heading-byline mb-2 text-sm text-stone-500 dark:text-stone-400">
                 {article.author}
                 {article.date && <><span className="mx-2">·</span><time dateTime={article.date}>{new Date(article.date + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}</time></>}
                 {article.updatedAt && article.updatedAt !== article.date && <><span className="mx-2">·</span>обновлено <time dateTime={article.updatedAt}>{new Date(article.updatedAt + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}</time></>}
@@ -681,7 +681,7 @@ const renderedContent = useMemo(() => {
             </div>
             <div>
               <p className="text-xl leading-8 text-stone-600 dark:text-stone-400 md:text-2xl md:leading-9">{article.excerpt}</p>
-              <div className="mt-5 flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-stone-500">
+              <div className="article-heading-tags mt-5 flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-stone-500">
                 {(article.tags ?? []).slice(0, 6).map(tag => (
                   <button
                     key={tag}
@@ -696,7 +696,7 @@ const renderedContent = useMemo(() => {
                   </button>
                 ))}
               </div>
-              <div className="mt-6 flex flex-wrap items-center gap-2">
+              <div className="article-heading-actions mt-6 flex flex-wrap items-center gap-2">
                 <ArticleActions
                   article={article}
                   saved={saved}
@@ -1049,31 +1049,30 @@ const renderedContent = useMemo(() => {
 
       {/* Luxury mobile reading bar — article-specific controls */}
       <div
-        className="fixed inset-x-0 bottom-0 z-40 lg:hidden"
+        className="article-reading-bar fixed inset-x-0 bottom-0 z-40 lg:hidden"
+        role="group"
+        aria-label="Управление чтением"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        {/* Progress micro-bar */}
-        <div className="h-[3px] w-full bg-stone-200 dark:bg-stone-800">
+        {/* One edge, one progress track — no duplicated decorative rule. */}
+        <div className="article-reading-progress w-full" aria-hidden="true">
           <div
-            className="h-[3px] bg-gradient-to-r from-amber-700 to-amber-500 transition-[width] duration-150"
+            className="article-reading-progress-fill"
             style={{ width: `${progress * 100}%` }}
           />
         </div>
 
-        {/* Top decorative line */}
-        <div className="h-px bg-gradient-to-r from-transparent via-amber-700/25 to-transparent dark:via-amber-500/15" />
-
-        <div className="grid grid-cols-4 bg-[var(--bg-overlay-95)] backdrop-blur-xl dark:bg-stone-950/95">
+        <div className="article-reading-controls grid grid-cols-4">
           {/* Back */}
           <button
             type="button"
             onClick={onBack}
-            className="haptic-btn group flex flex-col items-center justify-center gap-1 py-3 text-stone-500 transition-colors hover:text-stone-950 dark:text-stone-500 dark:hover:text-stone-100"
+            className="article-reading-control haptic-btn"
           >
-            <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <svg aria-hidden="true" focusable="false" className="article-reading-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
-            <span className="font-mono text-[11px] uppercase tracking-[0.18em]">Назад</span>
+            <span className="article-reading-label">Назад</span>
           </button>
 
           {/* Save / bookmark */}
@@ -1081,12 +1080,12 @@ const renderedContent = useMemo(() => {
             type="button"
             aria-pressed={saved}
             onClick={toggleBookmark}
-            className={`haptic-btn group flex flex-col items-center justify-center gap-1 border-l border-[var(--border-subtle)] py-3 transition-colors dark:border-stone-800 ${saved ? 'text-amber-700 dark:text-amber-400' : 'text-stone-500 hover:text-amber-800 dark:text-stone-500 dark:hover:text-amber-400'}`}
+            className="article-reading-control haptic-btn"
           >
-            <svg className="h-[18px] w-[18px]" fill={saved ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <svg aria-hidden="true" focusable="false" className="article-reading-icon" fill={saved ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
             </svg>
-            <span className="font-mono text-[11px] uppercase tracking-[0.18em]">{saved ? 'Сохранено' : 'Сохранить'}</span>
+            <span className="article-reading-label">{saved ? 'Сохранено' : 'Сохранить'}</span>
           </button>
 
           {/* Font size toggle */}
@@ -1094,10 +1093,10 @@ const renderedContent = useMemo(() => {
             type="button"
             aria-pressed={largeText}
             onClick={toggleLargeText}
-            className="haptic-btn flex flex-col items-center justify-center gap-1 border-l border-[var(--border-subtle)] py-3 text-stone-500 transition-colors hover:text-stone-950 dark:border-stone-800 dark:text-stone-500 dark:hover:text-stone-100"
+            className="article-reading-control haptic-btn"
           >
-            <span aria-hidden="true" className={`font-serif leading-none transition-all ${largeText ? 'text-[20px] text-amber-800 dark:text-amber-400' : 'text-[15px]'}`}>A</span>
-            <span className="font-mono text-[11px] uppercase tracking-[0.18em]">{largeText ? 'Меньше' : 'Больше'}</span>
+            <span aria-hidden="true" className="article-reading-icon article-reading-size">A</span>
+            <span className="article-reading-label">{largeText ? 'Меньше' : 'Больше'}</span>
           </button>
 
           {/* Focus mode */}
@@ -1105,12 +1104,12 @@ const renderedContent = useMemo(() => {
             type="button"
             aria-pressed={focusMode}
             onClick={toggleFocusMode}
-            className={`haptic-btn flex flex-col items-center justify-center gap-1 border-l border-[var(--border-subtle)] py-3 transition-colors dark:border-stone-800 ${focusMode ? 'text-amber-700 dark:text-amber-400' : 'text-stone-500 hover:text-stone-950 dark:text-stone-500 dark:hover:text-stone-100'}`}
+            className="article-reading-control haptic-btn"
           >
-            <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <svg aria-hidden="true" focusable="false" className="article-reading-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
             </svg>
-            <span className="font-mono text-[11px] uppercase tracking-[0.18em]">{focusMode ? 'Выйти' : 'Фокус'}</span>
+            <span className="article-reading-label">{focusMode ? 'Выйти' : 'Фокус'}</span>
           </button>
         </div>
       </div>

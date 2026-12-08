@@ -123,6 +123,20 @@ await check('desktop research: legend and document panes remain side-by-side', a
   assert.ok(Math.abs(boxes[0].top - boxes[1].top) <= 2, JSON.stringify(boxes))
   assert.ok(boxes[1].left >= boxes[0].right - 2, JSON.stringify(boxes))
 })
+await check('desktop research: explanatory copy has readable contrast on dark documentary surfaces', async () => {
+  // Conservative upper bound of all dark research background gradients:
+  // #302b25 is brighter than the composited radial and pane backgrounds.
+  const metrics = await desktop.page.locator('.canon-research-head > p, .canon-research-copy p, .canon-legend-pane p, .canon-document-pane p, .canon-research-foot > p').evaluateAll((nodes) => {
+    const lum = (rgb) => rgb.map((n) => n / 255).map((n) => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4).reduce((sum, n, i) => sum + n * [.2126, .7152, .0722][i], 0)
+    const upperBackground = lum([48,43,37])
+    return nodes.map((node) => {
+      const color = globalThis.getComputedStyle(node).color
+      const channels = color.match(/[\d.]+/g).map(Number)
+      return { color, contrast: channels.length === 3 ? (lum(channels) + .05) / (upperBackground + .05) : 0 }
+    })
+  })
+  assert.ok(metrics.length >= 16 && metrics.every((item) => item.contrast >= 4.5), JSON.stringify(metrics))
+})
 await check('desktop research: page has no horizontal overflow', async () => assertNoHorizontalOverflow(desktop.page))
 
 await scrollEvidenceToTop(desktop.page, '.canon-research-head')
@@ -168,6 +182,18 @@ await scrollEvidenceToTop(mobile.page, '.canon-legend-document', 92)
 await check('mobile research: Tatin split starts inside dedicated evidence viewport', async () => {
   await assertEvidenceStartsInViewport(mobile.page, '.canon-legend-document', 60, 220)
 })
+await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'canon-mobile-research-tatin.png'), fullPage: false })
+await check('mobile research: pending consent owns the lower surface and restores secondary control after choice', async () => {
+  const panel = mobile.page.locator('.prs-consent:visible')
+  const button = mobile.page.locator('button[aria-label="Наверх"]')
+  await panel.waitFor({ state: 'visible' })
+  await button.waitFor({ state: 'attached' })
+  assert.equal(await button.isVisible(), false)
+  await panel.getByRole('button', { name: 'Без аналитики' }).click()
+  await panel.waitFor({ state: 'hidden' })
+  await button.waitFor({ state: 'visible' })
+})
+await scrollEvidenceToTop(mobile.page, '.canon-legend-document', 92)
 await check('mobile research: scroll-to-top control does not cover document copy', async () => {
   const button = mobile.page.locator('button[aria-label="Наверх"]')
   await button.waitFor({ state: 'visible' })
@@ -178,7 +204,7 @@ await check('mobile research: scroll-to-top control does not cover document copy
     assert.ok(overlapArea(buttonBox, copyBox) <= 1, JSON.stringify({ buttonBox, copyBox }))
   }
 })
-await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'canon-mobile-research-tatin.png'), fullPage: false })
+await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'canon-mobile-research-tatin-clean.png'), fullPage: false })
 
 await assertTelemetry('desktop research', desktop.telemetry)
 await assertTelemetry('mobile research', mobile.telemetry)
@@ -193,6 +219,7 @@ const report = {
     'canon-desktop-research-tatin.png',
     'canon-mobile-research-entry.png',
     'canon-mobile-research-tatin.png',
+    'canon-mobile-research-tatin-clean.png',
   ],
   failures,
 }

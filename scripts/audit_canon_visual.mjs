@@ -145,6 +145,28 @@ await check('desktop: works do not geometrically overlap inside an act', async (
     }
   }
 })
+await check('desktop: work titles and supporting text share one optical axis', async () => {
+  const offsets = await desktop.page.locator('.canon-work').evaluateAll((works) => works.map((work) => {
+    const title = work.querySelector('.canon-work-name').getBoundingClientRect().left
+    const children = [...work.querySelectorAll('.canon-work-curator, .canon-work-dossier, .canon-work-techniques, .canon-work-footer-row')]
+    return children.map((child) => Math.abs(child.getBoundingClientRect().left - title))
+  }))
+  assert.ok(offsets.every((values) => values.length > 0 && values.every((offset) => offset <= 2)), JSON.stringify(offsets))
+})
+await check('desktop: equal Territoire cards share one closing baseline', async () => {
+  await desktop.page.evaluate(() => globalThis.document.fonts.ready)
+  const peers = desktop.page.locator('#canon-act-territoire .canon-work[data-canon-grid-row="1"]:not(.canon-work-anchor)')
+  assert.equal(await peers.count(), 3)
+  const geometry = await peers.evaluateAll((works) => works.map((work) => ({
+    top: work.getBoundingClientRect().top,
+    imageBottom: work.querySelector('.canon-work-media').getBoundingClientRect().bottom,
+    footerBottom: work.querySelector('.canon-work-footer-row').getBoundingClientRect().bottom,
+  })))
+  for (const key of ['top', 'imageBottom', 'footerBottom']) {
+    const values = geometry.map((item) => item[key])
+    assert.ok(Math.max(...values) - Math.min(...values) <= 2, JSON.stringify(geometry))
+  }
+})
 await check('desktop: all 15 works use the dedicated Canon media pack', async () => {
   const images = desktop.page.locator('.canon-work .canon-work-image')
   const catalogue = desktop.page.locator('.canon-work .canon-catalogue-plate')
@@ -173,10 +195,14 @@ await check('desktop: Technique Index has 8 rows, 15 headers and 21 active marks
   assert.equal(await desktop.page.locator('.canon-technique-work-head').count(), 15)
   assert.equal(await desktop.page.locator('.canon-technique-cell.is-active').count(), 21)
 })
-await check('desktop: Technique Index exposes only 15 keyboard navigation links', async () => {
+await check('desktop: Technique Index has 15 navigation links and one named keyboard scroll region', async () => {
   assert.equal(await desktop.page.locator('.canon-technique-index a').count(), 15)
   assert.equal(await desktop.page.locator('a.canon-technique-cell').count(), 0)
-  assert.equal(await desktop.page.locator('.canon-technique-index [tabindex]').count(), 0)
+  assert.equal(await desktop.page.locator('.canon-technique-index [tabindex]').count(), 1)
+  const region = desktop.page.getByRole('region', { name: 'Матрица техник Le Canon Sucré' })
+  assert.equal(await region.getAttribute('tabindex'), '0')
+  await region.focus()
+  assert.equal(await region.evaluate((node) => node === globalThis.document.activeElement), true)
 })
 await check('desktop: Technique Index fits its own viewport without inner horizontal scrolling', async () => {
   const state = await desktop.page.locator('.canon-technique-scroll').evaluate((node) => ({
@@ -301,6 +327,34 @@ await check('mobile: Technique Index uses contained horizontal scrolling', async
   await mobile.page.locator('.canon-technique-scroll').evaluate((node) => { node.scrollLeft = 180 })
   const after = await mobile.page.locator('.canon-technique-scroll').evaluate((node) => node.scrollLeft)
   assert.ok(after > 100, `scrollLeft=${after}`)
+  const scroll = mobile.page.locator('.canon-technique-scroll')
+  const stickyState = await scroll.evaluate((node) => {
+    const left = node.getBoundingClientRect().left
+    const labels = [...node.querySelectorAll('.canon-technique-corner, .canon-technique-label')]
+    return labels.map((label) => ({
+      offset: label.getBoundingClientRect().left - left,
+      position: globalThis.getComputedStyle(label).position,
+      scrollWidth: label.scrollWidth,
+      clientWidth: label.clientWidth,
+    }))
+  })
+  assert.ok(stickyState.length > 1)
+  assert.ok(stickyState.every((label) => label.position === 'sticky' && Math.abs(label.offset) <= 2 && label.scrollWidth <= label.clientWidth + 2), JSON.stringify(stickyState))
+  await scroll.evaluate((node) => { node.scrollLeft = node.scrollWidth })
+  const endState = await scroll.evaluate((node) => {
+    const bounds = node.getBoundingClientRect()
+    const last = node.querySelector('.canon-technique-work-head:last-of-type')
+    const label = node.querySelector('.canon-technique-label')
+    return {
+      lastRight: last?.getBoundingClientRect().right,
+      right: bounds.right,
+      labelLeft: label?.getBoundingClientRect().left,
+      left: bounds.left,
+    }
+  })
+  assert.ok(endState.lastRight !== undefined && Math.abs(endState.lastRight - endState.right) <= 2, JSON.stringify(endState))
+  assert.ok(Math.abs(endState.labelLeft - endState.left) <= 2, JSON.stringify(endState))
+  await scroll.evaluate((node) => { node.scrollLeft = 180 })
   await assertNoHorizontalOverflow(mobile.page)
 })
 
@@ -310,6 +364,26 @@ await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'canon-mobile.png'), 
 await mobile.page.locator('.canon-technique-index').scrollIntoViewIfNeeded()
 await mobile.page.waitForTimeout(250)
 await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'canon-mobile-technique.png'), fullPage: false })
+await check('mobile: capture clean Technique Index after actual consent choice', async () => {
+  const panel = mobile.page.locator('.prs-consent:visible')
+  if (await panel.count()) {
+    const backToTop = mobile.page.locator('.secondary-floating-chrome')
+    await backToTop.waitFor({ state: 'attached', timeout: 5000 })
+    assert.equal(await backToTop.isVisible(), false, 'Pending consent must suppress competing secondary floating chrome')
+    await panel.getByRole('button', { name: 'Без аналитики' }).click()
+    await panel.waitFor({ state: 'hidden' })
+    await backToTop.waitFor({ state: 'visible', timeout: 5000 })
+  }
+  const scroll = mobile.page.locator('.canon-technique-scroll')
+  await scroll.evaluate((node) => {
+    if (globalThis.document.activeElement instanceof globalThis.HTMLElement) globalThis.document.activeElement.blur()
+    node.scrollLeft = 180
+    node.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
+  })
+  await mobile.page.evaluate(() => globalThis.document.fonts.ready)
+  await mobile.page.waitForTimeout(250)
+  await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'canon-mobile-technique-clean.png'), fullPage: false })
+})
 
 const reduced = await observedPage(browser, {
   viewport: { width: 1024, height: 900 },

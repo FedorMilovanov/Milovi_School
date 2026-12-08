@@ -67,7 +67,7 @@ export default function Cursor({ theme }: CursorProps) {
     const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true })
     if (!ctx) return
 
-    document.documentElement.classList.add('cursor-effects-enabled')
+    // Keep native pointer and hidden decorative layers until real pointer input.
     aim.classList.toggle('light-theme', !isDark)
 
     let ww = window.innerWidth
@@ -110,6 +110,10 @@ export default function Cursor({ theme }: CursorProps) {
         cursor.y = e.clientY
         prevCursor.x = e.clientX
         prevCursor.y = e.clientY
+        // Position before revealing the ring: no SSR/hydration flash at (0, 0).
+        aim.style.left = e.clientX + 'px'
+        aim.style.top = e.clientY + 'px'
+        document.documentElement.classList.add('cursor-effects-enabled')
       }
       mouse.x = e.clientX
       mouse.y = e.clientY
@@ -132,7 +136,7 @@ export default function Cursor({ theme }: CursorProps) {
     let rafId = 0
     const handleVisibilityChange = () => {
       isVisible = !document.hidden
-      if (isVisible && rafId === 0) {
+      if (isVisible && hasPointer && rafId === 0) {
         rafId = requestAnimationFrame(draw)
       }
     }
@@ -232,7 +236,8 @@ export default function Cursor({ theme }: CursorProps) {
       'hero-title': { base: '#f5efe5',                        active: '#d4a96a',                          glow: '212,169,106' },
       gold:         { base: isDark ? '#d4a96a' : '#9a6b3a', active: isDark ? '#e2a85f' : '#c7843f',     highlight: isDark ? '#f0c27a' : '#d79a52', glow: isDark ? '226,168,95' : '199,132,63' },
       platinum:     { base: isDark ? '#d4b890' : '#4a7eb8', active: isDark ? '#1a7aef' : '#003ecf',     glow: isDark ? '26, 122, 239' : '0, 62, 207' },
-      'hero-plat':  { base: isDark ? '#6da8e2' : '#4a7eb8', active: isDark ? '#1a7aef' : '#003ecf', glow: isDark ? '109,168,226' : '0,62,207' },
+      // The hero photograph is dark in both themes; use its own palette.
+      'hero-plat':  { base: '#6da8e2', active: '#1a7aef', glow: '109,168,226' },
       section:      { base: isDark ? '#d1d1d1' : '#0c0a09', active: isDark ? '#e8c98a' : '#b08050',     glow: isDark ? '232,201,138' : '176,128,80' },
       'about-white':{ base: '#ffffff',                        active: '#e8c98a',                          glow: '232,201,138' },
     }
@@ -242,7 +247,7 @@ export default function Cursor({ theme }: CursorProps) {
       platinum:     isDark ? '155 197 255' : '59 130 246',
       section:      isDark ? '232 201 138' : '176 128 80',
       'hero-title':  '212 169 106',
-      'hero-plat':   isDark ? '109 168 226' : '0 62 207',
+      'hero-plat':   '109 168 226',
       'about-white':'232 201 138',
     }
 
@@ -361,13 +366,12 @@ export default function Cursor({ theme }: CursorProps) {
       rafId = requestAnimationFrame(draw)
     }
 
-    rafId = requestAnimationFrame(draw)
-
     return () => {
       cancelAnimationFrame(rafId)
       window.clearTimeout(initTimer)
       window.clearTimeout(selectionEndTimer)
       document.documentElement.classList.remove('cursor-effects-enabled')
+      ctx.clearRect(0, 0, ww, wh)
       resizeObserver.disconnect()
       window.removeEventListener('mousemove', handleMouseMove)
       document.removeEventListener('selectionchange', handleSelectionChange)

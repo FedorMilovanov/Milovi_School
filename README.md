@@ -114,6 +114,7 @@ Push/merge в `main` проходит GitHub Actions и immutable release proof.
 ## Документация
 
 - [`AGENTS.md`](./AGENTS.md) — protected engineering/design rules.
+- [`docs/SCHOOL_COMPLETION_PLAN.md`](./docs/SCHOOL_COMPLETION_PLAN.md) — текущая волна развития школы, аудит, очередность и передача работы агентам.
 - [`docs/PRODUCTION_SECTION_PLAYBOOK.md`](./docs/PRODUCTION_SECTION_PLAYBOOK.md) — стандарт новых крупных разделов и SEO/release checklist.
 - [`docs/le-canon-sucre/CLOSEOUT.md`](./docs/le-canon-sucre/CLOSEOUT.md) — финальный контракт закрытого Canon scope.
 - [`docs/le-canon-sucre/IMAGE_PROMPTS.md`](./docs/le-canon-sucre/IMAGE_PROMPTS.md) — Canon image production brief.

@@ -25,8 +25,10 @@
     url('/images/canon-sucre/ispahan.webp') center / cover no-repeat;
   opacity: 0.46;
   filter: saturate(0.68) brightness(0.72) contrast(1.03);
-  -webkit-mask-image: radial-gradient(ellipse at 61% 50%, #000 0 54%, rgba(0, 0, 0, 0.82) 67%, transparent 91%);
-  mask-image: radial-gradient(ellipse at 61% 50%, #000 0 54%, rgba(0, 0, 0, 0.82) 67%, transparent 91%);
+  /* Explicit radii make the mask reach zero at the visible top, bottom and
+     left edges of the media plane; the right edge remains off-canvas. */
+  -webkit-mask-image: radial-gradient(ellipse 61% 50% at 61% 50%, #000 0 70%, rgba(0, 0, 0, 0.82) 80%, transparent 100%);
+  mask-image: radial-gradient(ellipse 61% 50% at 61% 50%, #000 0 70%, rgba(0, 0, 0, 0.82) 80%, transparent 100%);
 }
 
 .canon-hero-inner {
@@ -35,7 +37,7 @@
 }
 
 .canon-work-dossier {
-  margin: 1.15rem 0 0 42px;
+  margin: 1.15rem 0 0 var(--canon-work-text-inset);
   padding: 1rem 0 0;
   border-top: 1px solid rgba(230, 207, 169, 0.08);
 }
@@ -45,9 +47,10 @@
   align-items: center;
   gap: 0.55rem;
   font-family: var(--font-mono);
-  font-size: 7.5px;
-  line-height: 1.3;
-  letter-spacing: 0.19em;
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.10em;
+  flex-wrap: wrap;
   color: rgba(224, 190, 131, 0.80);
 }
 
@@ -57,7 +60,8 @@
   font-family: var(--font-serif);
   font-size: clamp(0.96rem, 1.18vw, 1.08rem);
   line-height: 1.58;
-  color: rgba(241, 232, 216, 0.66);
+  font-weight: 500;
+  color: #c9beac;
 }
 
 .canon-work-anchor .canon-work-excerpt {
@@ -80,10 +84,6 @@
 }
 
 @media (max-width: 540px) {
-  .canon-work-dossier {
-    margin-left: 34px;
-  }
-
   .canon-work-excerpt {
     font-size: 0.98rem;
     line-height: 1.56;

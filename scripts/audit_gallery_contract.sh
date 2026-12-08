@@ -208,7 +208,7 @@ check 'Preview does not announce the whole panel as a live region' not_contains 
 check 'Read action is a real article link' contains 'className="gallery-preview-read"' src/components/gallery/GalleryApp.tsx
 check 'Normal cards retain real article hrefs' contains 'href=\{`/articles/\$\{article.id\}/`\}' src/components/gallery/GalleryApp.tsx
 check 'Card navigation is not intercepted with preventDefault' not_contains 'preventDefault\(\).*openArticle\(article\)' src/components/gallery/GalleryApp.tsx
-check 'Decorative card arrow is hidden from assistive technology' contains 'aria-hidden="true" className="flex h-6 w-6' src/components/gallery/GalleryApp.tsx
+check 'Decorative card arrow is hidden from assistive technology' contains 'aria-hidden="true" className="gallery-card-arrow([[:space:]]|")' src/components/gallery/GalleryApp.tsx
 check 'Reduced motion disables preview animation' contains '\.gallery-preview-image \{ animation: none; \}' src/styles/global.css
 check 'Gallery images never emit sizes without srcset' images_pair_sizes_with_srcset src/components/gallery/GalleryApp.tsx
 check 'All third-party workflow actions are pinned to full SHAs' all_actions_pinned
