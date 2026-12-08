@@ -1517,10 +1517,10 @@ async function assertNativeSwipe(page, session, target, label, direction, axis =
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
   const point = await target.evaluate((node) => {
     const rect = node.getBoundingClientRect()
-    const x = Math.round((Math.max(0, rect.left) + Math.min(innerWidth, rect.right)) / 2)
-    const y = Math.round((Math.max(0, rect.top) + Math.min(innerHeight, rect.bottom)) / 2)
+    const x = Math.round((Math.max(0, rect.left) + Math.min(window.innerWidth, rect.right)) / 2)
+    const y = Math.round((Math.max(0, rect.top) + Math.min(window.innerHeight, rect.bottom)) / 2)
     const hit = document.elementFromPoint(x, y)
-    return { x, y, width: innerWidth, height: innerHeight, hit: node.contains(hit),
+    return { x, y, width: window.innerWidth, height: window.innerHeight, hit: node.contains(hit),
       hitName: hit?.className?.baseVal ?? hit?.className ?? hit?.tagName ?? null,
       lock: document.body.style.overflow }
   })
@@ -1531,12 +1531,11 @@ async function assertNativeSwipe(page, session, target, label, direction, axis =
   assert.ok(distance >= 100, JSON.stringify({ label, point, distance }))
   const position = () => axis === 'y' ? page.evaluate(() => window.scrollY) : target.evaluate((node) => node.scrollLeft)
   const url = page.url()
+  const before = await position()
   await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: point.x, y: point.y }] })
-  let before
   let after
-  let frameGaps = []
+  let frameGaps
   try {
-    before = await position()
     await page.evaluate(() => {
       const probe = { gaps: [], last: performance.now(), frame: 0 }
       window.__miloviTouchAudit = probe
@@ -1568,6 +1567,16 @@ async function assertNativeSwipe(page, session, target, label, direction, axis =
       })
     } finally { await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) }
   }
+  // Do not let a previous fling contribute movement to the next gesture.
+  // Wait for observed position stability, not an arbitrary sleep.
+  await page.waitForFunction((node) => {
+    const current = [window.scrollY, node.scrollLeft]
+    const previous = window.__miloviTouchSettle
+    const frames = previous && previous.position.every((value, i) => Math.abs(value - current[i]) < 0.5) ? previous.frames + 1 : 0
+    window.__miloviTouchSettle = { position: current, frames }
+    if (frames >= 5) { delete window.__miloviTouchSettle; return true }
+    return false
+  }, await target.elementHandle(), { timeout: 5000 })
   const moved = (after - before) * -direction
   const evidence = { label, viewport: [point.width, point.height], axis, direction, distance,
     moved, frameSamples: frameGaps.length, maxMainThreadFrameGapMs: frameGaps.length ? Math.round(Math.max(...frameGaps)) : null }
