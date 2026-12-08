@@ -1173,7 +1173,7 @@ a:hover .logo-name-patisserie {
   .gallery-materials-grid .gallery-card-footer {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 44px;
-    column-gap: 20px;
+    column-gap: 10px;
     row-gap: 9px;
     margin-top: 12px;
   }
@@ -1211,15 +1211,6 @@ a:hover .logo-name-patisserie {
     font: 650 13px/1.25 system-ui, sans-serif;
     white-space: normal;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 3px 8px rgba(0,0,0,.33);
-  }
-  .gallery-card-bow {
-    position: absolute;
-    top: -15px;
-    right: -15px;
-    width: 38px;
-    height: 27px;
-    pointer-events: none;
-    filter: drop-shadow(0 1px 1px rgba(0,0,0,.4));
   }
 }
 .gallery-preview-counter {

@@ -427,7 +427,6 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
                           <span aria-hidden="true" className="gallery-card-cta">
                             <GalleryReadHat />
                             <span>Читать материал</span>
-                            <GallerySatinBow className="gallery-card-bow" />
                           </span>
                         </div>
                       </div>

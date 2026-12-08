@@ -797,12 +797,10 @@ await check('materials mobile: CTA is part of one link and long titles do not cl
           const card = node.getBoundingClientRect()
           const name = node.querySelector('.cat-card-name-lux').getBoundingClientRect()
           const cta = node.querySelector('.gallery-card-cta').getBoundingClientRect()
-          const bow = node.querySelector('.gallery-card-bow').getBoundingClientRect()
           const arrow = node.querySelector('.gallery-card-arrow').getBoundingClientRect()
           const hat = node.querySelector('.gallery-card-cta .gallery-preview-read-hat').getBoundingClientRect()
           return { card: { top: card.top, bottom: card.bottom, left: card.left, right: card.right },
             name: { top: name.top, bottom: name.bottom }, cta: { top: cta.top, bottom: cta.bottom, left: cta.left, right: cta.right, height: cta.height },
-            bow: { top: bow.top, bottom: bow.bottom, left: bow.left, right: bow.right, width: bow.width, height: bow.height },
             arrow: { top: arrow.top, left: arrow.left, right: arrow.right, width: arrow.width, height: arrow.height },
             hat: { width: hat.width, height: hat.height, top: hat.top },
             nestedControls: node.querySelectorAll('a,button,[role="button"]').length }
@@ -812,10 +810,7 @@ await check('materials mobile: CTA is part of one link and long titles do not cl
         assert.ok(metrics.cta.height >= 44 && metrics.cta.bottom <= metrics.card.bottom && metrics.cta.left >= metrics.card.left && metrics.cta.right <= metrics.card.right, JSON.stringify(metrics))
         assert.ok(metrics.arrow.width >= 44 && metrics.arrow.height >= 44 && metrics.arrow.left > metrics.cta.right && Math.abs(metrics.arrow.top - metrics.cta.top) <= 1 && Math.abs(metrics.arrow.height - metrics.cta.height) <= 1, JSON.stringify(metrics))
         assert.ok(metrics.hat.width >= 20 && metrics.hat.height >= 20, JSON.stringify(metrics))
-        assert.ok(metrics.bow.top < metrics.cta.top && metrics.bow.bottom <= metrics.hat.top + 1 && metrics.bow.right < metrics.arrow.left && Math.abs(metrics.bow.left + metrics.bow.width / 2 - metrics.cta.right) <= 6, JSON.stringify(metrics))
-        assert.equal(await card.locator('.gallery-card-bow').evaluate((svg) => getComputedStyle(svg).pointerEvents), 'none')
-        assert.equal(await mobile.page.locator('[id="gallery-satin-bow"]').count(), 1)
-        assert.ok(await card.locator('.gallery-card-bow').evaluate((svg) => svg.getBBox().width > 0), 'Shared bow symbol must render')
+        assert.equal(await card.locator('.gallery-card-cta use, .gallery-card-bow').count(), 0, 'Portrait plaque must not have a bow')
       }
       await mobile.page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
       await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, `materials-mobile-cta-${width}.png`), fullPage: false })
