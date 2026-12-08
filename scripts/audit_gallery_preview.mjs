@@ -551,6 +551,40 @@ await logCheck('visible analytics consent does not block gallery preview control
   assert.notEqual(await previewTitle(), before)
 })
 
+await logCheck('persistent privacy settings never cover the preview CTA in either dock', async () => {
+  await loadDesktop()
+  if (!(await page.evaluate(() => Boolean(window.MiloviSchoolConsent)))) return
+  const deny = page.locator('.prs-consent__deny')
+  if (await deny.isVisible()) await deny.click()
+  for (const [index, dock] of [[0, 'right'], [3, 'left']]) {
+    // Second iteration reloads the document with the persisted choice,
+    // exercising the initialization path without the first-visit dialog.
+    if (index !== 0) await loadDesktop()
+    const settings = page.locator('.prs-consent-settings')
+    await settings.waitFor({ state: 'visible' })
+    await openViaHover(index)
+    const panel = preview()
+    await panel.locator('.gallery-preview-image-wrap').hover({ position: { x: 12, y: 12 } })
+    await page.waitForTimeout(650)
+    assert.equal(await panel.getAttribute('data-dock'), dock)
+    const bounds = await panel.boundingBox()
+    const settingsBounds = await settings.boundingBox()
+    assert.ok(bounds && settingsBounds && bounds.y + bounds.height <= settingsBounds.y - 7, JSON.stringify({ bounds, settingsBounds }))
+    const read = panel.getByRole('link', { name: /Читать материал/ })
+    assert.ok(await read.evaluate((node) => {
+      const r = node.getBoundingClientRect()
+      return [[r.left + 5, r.top + 5], [r.right - 5, r.top + 5], [r.left + 5, r.bottom - 5], [r.right - 5, r.bottom - 5]]
+        .every(([x, y]) => node.contains(document.elementFromPoint(x, y)))
+    }), 'Settings must not intercept any CTA corner')
+    assert.ok(await settings.evaluate((node) => {
+      const r = node.getBoundingClientRect()
+      return node.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+    }), 'Privacy settings must remain clickable')
+    await page.keyboard.press('Escape')
+    await panel.waitFor({ state: 'detached' })
+  }
+})
+
 await logCheck('mobile privacy controls stay off content and remain accessible through navigation', async () => {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },

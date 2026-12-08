@@ -15,8 +15,9 @@
   var dialogOpener = null;
   var consentResizeObserver = null;
 
-  // Fixed overlays share the visible viewport. Expose the actual occupied
-  // height rather than guessing a fixed consent-banner size in gallery CSS.
+  // Measure each privacy surface independently. The banner controls its
+  // own clearance; gallery positioning also needs the persistent settings
+  // button after the visitor has made a choice.
   function syncConsentClearance() {
     var clearance = 0;
     if (dialog && !dialog.hidden) {
@@ -24,6 +25,14 @@
       clearance = Math.max(0, Math.ceil(window.innerHeight - rect.top + 12));
     }
     document.documentElement.style.setProperty('--prs-consent-clearance', clearance + 'px');
+    var settingsClearance = 0;
+    if (settingsButton) {
+      var settingsRect = settingsButton.getBoundingClientRect();
+      if (settingsRect.width > 0 && settingsRect.height > 0) {
+        settingsClearance = Math.max(0, Math.ceil(window.innerHeight - settingsRect.top));
+      }
+    }
+    document.documentElement.style.setProperty('--prs-settings-clearance', settingsClearance + 'px');
   }
 
   function readChoice() {
@@ -154,11 +163,7 @@
         if (target) setChoice(target.getAttribute('data-choice'));
       });
       document.body.appendChild(dialog);
-      if (typeof window.ResizeObserver !== 'undefined') {
-        consentResizeObserver = new window.ResizeObserver(syncConsentClearance);
-        consentResizeObserver.observe(dialog);
-      }
-      window.addEventListener('resize', syncConsentClearance, { passive: true });
+      if (consentResizeObserver) consentResizeObserver.observe(dialog);
     }
     dialog.hidden = false;
     syncConsentClearance();
@@ -176,10 +181,16 @@
     settingsButton.setAttribute('aria-label', 'Изменить настройки аналитики');
     settingsButton.addEventListener('click', open);
     document.body.appendChild(settingsButton);
+    if (consentResizeObserver) consentResizeObserver.observe(settingsButton);
+    syncConsentClearance();
   }
 
   function init() {
     ensureStyles();
+    if (typeof window.ResizeObserver !== 'undefined') {
+      consentResizeObserver = new window.ResizeObserver(syncConsentClearance);
+    }
+    window.addEventListener('resize', syncConsentClearance, { passive: true });
     if (choice === 'granted') loadAnalytics();
     if (choice) renderSettingsButton();
     else open();

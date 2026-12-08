@@ -1252,10 +1252,13 @@ a:hover .logo-name-patisserie {
 .gallery-preview-shell {
   pointer-events: none;
   transform: translateZ(0);
-  /* Keep the preview below the header and above an open privacy dialog.
-     The clearance is measured by analytics-consent.js at runtime. */
-  bottom: calc(1.25rem + var(--prs-consent-clearance, 0px));
-  max-height: max(8rem, calc(100dvh - var(--header-height, 84px) - 2rem - var(--prs-consent-clearance, 0px)));
+  /* Use the same available-height budget for positioning and layout.
+     Preserve the dialog clearance and keep the persistent privacy
+     settings reachable after consent; never stack the two clearances. */
+  --gallery-preview-bottom: max(calc(1.25rem + var(--prs-consent-clearance, 0px)), calc(var(--prs-settings-clearance, 0px) + 8px));
+  --gallery-preview-available: calc(100dvh - var(--header-height, 84px) - .75rem - var(--gallery-preview-bottom));
+  bottom: var(--gallery-preview-bottom);
+  max-height: max(8rem, var(--gallery-preview-available));
 }
 .gallery-preview-shell::before {
   content: '';
@@ -1300,7 +1303,7 @@ a:hover .logo-name-patisserie {
     overflow: hidden;
   }
   .gallery-preview-layout {
-    height: min(430px, calc(100dvh - var(--header-height, 84px) - 2rem - var(--prs-consent-clearance, 0px)));
+    height: min(430px, var(--gallery-preview-available));
     max-height: inherit;
     min-height: 0;
     grid-template-rows: minmax(0, 1fr);
@@ -1354,6 +1357,10 @@ a:hover .logo-name-patisserie {
   }
   .gallery-preview-tags { margin-top: 6px; }
   .gallery-preview-actions { margin-top: 6px; }
+}
+@container gallery-preview-layout (max-height: 260px) {
+  .gallery-preview-content { padding-block: 10px; }
+  .gallery-preview-title { font-size: 1.375rem; }
 }
 
 .gallery-preview-card::before {

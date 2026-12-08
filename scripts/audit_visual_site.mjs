@@ -450,6 +450,17 @@ await check('materials desktop: compact preview preserves title, controls and sc
       assert.ok(metrics.bodyHeight > 0 && metrics.titleFits && metrics.scrollTop <= 1, JSON.stringify(metrics))
       assert.ok(metrics.titleSize >= 22 && (height > 500 || metrics.titleSize <= 28), JSON.stringify(metrics))
       assert.ok(metrics.bowInside && metrics.arrowClear && metrics.controls.length === 4 && metrics.controls.every((c) => c.height >= 44 && c.inside), JSON.stringify(metrics))
+      const settings = compact.page.locator('.prs-consent-settings')
+      if (await settings.isVisible()) {
+        const settingsBounds = await settings.boundingBox()
+        assert.ok(settingsBounds && box.y + box.height <= settingsBounds.y - 7, JSON.stringify({ box, settingsBounds }))
+      }
+      const read = panel.getByRole('link', { name: /Читать материал/ })
+      assert.ok(await read.evaluate((node) => {
+        const r = node.getBoundingClientRect()
+        return [[r.left + 5, r.top + 5], [r.right - 5, r.top + 5], [r.left + 5, r.bottom - 5], [r.right - 5, r.bottom - 5]]
+          .every(([x, y]) => node.contains(document.elementFromPoint(x, y)))
+      }), 'Every corner of the read CTA must receive pointer input')
       await compact.page.screenshot({ path: path.join(OUTPUT_DIR, `materials-desktop-preview-clean-${width}x${height}.png`), fullPage: false })
       const body = panel.locator('.gallery-preview-body')
       const footer = await panel.locator('.gallery-preview-actions').boundingBox()
