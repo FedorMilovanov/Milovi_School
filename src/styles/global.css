@@ -1145,14 +1145,26 @@ a:hover .logo-name-patisserie {
      Let long titles grow naturally instead of clipping the footer. */
   .gallery-materials-grid .cat-card-img-wrap-lux {
     display: grid;
+    aspect-ratio: auto;
     align-items: end;
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* Ratio spacer and content share one grid cell. This is a minimum
+     visual height, not a hard height that clips very long titles. */
+  .gallery-materials-grid .cat-card-img-wrap-lux::before {
+    content: '';
+    grid-area: 1 / 1;
+    align-self: start;
+    aspect-ratio: 4 / 5;
+    width: 100%;
+    pointer-events: none;
   }
   .gallery-materials-grid .cat-card-img-lux {
     position: absolute;
     inset: 0;
   }
   .gallery-materials-grid .cat-card-body-lux {
+    grid-area: 1 / 1;
     position: relative;
     min-width: 0;
     padding: 18px;
