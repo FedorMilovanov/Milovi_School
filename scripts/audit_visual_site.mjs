@@ -407,6 +407,62 @@ await check('materials desktop: Escape closes preview', async () => {
   await desktop.page.locator('#gallery-preview').waitFor({ state: 'detached' })
 })
 
+await check('materials desktop: compact preview preserves title, controls and scrolling at genuinely short heights', async () => {
+  const compact = await observedPage({ viewport: { width: 1440, height: 1000 }, colorScheme: 'dark', reducedMotion: 'no-preference' })
+  try {
+    for (const [width, height] of [[1440, 1000], [1440, 460], [1024, 390]]) {
+      await compact.page.setViewportSize({ width, height })
+      await compact.page.mouse.move(5, 5)
+      await compact.page.goto(`${BASE_URL}/materials/`, { waitUntil: 'networkidle' })
+      const deny = compact.page.locator('.prs-consent__deny')
+      if (await deny.isVisible()) await deny.click()
+      assert.equal(await compact.page.locator('.prs-consent:visible').count(), 0)
+      const target = compact.page.locator('.cat-img-card-lux').nth(1)
+      await target.scrollIntoViewIfNeeded()
+      await compact.page.mouse.move(5, 5)
+      await target.hover()
+      const panel = compact.page.locator('#gallery-preview')
+      await panel.waitFor({ state: 'visible', timeout: 5000 })
+      await panel.locator('.gallery-preview-image-wrap').hover({ position: { x: 12, y: 12 } })
+      await panel.locator('img.gallery-preview-image').evaluate((image) => image.decode())
+      await compact.page.waitForTimeout(1400)
+      const box = await panel.boundingBox()
+      const header = await compact.page.locator('header').first().boundingBox()
+      assertInside(box, width, height)
+      assert.ok(header && box.y >= header.y + header.height - 4, 'Preview must not overlap the header')
+      const metrics = await panel.evaluate((node) => {
+        const body = node.querySelector('.gallery-preview-body')
+        const title = body.querySelector('h2')
+        const bounds = body.getBoundingClientRect()
+        const heading = title.getBoundingClientRect()
+        const shell = node.getBoundingClientRect()
+        const bow = node.querySelector('.gallery-preview-bow').getBoundingClientRect()
+        const arrow = node.querySelector('.gallery-preview-read-arrow').getBoundingClientRect()
+        return { bodyHeight: bounds.height, titleFits: heading.top >= bounds.top - 1 && heading.bottom <= bounds.bottom + 1,
+          titleSize: parseFloat(getComputedStyle(title).fontSize),
+          scrollTop: body.scrollTop, bowInside: bow.right <= shell.right,
+          arrowClear: bow.bottom <= arrow.top + 1,
+          controls: [...node.querySelectorAll('button, a.gallery-preview-read')].map((control) => {
+            const b = control.getBoundingClientRect()
+            return { height: b.height, inside: b.top >= shell.top && b.bottom <= shell.bottom }
+          }) }
+      })
+      assert.ok(metrics.bodyHeight > 0 && metrics.titleFits && metrics.scrollTop <= 1, JSON.stringify(metrics))
+      assert.ok(metrics.titleSize >= 22 && (height > 500 || metrics.titleSize <= 28), JSON.stringify(metrics))
+      assert.ok(metrics.bowInside && metrics.arrowClear && metrics.controls.length === 4 && metrics.controls.every((c) => c.height >= 44 && c.inside), JSON.stringify(metrics))
+      await compact.page.screenshot({ path: path.join(OUTPUT_DIR, `materials-desktop-preview-clean-${width}x${height}.png`), fullPage: false })
+      const body = panel.locator('.gallery-preview-body')
+      const footer = await panel.locator('.gallery-preview-actions').boundingBox()
+      await body.evaluate((el) => { el.scrollTop = el.scrollHeight })
+      assert.ok(await body.evaluate((el) => el.lastElementChild.getBoundingClientRect().bottom <= el.getBoundingClientRect().bottom + 1))
+      const after = await panel.locator('.gallery-preview-actions').boundingBox()
+      assert.ok(footer && after && Math.abs(footer.y - after.y) <= 1)
+      await compact.page.keyboard.press('Escape')
+      await panel.waitFor({ state: 'detached' })
+    }
+  } finally { await compact.context.close() }
+})
+
 await desktop.page.goto(`${BASE_URL}/articles/recipe-kouglof/`, { waitUntil: 'networkidle' })
 await desktop.page.waitForTimeout(400)
 const desktopParagraph = desktop.page.locator('.article-body .drop-cap > p:visible').first()

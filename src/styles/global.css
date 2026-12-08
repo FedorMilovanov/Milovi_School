@@ -1303,6 +1303,8 @@ a:hover .logo-name-patisserie {
     height: min(430px, calc(100dvh - var(--header-height, 84px) - 2rem - var(--prs-consent-clearance, 0px)));
     max-height: inherit;
     min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    container: gallery-preview-layout / size;
   }
   .gallery-preview-image-wrap {
     min-height: 0;
@@ -1334,6 +1336,24 @@ a:hover .logo-name-patisserie {
   .gallery-preview-actions {
     margin-top: .5rem;
   }
+}
+/* Compact the actual panel, not the viewport: consent can consume the
+   same vertical space on otherwise tall screens. Preserve 44px controls
+   and the right inset required by the satin bow. */
+@container gallery-preview-layout (max-height: 360px) {
+  .gallery-preview-content { padding: 14px 20px 14px 14px; }
+  .gallery-preview-body { margin-top: 6px; }
+  .gallery-preview-title {
+    font-size: clamp(1.375rem, 6.6cqi, 1.75rem);
+    letter-spacing: -.03em;
+  }
+  .gallery-preview-excerpt {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .gallery-preview-tags { margin-top: 6px; }
+  .gallery-preview-actions { margin-top: 6px; }
 }
 
 .gallery-preview-card::before {
