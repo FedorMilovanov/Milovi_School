@@ -61,6 +61,29 @@ async function brokenVisibleImages(page) {
   })
 }
 
+// Touch contexts can receive a synthetic mouse hover in Playwright. Check
+// the actual visual properties rather than only the absence of the preview.
+async function assertTouchCardAppearance(page, card, slug) {
+  assert.equal(await page.evaluate(() => matchMedia('(hover: none) and (pointer: coarse)').matches), true)
+  const appearance = () => card.evaluate((node) => {
+    const root = getComputedStyle(node)
+    const overlay = getComputedStyle(node.querySelector('.cat-overlay-lux'))
+    const image = getComputedStyle(node.querySelector('.cat-card-img-lux'))
+    const blur = getComputedStyle(node.querySelector('.cat-card-img-wrap-lux'), '::after')
+    return { border: root.borderColor, shadow: root.boxShadow, background: overlay.backgroundImage,
+      opacity: image.opacity, filter: image.filter, transform: image.transform, blurOpacity: blur.opacity }
+  })
+  await page.mouse.move(5, 5)
+  await card.locator('img').evaluate((image) => image.decode())
+  await page.waitForTimeout(900)
+  const resting = await appearance()
+  await page.screenshot({ path: path.join(OUTPUT_DIR, `materials-${slug}-resting.png`), fullPage: false })
+  await card.hover()
+  await page.waitForTimeout(900)
+  assert.deepEqual(await appearance(), resting, 'Synthetic hover must not darken or frame a coarse-pointer card')
+  assert.equal(await page.locator('#gallery-preview').count(), 0)
+}
+
 const browser = await chromium.launch({ headless: true })
 
 async function observedPage(options) {
@@ -403,6 +426,21 @@ await desktopBanner.getByRole('button', { name: /Переключить на (с
 await desktop.page.waitForTimeout(250)
 await checkChefStrip('light')
 await desktop.page.screenshot({ path: path.join(OUTPUT_DIR, 'home-desktop-light.png'), fullPage: false })
+// Preserve the first-visit frames above; also review the settled page after a real privacy choice.
+await check('home desktop: clean light and dark screenshots after consent decision', async () => {
+  const deny = desktop.page.locator('.prs-consent__deny')
+  if (await deny.isVisible()) await deny.click()
+  assert.equal(await desktop.page.locator('.prs-consent:visible').count(), 0)
+  await desktop.page.mouse.move(5, 5)
+  await desktop.page.waitForTimeout(1000)
+  assert.equal(await desktop.page.locator('html').evaluate((node) => node.classList.contains('dark')), false)
+  await desktop.page.screenshot({ path: path.join(OUTPUT_DIR, 'home-desktop-light-clean.png'), fullPage: false })
+  await desktopBanner.getByRole('button', { name: /Переключить на (светлую|тёмную) тему/ }).click()
+  await desktop.page.mouse.move(5, 5)
+  await desktop.page.waitForTimeout(1000)
+  assert.equal(await desktop.page.locator('html').evaluate((node) => node.classList.contains('dark')), true)
+  await desktop.page.screenshot({ path: path.join(OUTPUT_DIR, 'home-desktop-dark-clean.png'), fullPage: false })
+})
 
 const mobile = await observedPage({
   viewport: { width: 390, height: 844 },
@@ -695,10 +733,8 @@ await check('materials mobile: cards form one column', async () => {
   assert.ok(first && second)
   assert.ok(second.y >= first.y + first.height - 2, JSON.stringify({ first, second }))
 })
-await check('materials mobile: hover preview stays disabled', async () => {
-  await mobileCards.first().hover()
-  await mobile.page.waitForTimeout(500)
-  assert.equal(await mobile.page.locator('#gallery-preview').count(), 0)
+await check('materials mobile: hover preview stays disabled and resting card art is preserved', async () => {
+  await assertTouchCardAppearance(mobile.page, mobileCards.first(), 'mobile')
 })
 await check('materials mobile: gallery secondary text remains legible without clipping', async () => {
   const labels = await mobileCards.first().locator('.gallery-card-category, .gallery-card-meta').evaluateAll((nodes) => nodes.map((node) => ({
@@ -807,10 +843,8 @@ await check('materials tablet: cards form two columns', async () => {
   assert.ok(Math.abs(boxes[0].top - boxes[1].top) <= 2, JSON.stringify(boxes))
   assert.ok(boxes[2].top >= boxes[0].bottom - 2, JSON.stringify(boxes))
 })
-await check('materials tablet: expanded preview stays disabled', async () => {
-  await tabletCards.first().hover()
-  await tablet.page.waitForTimeout(500)
-  assert.equal(await tablet.page.locator('#gallery-preview').count(), 0)
+await check('materials tablet: expanded preview stays disabled and resting card art is preserved', async () => {
+  await assertTouchCardAppearance(tablet.page, tabletCards.first(), 'tablet')
 })
 await check('materials tablet: no horizontal overflow', async () => {
   const state = await inspect(tablet.page)

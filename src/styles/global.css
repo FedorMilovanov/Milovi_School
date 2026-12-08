@@ -670,7 +670,7 @@ a {
 /* ── Category image cards (MainCategories) ────────────────────── */
 /* BUG FIX: .cat-img and .cat-img-card used but never defined */
 .cat-img-card { cursor: pointer; }
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .cat-img-card .cat-img {
     transition: transform 0.65s cubic-bezier(0.23, 1, 0.32, 1),
                 filter 0.65s ease;
@@ -1010,13 +1010,17 @@ a:hover .logo-name-patisserie {
               box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
               transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.cat-img-card-lux:hover {
-  z-index: 3;
-  border-color: var(--gold);
-  box-shadow: 0 18px 50px -12px rgba(0,0,0,0.35);
-}
-.dark .cat-img-card-lux:hover {
-  box-shadow: 0 18px 50px -12px rgba(0,0,0,0.65), 0 0 0 1px rgba(197,168,128,0.15);
+/* Touch browsers can retain a synthetic :hover after a tap. Keep the
+   resting photograph and border on coarse pointers; desktop art is unchanged. */
+@media (hover: hover) and (pointer: fine) {
+  .cat-img-card-lux:hover {
+    z-index: 3;
+    border-color: var(--gold);
+    box-shadow: 0 18px 50px -12px rgba(0,0,0,0.35);
+  }
+  .dark .cat-img-card-lux:hover {
+    box-shadow: 0 18px 50px -12px rgba(0,0,0,0.65), 0 0 0 1px rgba(197,168,128,0.15);
+  }
 }
 .cat-overlay-lux {
   background: linear-gradient(175deg,
@@ -1033,12 +1037,14 @@ a:hover .logo-name-patisserie {
     rgba(6,5,5,0.96) 100%
   );
 }
-.cat-img-card-lux:hover .cat-overlay-lux {
-  background: linear-gradient(175deg,
-    rgba(0,0,0,0.6) 0%,
-    rgba(0,0,0,0.85) 45%,
-    rgba(0,0,0,0.98) 100%
-  );
+@media (hover: hover) and (pointer: fine) {
+  .cat-img-card-lux:hover .cat-overlay-lux {
+    background: linear-gradient(175deg,
+      rgba(0,0,0,0.6) 0%,
+      rgba(0,0,0,0.85) 45%,
+      rgba(0,0,0,0.98) 100%
+    );
+  }
 }
 .cat-img-card-lux .cat-card-img-wrap-lux {
   position: relative;
@@ -1067,7 +1073,7 @@ a:hover .logo-name-patisserie {
   pointer-events: none;
   will-change: opacity, filter;
 }
-@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .cat-img-card-lux:hover .cat-card-img-lux {
     opacity: 0;
     transform: none;
@@ -1093,7 +1099,7 @@ a:hover .logo-name-patisserie {
   text-shadow: 0 1px 8px rgba(0,0,0,0.4);
   transition: transform 0.6s ease, color 0.6s ease, opacity 0.6s ease;
 }
-@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .cat-img-card-lux:hover .cat-card-body-lux { transform: translateY(-12px); }
   .cat-img-card-lux:hover .cat-card-name-lux {
     transform: scale(1.02) translateY(-6px);
