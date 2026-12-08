@@ -782,6 +782,34 @@ await check('materials mobile: gallery secondary text remains legible without cl
   assert.equal(labels.length, 2)
   assert.ok(labels.every((label) => label.font >= 11 && label.scrollWidth <= label.clientWidth + 1), JSON.stringify(labels))
 })
+await check('materials mobile: CTA is part of one link and long titles do not clip', async () => {
+  try {
+    for (const [width, height] of [[320, 568], [390, 844]]) {
+      await mobile.page.setViewportSize({ width, height })
+      const longestIndex = await mobileCards.evaluateAll((cards) => cards.reduce((best, card, index) => {
+        const length = card.querySelector('.cat-card-name-lux')?.textContent?.length ?? 0
+        return length > best.length ? { index, length } : best
+      }, { index: 0, length: 0 }).index)
+      for (const index of new Set([0, longestIndex])) {
+        const card = mobileCards.nth(index)
+        await card.scrollIntoViewIfNeeded()
+        const metrics = await card.evaluate((node) => {
+          const card = node.getBoundingClientRect()
+          const name = node.querySelector('.cat-card-name-lux').getBoundingClientRect()
+          const cta = node.querySelector('.gallery-card-cta').getBoundingClientRect()
+          return { card: { top: card.top, bottom: card.bottom, left: card.left, right: card.right },
+            name: { top: name.top, bottom: name.bottom }, cta: { top: cta.top, bottom: cta.bottom, left: cta.left, right: cta.right, height: cta.height },
+            nestedControls: node.querySelectorAll('a,button,[role="button"]').length }
+        })
+        assert.equal(metrics.nestedControls, 0)
+        assert.ok(metrics.name.top >= metrics.card.top - 1 && metrics.name.bottom <= metrics.cta.top, JSON.stringify(metrics))
+        assert.ok(metrics.cta.height >= 36 && metrics.cta.bottom <= metrics.card.bottom && metrics.cta.left >= metrics.card.left && metrics.cta.right <= metrics.card.right, JSON.stringify(metrics))
+      }
+      await mobile.page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+      await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, `materials-mobile-cta-${width}.png`), fullPage: false })
+    }
+  } finally { await mobile.page.setViewportSize({ width: 390, height: 844 }) }
+})
 await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'materials-mobile.png'), fullPage: false })
 await check('materials mobile: card tap opens article', async () => {
   const href = await mobileCards.first().getAttribute('href')
@@ -813,6 +841,21 @@ await check('article mobile: reading bar has four adequate controls', async () =
   const bar = mobile.page.getByRole('group', { name: 'Управление чтением' })
   assert.equal(await bar.getByRole('button').count(), 4)
   assert.equal(await bar.getByRole('button').evaluateAll((buttons) => buttons.filter((button) => button.getBoundingClientRect().height < 44).length), 0)
+})
+await check('article mobile: one reading progress edge, without decorative duplicate', async () => {
+  const bar = mobile.page.getByRole('group', { name: 'Управление чтением' })
+  const track = bar.locator('.article-reading-progress')
+  assert.equal(await track.count(), 1)
+  assert.equal(await bar.evaluate((node) => node.children.length), 2)
+  const bounds = await track.boundingBox()
+  assert.ok(bounds && Math.abs(bounds.height - 2) <= .1)
+  const before = await track.locator('.article-reading-progress-fill').evaluate((node) => parseFloat(node.style.width))
+  await mobile.page.evaluate(() => window.scrollBy({ top: 500, behavior: 'instant' }))
+  await mobile.page.waitForTimeout(250)
+  const after = await track.locator('.article-reading-progress-fill').evaluate((node) => parseFloat(node.style.width))
+  assert.ok(after > before, JSON.stringify({ before, after }))
+  await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'article-mobile-single-progress-scrolled.png'), fullPage: false })
+  await mobile.page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
 })
 await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'article-mobile.png'), fullPage: false })
 await check('article mobile: reading controls fit narrow screens and preserve icon baselines', async () => {

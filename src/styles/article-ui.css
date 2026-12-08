@@ -50,6 +50,15 @@
     border-radius: 8px;
   }
   .article-ui .article-reading-bar { background: var(--bg-main); }
+  .article-ui .article-reading-progress {
+    height: 2px;
+    background: var(--border-subtle);
+  }
+  .article-ui .article-reading-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--text-accent), var(--accent-gold-hi));
+    transition: width 150ms ease;
+  }
   .article-ui .article-reading-controls {
     padding: 4px max(4px, env(safe-area-inset-right, 0px)) 4px max(4px, env(safe-area-inset-left, 0px));
     gap: 2px;

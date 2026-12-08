@@ -302,18 +302,18 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
           onGoAbout={() => { void navigateTo('/#about') }}
           onOpenCommand={() => setCommandOpen(true)}
         />
-        <main id="materials" className="bg-[var(--bg-deep)] py-24 transition-colors">
+        <main id="materials" className="gallery-materials bg-[var(--bg-deep)] py-24 transition-colors">
           <div id="main-content" className="mx-auto max-w-[1600px] px-6 lg:px-10">
-            <div className="mb-16 flex flex-col items-start gap-6 border-b border-[var(--border)] pb-12">
+            <div className="gallery-materials-heading mb-16 flex flex-col items-start gap-6 border-b border-[var(--border)] pb-12">
               <h1 className="section-title-lux font-serif text-[clamp(2.8rem,5.5vw,5rem)] font-semibold leading-[0.92] tracking-[-0.07em] text-[var(--ink)]">
                 <LuxuryText tone="section" as="span">Галерея материалов</LuxuryText>
               </h1>
-              <p className="max-w-xl font-serif text-lg italic leading-[1.82] text-[var(--ink-50)]">
+              <p className="gallery-materials-intro max-w-xl font-serif text-lg italic leading-[1.82] text-[var(--ink-50)]">
                 Все статьи, рецепты и переводы — в единой визуальной галерее библиотеки.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-[2px] border border-[var(--border)] bg-[var(--border)] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="gallery-materials-grid grid grid-cols-1 gap-[2px] border border-[var(--border)] bg-[var(--border)] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {articles.map((article, index) => {
                 const imgUrl = article.image || fallbackImageFor(article.category)
                 const categoryLabel = categoryNameById.get(article.category) ?? article.category
@@ -369,7 +369,7 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
                         <span className="cat-card-name-lux block font-serif text-[1.4rem] font-semibold leading-tight tracking-[-0.03em] text-white">
                           {article.title}
                         </span>
-                        <div id={`gallery-card-meta-${article.id}`} className="mt-4 flex items-center justify-between border-t border-[rgba(255,255,255,0.1)] pt-3">
+                        <div id={`gallery-card-meta-${article.id}`} className="gallery-card-footer mt-4 flex items-center justify-between border-t border-[rgba(255,255,255,0.1)] pt-3">
                           <span className="gallery-card-meta">
                             {article.readTime} мин чтения
                           </span>
@@ -377,6 +377,10 @@ export default function GalleryApp({ articles }: { articles: ArticleClientMeta[]
                             <svg className="h-2.5 w-2.5 stroke-white transition-[stroke] duration-300 group-hover:stroke-[var(--ink)]" fill="none" viewBox="0 0 24 24" strokeWidth={2}>
                               <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                             </svg>
+                          </span>
+                          <span aria-hidden="true" className="gallery-card-cta">
+                            Читать материал
+                            <svg viewBox="0 0 20 20"><path d="M3 10h13m-5-5 5 5-5 5" /></svg>
                           </span>
                         </div>
                       </div>

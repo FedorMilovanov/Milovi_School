@@ -1054,16 +1054,13 @@ const renderedContent = useMemo(() => {
         aria-label="Управление чтением"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        {/* Progress micro-bar */}
-        <div className="h-[3px] w-full bg-stone-200 dark:bg-stone-800">
+        {/* One edge, one progress track — no duplicated decorative rule. */}
+        <div className="article-reading-progress w-full" aria-hidden="true">
           <div
-            className="h-[3px] bg-gradient-to-r from-amber-700 to-amber-500 transition-[width] duration-150"
+            className="article-reading-progress-fill"
             style={{ width: `${progress * 100}%` }}
           />
         </div>
-
-        {/* Top decorative line */}
-        <div className="h-px bg-gradient-to-r from-transparent via-amber-700/25 to-transparent dark:via-amber-500/15" />
 
         <div className="article-reading-controls grid grid-cols-4">
           {/* Back */}
