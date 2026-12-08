@@ -963,6 +963,30 @@ html.cursor-effects-enabled #cursorAim { visibility: visible; }
 }
 .dark .about-h2 em.interactive-text { color: #6da8e2; }
 
+/* Header only: keep the original responsive raster and monochrome PR artwork.
+   Warm its neutral paper tone in dark mode without changing the app icon,
+   publisher logo, dimensions or light-theme asset. */
+.dark .site-brand-emblem { filter: brightness(.81) sepia(.43); }
+
+/* The hero photograph is dark in both themes. Coordinate its actions
+   with the gallery's cream/cocoa palette, retaining the square geometry. */
+.hero-archive-action {
+  border-color: #d5b68f;
+  background: #ead0aa;
+  color: #50251f;
+}
+.hero-cake-action {
+  border-color: #b79b76;
+  background: rgba(25,18,13,.44);
+  color: #f5efe5;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero-archive-action:hover { background: #f1dcb9; }
+  .hero-cake-action:hover { border-color: #ead0aa; background: rgba(25,18,13,.7); }
+}
+.hero-archive-action:focus-visible,
+.hero-cake-action:focus-visible { outline: 2px solid #f5efe5; outline-offset: 3px; }
+
 /* ── 4. LOGO Pâtisserie BLUE (header + footer) ──────────────────────────── */
 .logo-name-patisserie {
   font-style: italic;

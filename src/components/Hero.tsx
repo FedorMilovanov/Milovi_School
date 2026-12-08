@@ -152,7 +152,7 @@ export default function Hero({ totalArticles, onSelectCategory }: HeroProps) {
           >
             <a
               href="#archive"
-              className="inline-flex items-center justify-center border border-amber-100 bg-amber-100 px-6 py-4 text-[11px] font-mono uppercase tracking-[0.22em] text-stone-950 transition hover:bg-white"
+              className="hero-archive-action inline-flex items-center justify-center border px-6 py-4 text-[11px] font-mono uppercase tracking-[0.22em] transition"
             >
               Открыть архив
             </a>
@@ -160,7 +160,7 @@ export default function Hero({ totalArticles, onSelectCategory }: HeroProps) {
               href="https://milovicake.ru"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center border border-white/30 px-6 py-4 text-[11px] font-mono uppercase tracking-[0.22em] text-white transition hover:border-amber-100 hover:text-amber-100"
+              className="hero-cake-action inline-flex items-center justify-center border px-6 py-4 text-[11px] font-mono uppercase tracking-[0.22em] transition"
             >
               Milovi Cake →
             </a>

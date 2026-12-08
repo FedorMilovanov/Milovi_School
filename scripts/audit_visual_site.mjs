@@ -540,13 +540,82 @@ await check('home desktop: clean light and dark screenshots after consent decisi
   await desktop.page.mouse.move(5, 5)
   await desktop.page.waitForTimeout(1000)
   assert.equal(await desktop.page.locator('html').evaluate((node) => node.classList.contains('dark')), false)
+  const logo = desktopBanner.locator('.site-brand-emblem')
+  assert.equal(await logo.evaluate((image) => getComputedStyle(image).filter), 'none')
+  const originalLogo = await logo.evaluate((image) => ({ src: image.currentSrc, width: image.offsetWidth, height: image.offsetHeight }))
   await desktop.page.screenshot({ path: path.join(OUTPUT_DIR, 'home-desktop-light-clean.png'), fullPage: false })
   await desktopBanner.getByRole('button', { name: /Переключить на (светлую|тёмную) тему/ }).click()
   await desktop.page.mouse.move(5, 5)
   await desktop.page.waitForTimeout(1000)
   assert.equal(await desktop.page.locator('html').evaluate((node) => node.classList.contains('dark')), true)
+  assert.equal(await logo.evaluate((image) => getComputedStyle(image).filter), 'brightness(0.81) sepia(0.43)')
+  assert.deepEqual(await logo.evaluate((image) => ({ src: image.currentSrc, width: image.offsetWidth, height: image.offsetHeight })), originalLogo)
   await desktop.page.screenshot({ path: path.join(OUTPUT_DIR, 'home-desktop-dark-clean.png'), fullPage: false })
 })
+await check('home: hero actions retain warm readable colors and distinct native destinations', async () => {
+  const archive = desktop.page.locator('.hero-archive-action')
+  const cake = desktop.page.locator('.hero-cake-action')
+  assert.equal(await archive.getAttribute('href'), '#archive')
+  assert.equal(await cake.getAttribute('href'), 'https://milovicake.ru')
+  assert.equal(await archive.evaluate((node) => getComputedStyle(node).backgroundColor), 'rgb(234, 208, 170)')
+  assert.equal(await archive.evaluate((node) => getComputedStyle(node).color), 'rgb(80, 37, 31)')
+  assert.equal(await cake.evaluate((node) => getComputedStyle(node).borderTopColor), 'rgb(183, 155, 118)')
+  for (const action of [archive, cake]) {
+    const box = await action.boundingBox()
+    assert.ok(box && box.height >= 44)
+  }
+})
+// A fresh light-preference context, rather than a dark-to-light toggle,
+// verifies first paint, persisted navigation and real light screenshots.
+for (const [device, options] of [
+  ['desktop', { viewport: { width: 1440, height: 1000 }, colorScheme: 'light' }],
+  ['mobile', { viewport: { width: 390, height: 844 }, colorScheme: 'light', isMobile: true, hasTouch: true }],
+]) {
+  await check(`light ${device}: cold-theme gallery, reader and Canon render without overflow`, async () => {
+    const light = await observedPage(options)
+    try {
+      for (const [slug, route] of [['materials', '/materials/'], ['reader', '/articles/recipe-kouglof/'], ['canon', '/canon/']]) {
+        const response = await light.page.goto(`${BASE_URL}${route}`, { waitUntil: 'networkidle' })
+        assert.equal(response?.status(), 200)
+        const deny = light.page.locator('.prs-consent__deny')
+        if (await deny.isVisible()) await deny.click()
+        await light.page.evaluate(() => document.fonts.ready)
+        await light.page.waitForTimeout(1400)
+        assert.equal(await light.page.locator('html').evaluate((node) => node.classList.contains('dark')), false)
+        const logo = light.page.locator('.site-brand-emblem')
+        if (await logo.count()) {
+          await logo.evaluate((image) => image.decode())
+          assert.equal(await logo.evaluate((image) => getComputedStyle(image).filter), 'none')
+        }
+        const state = await inspect(light.page)
+        assert.ok(state.scrollWidth <= state.clientWidth + 2, JSON.stringify(state))
+        assert.deepEqual(state.duplicates, [])
+        assert.equal(await light.page.locator('h1:visible').count(), 1)
+        await light.page.screenshot({ path: path.join(OUTPUT_DIR, `light-${device}-${slug}.png`), fullPage: false })
+        if (slug === 'materials' && device === 'mobile') {
+          await light.page.locator('.gallery-card-cta').first().scrollIntoViewIfNeeded()
+          await light.page.screenshot({ path: path.join(OUTPUT_DIR, 'light-mobile-gallery-card.png'), fullPage: false })
+        }
+        if (slug === 'materials' && device === 'desktop') {
+          const card = light.page.locator('.cat-img-card-lux').first()
+          await card.scrollIntoViewIfNeeded()
+          await card.hover()
+          const panel = light.page.locator('#gallery-preview')
+          await panel.waitFor({ state: 'visible', timeout: 5000 })
+          await panel.locator('.gallery-preview-image-wrap').hover({ position: { x: 12, y: 12 } })
+          await panel.locator('img.gallery-preview-image').evaluate((image) => image.decode())
+          await light.page.waitForTimeout(1400)
+          await light.page.screenshot({ path: path.join(OUTPUT_DIR, 'light-desktop-gallery-preview.png'), fullPage: false })
+          await light.page.keyboard.press('Escape')
+          await panel.waitFor({ state: 'detached' })
+        }
+      }
+      assert.deepEqual(light.telemetry.page, [])
+      assert.deepEqual(light.telemetry.console, [])
+      assert.deepEqual(light.telemetry.responses, [])
+    } finally { await light.context.close() }
+  })
+}
 
 const mobile = await observedPage({
   viewport: { width: 390, height: 844 },

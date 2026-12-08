@@ -103,7 +103,7 @@ export default function Header({ theme, onToggleTheme, onGoHome, onGoCategories,
               title="Patisserie Russe"
               width="44"
               height="44"
-              className="h-11 w-11 shrink-0 rounded-sm transition group-hover:scale-105"
+              className="site-brand-emblem h-11 w-11 shrink-0 rounded-sm transition group-hover:scale-105"
               loading="eager"
               decoding="async"
             />
