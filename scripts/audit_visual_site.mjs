@@ -373,7 +373,7 @@ await check('materials desktop: decorative bow leaves read action unobstructed',
   assert.ok(b && a && r)
   assert.ok(b.y + b.height / 2 <= r.y + 1, 'Bow must sit above the CTA top edge')
   assert.ok(b.y + b.height <= a.y + 1, 'Bow must not obscure the arrow')
-  assert.ok(b.x + b.width >= r.x + r.width, 'Bow must anchor to the right corner')
+  assert.ok(Math.abs(b.x + b.width / 2 - (r.x + r.width)) <= 6, 'Bow knot must sit near the right corner')
   const content = await panel.locator('.gallery-preview-content').boundingBox()
   assert.ok(content && b.x + b.width <= content.x + content.width, 'Bow must remain inside the preview')
   assert.ok(await read.evaluate((el) => {
