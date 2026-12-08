@@ -811,6 +811,9 @@ await check('materials mobile: CTA is part of one link and long titles do not cl
         assert.ok(metrics.arrow.width >= 44 && metrics.arrow.height >= 44 && metrics.arrow.left > metrics.cta.right && Math.abs(metrics.arrow.top - metrics.cta.top) <= 1 && Math.abs(metrics.arrow.height - metrics.cta.height) <= 1, JSON.stringify(metrics))
         assert.ok(metrics.hat.width >= 20 && metrics.hat.height >= 20, JSON.stringify(metrics))
         assert.equal(await card.locator('.gallery-card-cta use, .gallery-card-bow').count(), 0, 'Portrait plaque must not have a bow')
+        if (index === 0) {
+          await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, `materials-mobile-card-visible-${width}.png`), fullPage: false })
+        }
       }
       await mobile.page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
       await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, `materials-mobile-cta-${width}.png`), fullPage: false })
@@ -941,6 +944,39 @@ await check('materials tablet: no horizontal overflow', async () => {
 })
 await check('materials tablet: banner fits viewport', async () => assertInside(await tablet.page.getByRole('banner').boundingBox(), 768, 1024))
 await tablet.page.screenshot({ path: path.join(OUTPUT_DIR, 'materials-tablet.png'), fullPage: false })
+await check('materials tablet: two-column plaques and arrows remain aligned and unobstructed', async () => {
+  const deny = tablet.page.locator('.prs-consent__deny')
+  if (await deny.isVisible()) await deny.click()
+  try {
+    for (const [width, height] of [[640, 900], [768, 1024], [820, 1180], [1023, 768]]) {
+      await tablet.page.setViewportSize({ width, height })
+      await tabletCards.first().scrollIntoViewIfNeeded()
+      const metrics = await tabletCards.evaluateAll((cards) => cards.slice(0, 2).map((card) => {
+        const c = card.getBoundingClientRect()
+        const image = card.querySelector('.cat-card-img-wrap-lux').getBoundingClientRect()
+        const title = card.querySelector('.cat-card-name-lux').getBoundingClientRect()
+        const plaque = card.querySelector('.gallery-card-cta').getBoundingClientRect()
+        const arrow = card.querySelector('.gallery-card-arrow').getBoundingClientRect()
+        return { x: c.x, y: c.y, height: c.height, bottom: c.bottom,
+          imageBottom: image.bottom, titleTop: title.top, titleBottom: title.bottom,
+          plaqueTop: plaque.top, plaqueBottom: plaque.bottom, plaqueHeight: plaque.height,
+          plaqueRight: plaque.right, plaqueLeft: plaque.left, arrowLeft: arrow.left,
+          arrowRight: arrow.right, arrowTop: arrow.top, arrowHeight: arrow.height, cardRight: c.right,
+          nestedControls: card.querySelectorAll('a,button,[role="button"]').length,
+          bow: card.querySelectorAll('.gallery-card-cta use').length }
+      }))
+      assert.equal(metrics.length, 2)
+      assert.ok(metrics[1].x > metrics[0].x && Math.abs(metrics[0].y - metrics[1].y) <= 1 && Math.abs(metrics[0].height - metrics[1].height) <= 1, JSON.stringify(metrics))
+      assert.ok(metrics.every((m) => m.nestedControls === 0 && m.bow === 0 &&
+        m.titleTop >= m.y && m.titleBottom <= m.plaqueTop &&
+        m.plaqueBottom <= m.bottom && m.plaqueHeight >= 44 &&
+        m.plaqueLeft >= m.x && m.arrowRight <= m.cardRight && m.arrowLeft > m.plaqueRight &&
+        Math.abs(m.plaqueTop - m.arrowTop) <= 1 && Math.abs(m.plaqueHeight - m.arrowHeight) <= 1 &&
+        Math.abs(m.imageBottom - m.bottom) <= 2), JSON.stringify(metrics))
+      await tablet.page.screenshot({ path: path.join(OUTPUT_DIR, `materials-tablet-plaque-${width}.png`), fullPage: false })
+    }
+  } finally { await tablet.page.setViewportSize({ width: 768, height: 1024 }) }
+})
 
 for (const [name, observed] of [['desktop', desktop], ['mobile', mobile]]) {
   await check(`${name}: no uncaught JavaScript errors`, async () => assert.deepEqual(observed.telemetry.page, []))

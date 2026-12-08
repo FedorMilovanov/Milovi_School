@@ -1134,7 +1134,7 @@ a:hover .logo-name-patisserie {
 }
 .gallery-card-meta { color: #e3c9a1; }
 .gallery-card-cta { display: none; }
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .gallery-materials { padding-block-start: 48px; }
   .gallery-materials-heading { margin-bottom: 28px; gap: 16px; padding-bottom: 24px; }
   .gallery-materials-intro {
@@ -1142,10 +1142,17 @@ a:hover .logo-name-patisserie {
     line-height: 1.55;
   }
   /* A single real link remains the card's entire touch target.
-     Let long titles grow naturally instead of clipping the footer. */
+     Let long titles grow naturally instead of clipping the footer.
+     The image wrapper stretches with its grid row, so unequal titles
+     never expose an empty band below a neighbouring photograph. */
+  .gallery-materials-grid .cat-img-card-lux {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
   .gallery-materials-grid .cat-card-img-wrap-lux {
     display: grid;
     aspect-ratio: auto;
+    min-width: 0;
     align-items: end;
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1213,6 +1220,11 @@ a:hover .logo-name-patisserie {
     box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 3px 8px rgba(0,0,0,.33);
   }
 }
+@media (min-width: 640px) and (max-width: 1023px) {
+  .gallery-materials { padding-block-start: 56px; }
+  .gallery-materials-heading { margin-bottom: 36px; }
+}
+
 .gallery-preview-counter {
   border: 1px solid rgba(255,236,200,.22);
   border-radius: 6px;
