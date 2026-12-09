@@ -301,14 +301,15 @@ export const articles: Article[] = [
     excerpt: 'Анатомия идеального французского круассана. Какое сливочное масло выбрать, как делать détrempe и почему температура на кухне важнее рецепта.',
     content: body('Круассаны Пуалан', 'recipe-croissant-poilane'),
     category: 'recipes',
-    author: 'Tartine, Ferrandi',
+    author: 'Patisserie Russe · Thomas Marie, Maison Kayser',
     readTime: 3,
     image: '/images/articles/recipe-croissant-poilane.webp',
     tags: ['круассаны', 'слоеное тесто', 'ламинирование', 'завтрак'],
     date: '2026-05-08',
+    updatedAt: '2026-12-09',
     recipeData: {
-      prepTime: 'PT12H', cookTime: 'PT20M', yield: '10 круассанов',
-      ingredients: ['500г муки T45', '10г соли', '50г сахара', '20г свежих дрожжей', '140г воды', '140г молока', '250г сухого сливочного масла (beurre sec) 84%']
+      prepTime: 'PT17H', cookTime: 'PT20M', yield: 'Около 14 круассанов',
+      ingredients: ['500 г пшеничной муки T45 или T55, пригодной для сдобного теста', '140 г холодной воды', '140 г холодного молока', '50 г сахара', '10 г соли', '20 г свежих прессованных дрожжей', '50 г сливочного масла для détrempe', '250 г сливочного масла для ламинации', '1 яйцо для смазывания']
     }
   },
   {
