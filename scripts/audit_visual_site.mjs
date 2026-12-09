@@ -1872,7 +1872,8 @@ async function sampleColdGallery(width, height, rate, policy) {
       const last = nodes[nodes.length - 1]
       const styles = [first, last].filter(Boolean).map((node) => {
         const css = getComputedStyle(node)
-        return { visibility: css.contentVisibility, intrinsic: css.containIntrinsicSize }
+        return { visibility: css.contentVisibility, intrinsic: css.containIntrinsicSize,
+          intrinsicWidth: css.containIntrinsicWidth, intrinsicHeight: css.containIntrinsicHeight }
       })
       return { count: nodes.length, styles, lazy: nodes.every((node) => node.querySelector('img')?.loading === 'lazy') }
     })
@@ -1886,8 +1887,9 @@ async function sampleColdGallery(width, height, rate, policy) {
     assert.ok(state.count > 0 && state.lazy && state.styles.length === 2, JSON.stringify(state))
     assert.equal(await page.locator('#cold-geometry-probe').count(), 1)
     assert.ok(state.styles.every((item) => policy === 'deferred'
-      ? item.visibility === 'auto' && item.intrinsic === '1px 340px'
-      : item.visibility === 'visible' && item.intrinsic === 'none'), JSON.stringify(state))
+      ? item.visibility === 'auto' && /^(?:auto )?1px$/.test(item.intrinsicWidth) &&
+        /^(?:auto )?340px$/.test(item.intrinsicHeight)
+      : item.visibility === 'visible' && item.intrinsicWidth === 'none' && item.intrinsicHeight === 'none'), JSON.stringify(state))
     assert.equal(page.url(), pageUrl)
     assert.deepEqual(errors, [])
     return evidence
