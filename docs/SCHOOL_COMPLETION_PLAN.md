@@ -73,6 +73,13 @@ Techniques: эмульсии, пектины/желирование, сахар/
 - Сохранены IDs, маршруты, категории, изображения. Source-level comparison: из 155 записей основного deepContents изменены только две. Отдельно проверять generated HTML, SEO и exact-head CI/Gallery; production не подтверждён.
 - Следующий конкретный редакционный долг: `recipe-millefeuille-inverser` обещает отсутствие усадки и 6 часов хруста без проверки; `recipe-pain-au-chocolat` обещает 8–10 изделий при 16 шоколадных брусках и двух брусках на изделие. Проверить полные формулы и исходные источники, не переписывать механически.
 
+### W87 — MS-03/MS-05: согласование карт pain au chocolat и мильфея (candidate)
+
+- #92 production proof 48246385142 / live 4f243ba1. #93 4/4 workflows success, depth/editorial issues 0, SEO 31032, visual 253/253, gallery 52/52, Canon 52/52, Research 27/27; merged 0f92dcda with tree identical to 7bab9385; new deploy pending.
+- `recipe-pain-au-chocolat`: one home formula shared with croissant (1160 g dough, 14 portions of 75–80 g, 28 bars, 10 ingredients, 10 steps, two tours = 12 nominal strata, overnight 16–18h, bake 20 min). Removed unsupported origin dates/statistics and inconsistent 8–10 yield and 4h metadata. Compared complete published 2017 Meilleur du Chef formula, distinct from home card.
+- `recipe-millefeuille-inverser`: 15 ingredient entries including full dough/diplomate/caramelization, 13 consecutive steps, 8 portions, full 1155 g dough with 600 g planned for batch, 966 g cream input mass before losses, corrected gelatin incorporation before full setting and cold storage, no guarantee of zero shrinkage or six-hour crunch. Separate from named chef recipes; source trail Meilleur du Chef inverse pastry, vanilla millefeuille, diplomate. Preserved all body images and URLs.
+- Rendered Recipe parity ratchet now covers all three corrected recipes; original croissant contract unchanged. Source checks on two targeted articles; full exact-head CI and actual bake remain outstanding. No new article or visual/runtime design changes.
+
 ## Визуальная приёмка baseline — исторические дефекты (W03, 2026-12-07)
 
 **Исторический snapshot:** принятые исправления и оставшиеся границы доказательства см. в актуальной контрольной точке W81; статусы ниже отражают исходное состояние W03, не текущие blockers.
