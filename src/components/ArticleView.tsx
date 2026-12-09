@@ -251,6 +251,35 @@ function formatDuration(value: string | undefined): string {
   return `${minutes} мин`
 }
 
+// Keep high-frequency scroll subscriptions in the smallest possible leaves.
+// The article, TOC, related cards and interactive controls do not depend on
+// every percentage change. Preserve the existing SSR markup and thresholds.
+function DesktopArticleProgress() {
+  const progress = useSharedScrollProgress() / 100
+  return (
+    <div className="fixed inset-x-0 top-[var(--header-height)] z-40 hidden h-[3px] lg:block">
+      <div className="h-[3px] bg-gradient-to-r from-amber-700 to-amber-500 transition-[width] duration-100" style={{ width: `${progress * 100}%` }} />
+    </div>
+  )
+}
+
+function MobileArticleProgress() {
+  const progress = useSharedScrollProgress() / 100
+  return (
+    <div className="article-reading-progress w-full" aria-hidden="true">
+      <div className="article-reading-progress-fill" style={{ width: `${progress * 100}%` }} />
+    </div>
+  )
+}
+
+function RemainingReadingTime({ minutes }: { minutes: number }) {
+  const progress = useSharedScrollProgress() / 100
+  const readingTimeLeft = Math.max(0, Math.ceil(minutes * (1 - progress)))
+  return progress > 0.05 && progress < 0.995 && readingTimeLeft > 0
+    ? <span className="text-stone-400"> · ещё ~{readingTimeLeft} мин</span>
+    : null
+}
+
 export default function ArticleView({ article, allArticles, onBack, onNavigate, onTagSearch, disableEscapeBack = false }: ArticleViewProps) {
   const shouldReduce = useReducedMotion()
   const category = categories.find((c) => c.id === article.category)
@@ -259,10 +288,6 @@ export default function ArticleView({ article, allArticles, onBack, onNavigate, 
   const imageIsGenerated = /(?:\bAI\b|generated|генератив|сгенерирован)/i.test(article.imageCredit ?? '')
   const isPortraitHero = imageHeight > imageWidth
   const heroAspectRatio = `${imageWidth} / ${imageHeight}`
-  // BUG FIX: removed duplicate local useScrollProgress that registered a second scroll
-  // listener. Use the shared hook (returns 0-100) and normalise to 0-1 here so all
-  // internal usages (progress * 100, 1 - progress, progress > 0.05) stay consistent.
-  const progress = useSharedScrollProgress() / 100
   // Hydration-safe preferences: keep SSR and the first client render identical.
   // BaseLayout's pre-paint script still applies the saved CSS classes before paint,
   // while React synchronises the control state after mount.
@@ -646,14 +671,10 @@ const renderedContent = useMemo(() => {
   }, [article.category, blocks, textSize])
 
 
-  const readingTimeLeft = Math.max(0, Math.ceil(article.readTime * (1 - progress)))
-
   return (
     <div className="article-ui relative bg-[var(--bg-main)] pb-32 pt-0 lg:pb-24">
       {/* Progress bar — flush under sticky header; header is py-5 + h-11 = 84px on all breakpoints */}
-      <div className="fixed inset-x-0 top-[var(--header-height)] z-40 hidden h-[3px] lg:block">
-        <div className="h-[3px] bg-gradient-to-r from-amber-700 to-amber-500 transition-[width] duration-100" style={{ width: `${progress * 100}%` }} />
-      </div>
+      <DesktopArticleProgress />
 
       <div className="article-heading-shell px-4 pt-8 sm:px-6">
         <article className="mx-auto max-w-7xl">
@@ -670,7 +691,7 @@ const renderedContent = useMemo(() => {
                 {category?.name ?? article.category}
                 <span className="mx-2 text-stone-400">·</span>
                 <ReadingTime minutes={article.readTime} />
-                {progress > 0.05 && progress < 0.995 && readingTimeLeft > 0 && <span className="text-stone-400"> · ещё ~{readingTimeLeft} мин</span>}
+                <RemainingReadingTime minutes={article.readTime} />
               </p>
               <p className="article-heading-byline mb-2 text-sm text-stone-500 dark:text-stone-400">
                 {article.author}
@@ -1055,12 +1076,7 @@ const renderedContent = useMemo(() => {
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         {/* One edge, one progress track — no duplicated decorative rule. */}
-        <div className="article-reading-progress w-full" aria-hidden="true">
-          <div
-            className="article-reading-progress-fill"
-            style={{ width: `${progress * 100}%` }}
-          />
-        </div>
+        <MobileArticleProgress />
 
         <div className="article-reading-controls grid grid-cols-4">
           {/* Back */}
