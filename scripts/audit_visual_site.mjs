@@ -71,12 +71,18 @@ async function assertTouchCardAppearance(page, card, slug) {
     const image = getComputedStyle(node.querySelector('.cat-card-img-lux'))
     const blur = getComputedStyle(node.querySelector('.cat-card-img-wrap-lux'), '::after')
     return { border: root.borderColor, shadow: root.boxShadow, background: overlay.backgroundImage,
-      opacity: image.opacity, filter: image.filter, transform: image.transform, blurOpacity: blur.opacity }
+      opacity: image.opacity, filter: image.filter, transform: image.transform,
+      blurContent: blur.content, blurFilter: blur.filter, blurWillChange: blur.willChange,
+      blurBackground: blur.backgroundImage }
   })
   await page.mouse.move(5, 5)
   await card.locator('img').evaluate((image) => image.decode())
   await page.waitForTimeout(900)
   const resting = await appearance()
+  assert.equal(resting.blurContent, 'none', 'Touch devices must not allocate the invisible hover duplicate')
+  assert.equal(resting.blurFilter, 'none')
+  assert.equal(resting.blurWillChange, 'auto')
+  assert.equal(resting.blurBackground, 'none')
   await page.screenshot({ path: path.join(OUTPUT_DIR, `materials-${slug}-resting.png`), fullPage: false })
   await card.hover()
   await page.waitForTimeout(900)
@@ -288,6 +294,17 @@ await check('materials desktop: first twelve card images decode', async () => {
   for (let index = 0; index < 12; index += 1) await desktopCards.nth(index).scrollIntoViewIfNeeded()
   await desktop.page.waitForTimeout(500)
   assert.equal(await desktopCards.locator('img').evaluateAll((images) => images.slice(0, 12).filter((image) => image.naturalWidth === 0).length), 0)
+})
+await check('materials desktop: fine-pointer hover retains the original blurred art layer', async () => {
+  const state = await desktopCards.first().evaluate((node) => {
+    const blur = getComputedStyle(node.querySelector('.cat-card-img-wrap-lux'), '::after')
+    return { capable: window.matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)').matches,
+      content: blur.content, filter: blur.filter, willChange: blur.willChange, background: blur.backgroundImage }
+  })
+  assert.equal(state.capable, true)
+  assert.notEqual(state.content, 'none')
+  assert.ok(state.filter.includes('blur(40px)'), JSON.stringify(state))
+  assert.ok(state.willChange.includes('filter') && state.background !== 'none', JSON.stringify(state))
 })
 await check('materials desktop: deliberate hover opens one preview', async () => {
   await desktopCards.first().scrollIntoViewIfNeeded()
@@ -918,6 +935,15 @@ await check('materials mobile: gallery secondary text remains legible without cl
   assert.equal(labels.length, 2)
   assert.ok(labels.every((label) => label.font >= 11 && label.scrollWidth <= label.clientWidth + 1), JSON.stringify(labels))
 })
+await check('materials mobile: intrinsic card geometry never uses a deferred placeholder', async () => {
+  const states = await mobileCards.evaluateAll((cards) => cards.map((card) => {
+    const style = getComputedStyle(card)
+    return { visibility: style.contentVisibility, intrinsic: style.containIntrinsicSize,
+      loading: card.querySelector('img')?.loading }
+  }))
+  assert.ok(states.length > 0 && states.every((state) => state.visibility === 'visible' &&
+    state.intrinsic === 'none' && state.loading === 'lazy'), JSON.stringify(states.slice(0, 3)))
+})
 await check('materials mobile: CTA is part of one link and long titles do not clip', async () => {
   try {
     for (const [width, height] of [[320, 568], [390, 844]]) {
@@ -1080,6 +1106,13 @@ await check('materials tablet: no horizontal overflow', async () => {
 })
 await check('materials tablet: banner fits viewport', async () => assertInside(await tablet.page.getByRole('banner').boundingBox(), 768, 1024))
 await tablet.page.screenshot({ path: path.join(OUTPUT_DIR, 'materials-tablet.png'), fullPage: false })
+await check('materials tablet: intrinsic card geometry is available before entering the viewport', async () => {
+  const states = await tabletCards.evaluateAll((cards) => cards.map((card) => {
+    const style = getComputedStyle(card)
+    return [style.contentVisibility, style.containIntrinsicSize]
+  }))
+  assert.ok(states.length > 0 && states.every(([visibility, intrinsic]) => visibility === 'visible' && intrinsic === 'none'), JSON.stringify(states.slice(0, 3)))
+})
 await check('materials tablet: two-column plaques and arrows remain aligned and unobstructed', async () => {
   const deny = tablet.page.locator('.prs-consent__deny')
   if (await deny.isVisible()) await deny.click()
