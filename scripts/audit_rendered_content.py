@@ -125,6 +125,30 @@ for page in pages:
                     f"(question={q_ok}, answer={a_ok}): {question[:70]!r}"
                 )
 
+    # Recipe data for the corrected croissant guide must match the actual
+    # published instructions and ingredients, not just exist in JSON-LD.
+    if article_id == "recipe-croissant-poilane":
+        recipe_nodes = [json.loads(block) for block in raw_ld]
+        recipes = [node for node in recipe_nodes if isinstance(node, dict) and node.get("@type") == "Recipe"]
+        body_node = soup.select_one(".article-body")
+        if len(recipes) != 1 or body_node is None:
+            errors.append(f"{article_id}: expected one Recipe and visible article body")
+        else:
+            recipe = recipes[0]
+            body_text = collapse_ws(body_node.get_text(" ", strip=True))
+            ingredients = recipe.get("recipeIngredient", [])
+            instructions = recipe.get("recipeInstructions", [])
+            if len(ingredients) != 9 or len(set(ingredients)) != 9 or any(
+                collapse_ws(ingredient) not in body_text for ingredient in ingredients
+            ):
+                errors.append(f"{article_id}: Recipe ingredients must match nine visible formula items")
+            if len(instructions) != 10 or any(
+                not step.get("text") or collapse_ws(step["text"]) not in body_text for step in instructions
+            ):
+                errors.append(f"{article_id}: Recipe must contain all ten visible cooking steps")
+            if recipe.get("prepTime") != "PT17H" or recipe.get("cookTime") != "PT20M" or recipe.get("recipeYield") != "Около 14 круассанов":
+                errors.append(f"{article_id}: Recipe timing/yield does not match corrected formula")
+
     # Local editorial illustrations are AI-generated; every inline body figure
     # must carry the same visible AI note used by the hero credit. Restricted to
     # body- files: hero- files are article covers whose provenance is asserted

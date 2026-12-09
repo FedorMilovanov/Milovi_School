@@ -96,7 +96,7 @@ export const articleOverrides: Readonly<Record<string, ArticleOverride>> = Objec
   'herme-fetish-flavors': Object.freeze({ sourceUrl: 'https://www.pierreherme.com/fr/livre-infiniment-macaron.html', sourceLabel: 'Infiniment Macaron' }),
   'herme-ispahan-deep': Object.freeze({ sourceUrl: 'https://www.academiedugout.fr/recettes/ispahan_1111_2', sourceLabel: 'Ispahan' }),
   'histoire-tartes-francaises': Object.freeze({ sourceUrl: 'https://www.academiedugout.fr/articles/la-mysterieuse-histoire-de-la-tarte-tatin_3268', sourceLabel: 'Académie du Goût — histoire Tatin' }),
-  'kayser-sourdough-pastry': Object.freeze({ sourceUrl: 'https://maison-kayser.com/cours/la-recette-du-croissant/', sourceLabel: 'La recette du croissant' }),
+  'kayser-sourdough-pastry': Object.freeze({ sourceUrl: 'https://maison-kayser.com/cours/faites-votre-propre-levain-naturel-en-suivant-la-recette-deric-kayser/', sourceLabel: 'Maison Kayser Academy — Levain naturel (2019)' }),
   'laduree-1862': Object.freeze({
     title: 'Ladurée 1862: история дома, salon de thé и парижского macaron',
     excerpt: 'Проверенная история парижского дома: что документировано, что является корпоративной версией и как macaron стал люксовым продуктом.',
@@ -140,9 +140,9 @@ export const articleOverrides: Readonly<Record<string, ArticleOverride>> = Objec
   'recipe-clafoutis-cerises': Object.freeze({ sourceUrl: 'https://www.academiedugout.fr/recettes/clafoutis-aux-cerises_10375_2', sourceLabel: 'Clafoutis aux cerises' }),
   'recipe-croissant-poilane': Object.freeze({
     title: 'Французский круассан: домашняя ламинация по профессиональной методике',
-    excerpt: 'Профессиональная техника détrempe, масла, туров, расстойки и выпечки по открытым французским материалам MOF и Maison Kayser.',
-    sourceUrl: 'https://www.academiedugout.fr/recettes/croissant_16818_2',
-    sourceLabel: 'Croissant par Thomas Marie, MOF',
+    excerpt: 'Единая домашняя формула на 500 г муки, два тура, контроль расстойки и диагностика ошибок. Сравнение открытых методик Томаса Мари и Maison Kayser.',
+    sourceUrl: 'https://thomas-marie.com/wp-content/uploads/2012/12/croissant-fr.pdf',
+    sourceLabel: 'Thomas Marie — открытая карта Croissant (сравнительная методика)',
   }),
   'recipe-eclairs-adam': Object.freeze({ sourceUrl: 'https://www.academiedugout.fr/recettes/eclair-vanille-de-madagascar-et-noix-de-pecan-caramelisees-2012_7197_2', sourceLabel: 'Éclair vanille–pécan' }),
   'recipe-flan-parisien': Object.freeze({ sourceUrl: 'https://www.academiedugout.fr/recettes/flan-a-la-parisienne_15246_2', sourceLabel: 'Flan à la parisienne' }),
