@@ -1790,11 +1790,10 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [844, 390]])
 await fs.writeFile(path.join(OUTPUT_DIR, 'native-touch-scroll.json'), JSON.stringify(touchScrollEvidence, null, 2) + '\n', 'utf8')
 await fs.writeFile(path.join(OUTPUT_DIR, 'reader-scroll-profile.json'), JSON.stringify(readerScrollProfiles, null, 2) + '\n', 'utf8')
 
-// One-shot paired cold-render experiment. Both variants load the same
-// immutable built page and all its actual assets. The route modifies only the
-// in-memory test response to select the old/current outer geometry policy;
-// no generated file, production stylesheet or deployed page is rewritten.
-// The comparison isolates this one CSS policy, not the entire prior release.
+// W78 phase 2: paired cold-render experiment with stable intrinsic geometry
+// in both variants. The route changes only in-memory test HTML, never built
+// files or production assets. Test size-independent containment, not another
+// guessed placeholder. Phase 1 baseline is retained in PR #89's evidence.
 const coldGalleryEvidence = []
 async function sampleColdGallery(width, height, rate, policy) {
   const context = await browser.newContext({
@@ -1832,9 +1831,8 @@ async function sampleColdGallery(width, height, rate, policy) {
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     const pageUrl = BASE_URL + '/materials/'
-    const declarations = policy === 'deferred'
-      ? 'content-visibility:auto!important;contain-intrinsic-size:1px 340px!important'
-      : 'content-visibility:visible!important;contain-intrinsic-size:none!important'
+    const declarations = 'content-visibility:visible!important;contain-intrinsic-size:none!important;' +
+      (policy === 'contained' ? 'contain:content!important' : 'contain:none!important')
     await page.route(pageUrl, async (route) => {
       const response = await route.fetch()
       const html = await response.text()
@@ -1864,8 +1862,10 @@ async function sampleColdGallery(width, height, rate, policy) {
         imageTransferBytes: images.reduce((sum, entry) => sum + entry.transferSize, 0),
         resourceCount: resources.length }
     })
-    // Inspect geometry AFTER the timing snapshot: forcing offscreen geometry
-    // earlier would invalidate the deferred-rendering comparison.
+    // Inspect every card AFTER the timing snapshot; never force layout during
+    // the cold measurement. Wait for fonts before comparing intrinsic sizes.
+    await page.evaluate(() => document.fonts.ready)
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     const cards = page.locator('.gallery-materials-grid .cat-img-card-lux')
     const state = await cards.evaluateAll((nodes) => {
       const first = nodes[0]
@@ -1873,9 +1873,20 @@ async function sampleColdGallery(width, height, rate, policy) {
       const styles = [first, last].filter(Boolean).map((node) => {
         const css = getComputedStyle(node)
         return { visibility: css.contentVisibility, intrinsic: css.containIntrinsicSize,
-          intrinsicWidth: css.containIntrinsicWidth, intrinsicHeight: css.containIntrinsicHeight }
+          intrinsicWidth: css.containIntrinsicWidth, intrinsicHeight: css.containIntrinsicHeight,
+          containment: css.contain }
       })
-      return { count: nodes.length, styles, lazy: nodes.every((node) => node.querySelector('img')?.loading === 'lazy') }
+      const origin = first?.getBoundingClientRect()
+      const geometry = nodes.map((node) => {
+        const card = node.getBoundingClientRect()
+        const cta = node.querySelector('.gallery-card-cta').getBoundingClientRect()
+        return [card.x - origin.x, card.y - origin.y, card.width, card.height,
+          cta.x - card.x, cta.y - card.y, cta.width, cta.height]
+      })
+      return { count: nodes.length, styles, lazy: nodes.every((node) => node.querySelector('img')?.loading === 'lazy'),
+        geometry, contained: geometry.every(([, , width, height, x, y, w, h]) =>
+          w > 0 && h >= 44 && x >= -1 && y >= -1 && x + w <= width + 1 && y + h <= height + 1),
+        scrollHeight: document.documentElement.scrollHeight }
     })
     const evidence = { viewport: [width, height], rate, policy, browserEvidence, state, errors,
       metrics: Object.fromEntries(['TaskDuration', 'ScriptDuration', 'LayoutCount', 'LayoutDuration', 'RecalcStyleCount', 'RecalcStyleDuration'].map((name) => {
@@ -1883,13 +1894,16 @@ async function sampleColdGallery(width, height, rate, policy) {
         return [name, Number.isFinite(delta) && delta >= 0 ? delta : null]
       })) }
     coldGalleryEvidence.push(evidence)
-    console.log('[gallery-cold-render]', JSON.stringify(evidence))
+    console.log('[gallery-cold-render-phase2]', JSON.stringify({ ...evidence, state: { ...state, geometry: undefined } }))
     assert.ok(state.count > 0 && state.lazy && state.styles.length === 2, JSON.stringify(state))
     assert.equal(await page.locator('#cold-geometry-probe').count(), 1)
-    assert.ok(state.styles.every((item) => policy === 'deferred'
-      ? item.visibility === 'auto' && /^(?:auto )?1px$/.test(item.intrinsicWidth) &&
-        /^(?:auto )?340px$/.test(item.intrinsicHeight)
-      : item.visibility === 'visible' && item.intrinsicWidth === 'none' && item.intrinsicHeight === 'none'), JSON.stringify(state))
+    assert.ok(state.styles.every((item) => item.visibility === 'visible' &&
+      item.intrinsicWidth === 'none' && item.intrinsicHeight === 'none' &&
+      (policy === 'contained'
+        ? item.containment === 'content' || ['layout', 'style', 'paint'].every((token) => item.containment.split(' ').includes(token)) &&
+          !item.containment.includes('size')
+        : item.containment === 'none')), JSON.stringify(state.styles))
+    assert.ok(state.contained, 'Every card CTA must remain within its actual outer geometry')
     assert.equal(page.url(), pageUrl)
     assert.deepEqual(errors, [])
     return evidence
@@ -1905,17 +1919,27 @@ async function sampleColdGallery(width, height, rate, policy) {
 }
 
 for (const [width, height, rate] of [[390, 844, 1], [390, 844, 4], [768, 1024, 4]]) {
-  await check(`diagnostic cold gallery ${width}×${height} CPU ×${rate}: paired geometry-only A/B`, async () => {
+  await check(`diagnostic cold gallery ${width}×${height} CPU ×${rate}: stable geometry with/without containment`, async () => {
     const samples = []
     // Reverse the order in the second pair to reduce systematic warm-run bias.
-    for (const policy of ['deferred', 'intrinsic', 'intrinsic', 'deferred']) {
+    for (const policy of ['intrinsic', 'contained', 'contained', 'intrinsic']) {
       samples.push(await sampleColdGallery(width, height, rate, policy))
     }
     assert.equal(samples.length, 4)
-    assert.ok(samples.every((sample) => sample.state.count === samples[0].state.count))
+    const reference = samples[0].state
+    for (const sample of samples) {
+      assert.equal(sample.state.count, reference.count)
+      assert.ok(Math.abs(sample.state.scrollHeight - reference.scrollHeight) <= 1, 'Document height must not change')
+      for (let index = 0; index < reference.geometry.length; index += 1) {
+        const expected = reference.geometry[index]
+        const actual = sample.state.geometry[index]
+        assert.ok(actual.every((value, coordinate) => Math.abs(value - expected[coordinate]) <= 1),
+          JSON.stringify({ policy: sample.policy, index, expected, actual }))
+      }
+    }
   })
 }
-await fs.writeFile(path.join(OUTPUT_DIR, 'gallery-cold-render.json'), JSON.stringify(coldGalleryEvidence, null, 2) + '\n', 'utf8')
+await fs.writeFile(path.join(OUTPUT_DIR, 'gallery-cold-render-phase2.json'), JSON.stringify(coldGalleryEvidence, null, 2) + '\n', 'utf8')
 
 process.on('unhandledRejection', (error) => {
   const detail = String(error instanceof Error ? error.stack ?? error.message : error)
