@@ -508,6 +508,11 @@ await logCheck('reduced-motion preference disables preview entrance animations',
     ]
   })
   assert.deepEqual(animationNames, ['none', 'none'])
+  const blur = await first.evaluate((node) => {
+    const style = getComputedStyle(node.querySelector('.cat-card-img-wrap-lux'), '::after')
+    return [style.content, style.filter, style.willChange, style.backgroundImage]
+  })
+  assert.deepEqual(blur, ['none', 'none', 'auto', 'none'], 'Reduced motion must not allocate a never-visible blurred duplicate')
   await reducedContext.close()
 })
 

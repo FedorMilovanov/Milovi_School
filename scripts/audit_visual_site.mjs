@@ -71,12 +71,18 @@ async function assertTouchCardAppearance(page, card, slug) {
     const image = getComputedStyle(node.querySelector('.cat-card-img-lux'))
     const blur = getComputedStyle(node.querySelector('.cat-card-img-wrap-lux'), '::after')
     return { border: root.borderColor, shadow: root.boxShadow, background: overlay.backgroundImage,
-      opacity: image.opacity, filter: image.filter, transform: image.transform, blurOpacity: blur.opacity }
+      opacity: image.opacity, filter: image.filter, transform: image.transform,
+      blurContent: blur.content, blurFilter: blur.filter, blurWillChange: blur.willChange,
+      blurBackground: blur.backgroundImage }
   })
   await page.mouse.move(5, 5)
   await card.locator('img').evaluate((image) => image.decode())
   await page.waitForTimeout(900)
   const resting = await appearance()
+  assert.equal(resting.blurContent, 'none', 'Touch devices must not allocate the invisible hover duplicate')
+  assert.equal(resting.blurFilter, 'none')
+  assert.equal(resting.blurWillChange, 'auto')
+  assert.equal(resting.blurBackground, 'none')
   await page.screenshot({ path: path.join(OUTPUT_DIR, `materials-${slug}-resting.png`), fullPage: false })
   await card.hover()
   await page.waitForTimeout(900)
@@ -288,6 +294,17 @@ await check('materials desktop: first twelve card images decode', async () => {
   for (let index = 0; index < 12; index += 1) await desktopCards.nth(index).scrollIntoViewIfNeeded()
   await desktop.page.waitForTimeout(500)
   assert.equal(await desktopCards.locator('img').evaluateAll((images) => images.slice(0, 12).filter((image) => image.naturalWidth === 0).length), 0)
+})
+await check('materials desktop: fine-pointer hover retains the original blurred art layer', async () => {
+  const state = await desktopCards.first().evaluate((node) => {
+    const blur = getComputedStyle(node.querySelector('.cat-card-img-wrap-lux'), '::after')
+    return { capable: window.matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)').matches,
+      content: blur.content, filter: blur.filter, willChange: blur.willChange, background: blur.backgroundImage }
+  })
+  assert.equal(state.capable, true)
+  assert.notEqual(state.content, 'none')
+  assert.ok(state.filter.includes('blur(40px)'), JSON.stringify(state))
+  assert.ok(state.willChange.includes('filter') && state.background !== 'none', JSON.stringify(state))
 })
 await check('materials desktop: deliberate hover opens one preview', async () => {
   await desktopCards.first().scrollIntoViewIfNeeded()

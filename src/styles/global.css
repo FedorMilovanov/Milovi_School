@@ -1084,21 +1084,24 @@ a:hover .logo-name-patisserie {
   position: relative;
   z-index: 1;
 }
-.cat-img-card-lux .cat-card-img-wrap-lux::after {
-  content: '';
-  position: absolute;
-  top: -12%; left: -10%;
-  width: 120%; height: 124%;
-  z-index: 1;
-  background: var(--cat-bg, none) center / cover no-repeat;
-  filter: blur(40px) brightness(0.15) contrast(1.2) saturate(1.2);
-  -webkit-filter: blur(40px) brightness(0.15) contrast(1.2) saturate(1.2);
-  opacity: 0;
-  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-  will-change: opacity, filter;
-}
+/* Allocate the blurred duplicate only when its existing hover animation
+   can actually run. An invisible filtered pseudo-element with will-change
+   still creates compositor layers on touch and reduced-motion devices. */
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .cat-img-card-lux .cat-card-img-wrap-lux::after {
+    content: '';
+    position: absolute;
+    top: -12%; left: -10%;
+    width: 120%; height: 124%;
+    z-index: 1;
+    background: var(--cat-bg, none) center / cover no-repeat;
+    filter: blur(40px) brightness(0.15) contrast(1.2) saturate(1.2);
+    -webkit-filter: blur(40px) brightness(0.15) contrast(1.2) saturate(1.2);
+    opacity: 0;
+    transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    will-change: opacity, filter;
+  }
   .cat-img-card-lux:hover .cat-card-img-lux {
     opacity: 0;
     transform: none;
