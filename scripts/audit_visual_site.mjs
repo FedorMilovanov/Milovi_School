@@ -1790,6 +1790,131 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [844, 390]])
 await fs.writeFile(path.join(OUTPUT_DIR, 'native-touch-scroll.json'), JSON.stringify(touchScrollEvidence, null, 2) + '\n', 'utf8')
 await fs.writeFile(path.join(OUTPUT_DIR, 'reader-scroll-profile.json'), JSON.stringify(readerScrollProfiles, null, 2) + '\n', 'utf8')
 
+// One-shot paired cold-render experiment. Both variants load the same
+// immutable built page and all its actual assets. The route modifies only the
+// in-memory test response to select the old/current outer geometry policy;
+// no generated file, production stylesheet or deployed page is rewritten.
+// The comparison isolates this one CSS policy, not the entire prior release.
+const coldGalleryEvidence = []
+async function sampleColdGallery(width, height, rate, policy) {
+  const context = await browser.newContext({
+    viewport: { width, height }, colorScheme: 'dark', hasTouch: true,
+    isMobile: true, serviceWorkers: 'block', reducedMotion: 'no-preference',
+  })
+  let session
+  try {
+    await context.addInitScript(() => {
+      // Model a returning visitor who declined analytics, with cold HTTP cache.
+      localStorage.setItem('milovi_school_analytics_consent_v1', 'denied')
+      const observed = { lcp: null, shiftSum: 0, longTasks: [], supported: [] }
+      window.__miloviColdGallery = observed
+      const Observer = window.PerformanceObserver
+      if (!Observer) return
+      for (const type of ['largest-contentful-paint', 'layout-shift', 'longtask']) {
+        if (!Observer.supportedEntryTypes.includes(type)) continue
+        observed.supported.push(type)
+        const observer = new Observer((list) => {
+          for (const entry of list.getEntries()) {
+            if (type === 'largest-contentful-paint') {
+              observed.lcp = { time: entry.startTime, tag: entry.element?.tagName ?? null,
+                className: entry.element?.getAttribute('class') ?? null }
+            } else if (type === 'layout-shift' && !entry.hadRecentInput) {
+              observed.shiftSum += entry.value
+            } else if (type === 'longtask') {
+              observed.longTasks.push(entry.duration)
+            }
+          }
+        })
+        observer.observe({ type, buffered: true })
+      }
+    })
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    const pageUrl = BASE_URL + '/materials/'
+    const declarations = policy === 'deferred'
+      ? 'content-visibility:auto!important;contain-intrinsic-size:1px 340px!important'
+      : 'content-visibility:visible!important;contain-intrinsic-size:none!important'
+    await page.route(pageUrl, async (route) => {
+      const response = await route.fetch()
+      const html = await response.text()
+      const style = '<style id="cold-geometry-probe">@media(max-width:1023px){.gallery-materials-grid .cat-img-card-lux{' + declarations + '}}</style>'
+      await route.fulfill({ response, body: html.replace('</head>', style + '</head>') })
+    })
+    session = await context.newCDPSession(page)
+    await session.send('Performance.enable')
+    await session.send('Emulation.setCPUThrottlingRate', { rate })
+    const readMetrics = async () => Object.fromEntries((await session.send('Performance.getMetrics')).metrics.map(({ name, value }) => [name, value]))
+    const before = await readMetrics()
+    const response = await page.goto(pageUrl, { waitUntil: 'load', timeout: 30000 })
+    assert.equal(response?.status(), 200)
+    // Fixed observation window, not a purported final field LCP or CLS.
+    await page.waitForTimeout(1200)
+    const after = await readMetrics()
+    const browserEvidence = await page.evaluate(() => {
+      const perf = window.performance
+      const nav = perf.getEntriesByType('navigation')[0]
+      const paints = Object.fromEntries(perf.getEntriesByType('paint').map((entry) => [entry.name, entry.startTime]))
+      const resources = perf.getEntriesByType('resource')
+      const images = resources.filter((entry) => entry.initiatorType === 'img' || entry.initiatorType === 'image')
+      const observed = window.__miloviColdGallery
+      return { paints, nav: nav ? { domContentLoadedMs: nav.domContentLoadedEventEnd,
+        loadMs: nav.loadEventEnd, responseEndMs: nav.responseEnd } : null,
+        observed, imageRequests: images.length,
+        imageTransferBytes: images.reduce((sum, entry) => sum + entry.transferSize, 0),
+        resourceCount: resources.length }
+    })
+    // Inspect geometry AFTER the timing snapshot: forcing offscreen geometry
+    // earlier would invalidate the deferred-rendering comparison.
+    const cards = page.locator('.gallery-materials-grid .cat-img-card-lux')
+    const state = await cards.evaluateAll((nodes) => {
+      const first = nodes[0]
+      const last = nodes[nodes.length - 1]
+      const styles = [first, last].filter(Boolean).map((node) => {
+        const css = getComputedStyle(node)
+        return { visibility: css.contentVisibility, intrinsic: css.containIntrinsicSize }
+      })
+      return { count: nodes.length, styles, lazy: nodes.every((node) => node.querySelector('img')?.loading === 'lazy') }
+    })
+    const evidence = { viewport: [width, height], rate, policy, browserEvidence, state, errors,
+      metrics: Object.fromEntries(['TaskDuration', 'ScriptDuration', 'LayoutCount', 'LayoutDuration', 'RecalcStyleCount', 'RecalcStyleDuration'].map((name) => {
+        const delta = after[name] - before[name]
+        return [name, Number.isFinite(delta) && delta >= 0 ? delta : null]
+      })) }
+    coldGalleryEvidence.push(evidence)
+    console.log('[gallery-cold-render]', JSON.stringify(evidence))
+    assert.ok(state.count > 0 && state.lazy && state.styles.length === 2, JSON.stringify(state))
+    assert.equal(await page.locator('#cold-geometry-probe').count(), 1)
+    assert.ok(state.styles.every((item) => policy === 'deferred'
+      ? item.visibility === 'auto' && item.intrinsic === '1px 340px'
+      : item.visibility === 'visible' && item.intrinsic === 'none'), JSON.stringify(state))
+    assert.equal(page.url(), pageUrl)
+    assert.deepEqual(errors, [])
+    return evidence
+  } finally {
+    try {
+      if (session) {
+        await session.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+        await session.send('Performance.disable')
+        await session.detach()
+      }
+    } finally { await context.close() }
+  }
+}
+
+for (const [width, height, rate] of [[390, 844, 1], [390, 844, 4], [768, 1024, 4]]) {
+  await check(`diagnostic cold gallery ${width}×${height} CPU ×${rate}: paired geometry-only A/B`, async () => {
+    const samples = []
+    // Reverse the order in the second pair to reduce systematic warm-run bias.
+    for (const policy of ['deferred', 'intrinsic', 'intrinsic', 'deferred']) {
+      samples.push(await sampleColdGallery(width, height, rate, policy))
+    }
+    assert.equal(samples.length, 4)
+    assert.ok(samples.every((sample) => sample.state.count === samples[0].state.count))
+  })
+}
+await fs.writeFile(path.join(OUTPUT_DIR, 'gallery-cold-render.json'), JSON.stringify(coldGalleryEvidence, null, 2) + '\n', 'utf8')
+
 process.on('unhandledRejection', (error) => {
   const detail = String(error instanceof Error ? error.stack ?? error.message : error)
     .split('\n').filter((line) => line.trim() && !/^\s+at\s/.test(line)).slice(0, 3).join(' | ')
