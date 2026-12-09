@@ -1176,6 +1176,12 @@ a:hover .logo-name-patisserie {
   .gallery-materials-grid .cat-img-card-lux {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    /* Responsive cards have intrinsic, title-dependent heights. A deferred
+       340px placeholder can change the grid and scroll anchor on entry or
+       after a viewport resize. Keep the outer geometry real; image loading
+       remains lazy and the desktop card policy is unchanged. */
+    content-visibility: visible;
+    contain-intrinsic-size: none;
   }
   .gallery-materials-grid .cat-card-img-wrap-lux {
     display: grid;

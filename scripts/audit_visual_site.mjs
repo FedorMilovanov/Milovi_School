@@ -935,6 +935,15 @@ await check('materials mobile: gallery secondary text remains legible without cl
   assert.equal(labels.length, 2)
   assert.ok(labels.every((label) => label.font >= 11 && label.scrollWidth <= label.clientWidth + 1), JSON.stringify(labels))
 })
+await check('materials mobile: intrinsic card geometry never uses a deferred placeholder', async () => {
+  const states = await mobileCards.evaluateAll((cards) => cards.map((card) => {
+    const style = getComputedStyle(card)
+    return { visibility: style.contentVisibility, intrinsic: style.containIntrinsicSize,
+      loading: card.querySelector('img')?.loading }
+  }))
+  assert.ok(states.length > 0 && states.every((state) => state.visibility === 'visible' &&
+    state.intrinsic === 'none' && state.loading === 'lazy'), JSON.stringify(states.slice(0, 3)))
+})
 await check('materials mobile: CTA is part of one link and long titles do not clip', async () => {
   try {
     for (const [width, height] of [[320, 568], [390, 844]]) {
@@ -1097,6 +1106,13 @@ await check('materials tablet: no horizontal overflow', async () => {
 })
 await check('materials tablet: banner fits viewport', async () => assertInside(await tablet.page.getByRole('banner').boundingBox(), 768, 1024))
 await tablet.page.screenshot({ path: path.join(OUTPUT_DIR, 'materials-tablet.png'), fullPage: false })
+await check('materials tablet: intrinsic card geometry is available before entering the viewport', async () => {
+  const states = await tabletCards.evaluateAll((cards) => cards.map((card) => {
+    const style = getComputedStyle(card)
+    return [style.contentVisibility, style.containIntrinsicSize]
+  }))
+  assert.ok(states.length > 0 && states.every(([visibility, intrinsic]) => visibility === 'visible' && intrinsic === 'none'), JSON.stringify(states.slice(0, 3)))
+})
 await check('materials tablet: two-column plaques and arrows remain aligned and unobstructed', async () => {
   const deny = tablet.page.locator('.prs-consent__deny')
   if (await deny.isVisible()) await deny.click()
