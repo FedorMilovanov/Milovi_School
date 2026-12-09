@@ -84,7 +84,7 @@ export const articleOverrides: Readonly<Record<string, ArticleOverride>> = Objec
     sourceLabel: 'Jacques Genin — profil de chef, Académie du Goût',
   }),
   'genin-ganache-craft': Object.freeze({ sourceUrl: 'https://jacquesgenin.fr/product/ecrin-ganaches-pralines-9', sourceLabel: 'Écrin ganaches & pralinés — Jacques Genin' }),
-  'genin-millefeuille': Object.freeze({ sourceUrl: 'https://jacquesgenin.fr/magasins', sourceLabel: 'Jacques Genin — maisons et pâtisseries sur commande' }),
+  'genin-millefeuille': Object.freeze({ sourceUrl: 'https://lhonoremagazine.com/2020/07/01/jacques-genin-le-chocolat-passion/', sourceLabel: 'L\'Honoré — Jacques Genin, le chocolat passion (2020)' }),
   'grolet-raspberry-rose': Object.freeze({ sourceUrl: 'https://www.academiedugout.fr/recettes/framboisier_13683_2', sourceLabel: 'Framboisier' }),
   'grolet-walnut': Object.freeze({ sourceUrl: 'https://www.cacao-barry.com/fr-FR/le-guide-des-recettes', sourceLabel: 'Le Guide des Recettes — 68 pages' }),
   'heitzler-ethical-pastry': Object.freeze({ sourceUrl: 'https://www.valrhona-collection.com/blogs/news/rencontre-cheffe-claire-heitzler', sourceLabel: 'Rencontre avec Claire Heitzler' }),
