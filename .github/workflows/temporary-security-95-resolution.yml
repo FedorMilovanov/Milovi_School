@@ -1,0 +1,75 @@
+name: Temporary security 95 resolution (branch only)
+on:
+  push:
+    branches:
+      - security/95-registry-resolution-20261210
+    paths:
+      - .github/workflows/temporary-security-95-resolution.yml
+permissions:
+  contents: read
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+  CI: 'true'
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - name: Checkout isolated probe
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Setup existing pinned Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22.23.4'
+      - name: Resolve narrow candidate with npm
+        run: |
+          set -euo pipefail
+          npm pkg set overrides.css-what=8.1.0 overrides.minimatch=11.0.12
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --fetch-retries=1 --fetch-timeout=30000
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          const lock = JSON.parse(readFileSync('package-lock.json','utf8'));
+          for (const [name, version] of [['css-what','8.1.0'],['minimatch','11.0.12']]) {
+            const entries = Object.entries(lock.packages).filter(([p]) => p.endsWith('/node_modules/'+name) || p === 'node_modules/'+name);
+            assert.ok(entries.length > 0, name+' is missing');
+            for (const [p, entry] of entries) {
+              assert.equal(entry.version, version, p);
+              assert.ok(entry.integrity, p+' integrity missing');
+              console.log(p, entry.version);
+            }
+          }
+          JS
+      - name: Clean locked install and security audit
+        run: |
+          set -euo pipefail
+          npm ci --no-fund --no-audit --fetch-retries=1 --fetch-timeout=30000
+          npm ls css-what minimatch css-select svgo --all
+          npm run audit:security
+      - name: Verify actual SVG selector adapter
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { optimize } from 'svgo';
+          const svg = '<svg xmlns="http://www.w3.org/2000/svg"><style>.ink{fill:red}.group > .mark{stroke:blue}</style><g class="group"><path class="ink mark" d="M0 0h10v10z"/></g></svg>';
+          const result = optimize(svg,{plugins:['inlineStyles']}).data;
+          assert.match(result, /fill(?::|=")red/);
+          assert.match(result, /stroke(?::|=")blue/);
+          console.log(result);
+          JS
+      - name: Type-check and production build
+        run: |
+          npm run check
+          npm run build
+      - name: Upload generated manifest and lock only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: security-95-npm-resolution
+          path: |
+            package.json
+            package-lock.json
+          if-no-files-found: error
+          retention-days: 3
