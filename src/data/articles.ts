@@ -11,7 +11,7 @@ const body = (_topic: string, _id?: string) => {
 }
 
 export const articles: Article[] = [
-  { id: 'grolet-lemon-yuzu', title: 'Рецепт знаменитого «Лимона» Седрика Гроле: Пошаговая техника иллюзорного десерта', excerpt: 'Техническая карта по культовому лимону: как сохранить кислоту, сделать тонкое покрытие и избежать вкуса варенья.', content: body('Седрик Гроле и лимон', 'grolet-lemon-yuzu'), category: 'cedric-grolet', author: 'PastryClass, Cedric Grolet references', readTime: 6, image: '/images/articles/grolet-lemon-yuzu.webp', tags: ['лимон', 'юдзу', 'yuzu', 'ганаш', 'обманка'], sourceUrl: 'https://reportergourmet.com/en/news/7740-cedric-grolet-and-the-recipe-for-stuffed-lemon-it-looks-like-fruit-but-it-s-a-dessert', date: '2025-01-15', updatedAt: '2026-09-16', sourceLabel: 'Reporter Gourmet' },
+  { id: 'grolet-lemon-yuzu', title: '«Лимон» Седрика Гроле: рецептурный разбор десерта-обманки', excerpt: 'Ганаш юдзу, лимонный мармелад и тонкая оболочка: разбираем пропорции, технологию и отличия опубликованных рецептур.', content: body('Седрик Гроле и лимон', 'grolet-lemon-yuzu'), category: 'cedric-grolet', author: 'AD Magazine, Four Magazine, Pavoni Italia', readTime: 6, image: '/images/articles/grolet-lemon-yuzu.webp', tags: ['лимон', 'юдзу', 'yuzu', 'ганаш', 'обманка'], sourceUrl: 'https://www.admagazine.fr/lifestyle/le-carnet-adresses-de/diaporama/la-recette-du-citron-de-cedric-grolet-devoilee/55258', date: '2025-01-15', updatedAt: '2026-11-28', sourceLabel: 'AD Magazine — Le Citron (2019)' },
   { id: 'herme-ispahan-deep', title: 'Десерт Испахан от Пьера Эрме: Рецепт архитектуры вкуса (роза, личи и малина)', excerpt: 'Полный учебный разбор культового десерта: кислота малины, цветочный верх розы, сочная середина личи.', content: body('Испахан Пьера Эрме', 'herme-ispahan-deep'), category: 'pierre-herme', author: 'PH10, Traveling Foodies, PastryClass', readTime: 5, image: '/images/articles/herme-ispahan-deep.webp', tags: ['Испахан', 'роза', 'личи', 'малина'], sourceUrl: 'https://travellingfoodies.wordpress.com/2011/03/25/pierre-hermes-ispahan/', date: '2025-01-22', sourceLabel: 'Traveling Foodies' },
   { id: 'perret-softness-volume', title: 'Перре: объем, мягкость, воздушность и хрупкость как язык десерта', excerpt: 'Проверенный разбор стиля François Perret: мягкость, объём, лёгкость и десерты Ritz Paris без неподтверждённых цитат.', content: body('Франсуа Перре', 'perret-softness-volume'), category: 'francois-perret', author: 'Ritz Paris, So Good Magazine, Books for Chefs', readTime: 5, image: '/images/articles/perret-softness-volume.webp', tags: ['мягкость', 'Ritz', 'сахар', 'текстура'], sourceUrl: 'https://www.ritzparislecomptoir.com/en/francois-perret', date: '2025-02-01', sourceLabel: 'Ritz Paris Le Comptoir' },
   { id: 'heitzler-ethical-pastry', title: 'Клер Эйцлер: сезонность, фермеры и этичная выпечка', excerpt: 'Глубокий материал по интервью Chefs for Impact, Valrhona и Pastry Arts: почему клубника зимой меняет профессию.', content: body('Клер Эйцлер', 'heitzler-ethical-pastry'), category: 'claire-heitzler', author: 'Chefs for Impact, Valrhona, Pastry Arts Magazine', readTime: 4, image: '/images/articles/heitzler-ethical-pastry.webp', tags: ['этичная выпечка', 'сезонность', 'фермеры'], sourceUrl: 'https://www.valrhona-collection.com/blogs/news/rencontre-cheffe-claire-heitzler', date: '2025-02-10', sourceLabel: 'Chefs for Impact' },
@@ -36,7 +36,7 @@ export const articles: Article[] = [
   { id: 'cuisine-sauces', title: 'Материнские соусы на практике: как из пяти баз получить десятки блюд', excerpt: 'Бешамель, велюте, эспаньоль, томат и голландез: применение, ошибки и производные.', content: body('Пять соусов', 'cuisine-sauces'), category: 'french-cuisine', author: 'Escoffier, Food52', readTime: 5, image: '/images/articles/cuisine-sauces.webp', tags: ['соусы', 'Эскоффер', 'roux'], sourceUrl: 'https://www.escoffier.edu/blog/recipes/how-to-make-the-five-mother-sauces/', date: '2025-08-20', sourceLabel: 'Escoffier' },
   { id: 'paciello-childhood', title: 'Николя Пачелло: детские сладости, сделанные с точностью дворца', excerpt: 'CinqSens, марбре, флан, Paris-Brest и десерты, которые дают улыбку.', content: body('Пачелло детство', 'paciello-childhood'), category: 'nicolas-paciello', author: 'Journal des Femmes', readTime: 5, image: '/images/articles/paciello-childhood.webp', tags: ['детство', 'пралине', 'шоколад'], sourceUrl: 'https://cuisine.journaldesfemmes.fr/chefs-et-gastronomie/2676605-nicolas-paciello-star-patissiere-tres-discrete/', date: '2025-09-01', sourceLabel: 'Journal des Femmes' },
   { id: 'ansel-time', title: 'Доминик Ансель: время как ингредиент', excerpt: 'Главный урок автора Cronut и DKA: несколько минут могут изменить десерт так же сильно, как соль.', content: body('Ансель время', 'ansel-time'), category: 'dominique-ansel', author: 'Bon Appetit, Spoon University', readTime: 3, image: '/images/articles/ansel-time.webp', tags: ['Cronut', 'DKA', 'время'], sourceUrl: 'https://www.bonappetit.com/people/chefs/article/dominique-ansel-interview', date: '2025-09-10', sourceLabel: 'Bon Appétit' },
-  { id: 'tech-feuilletage', title: 'Feuilletage без провалов: почему слоёное тесто не поднимается', excerpt: 'Полная диагностика: детремп, масло для раскатки, простые и двойные туры, выпечка.', content: body('Слоёное тесто', 'tech-feuilletage'), category: 'techniques', author: 'Atouts Gourmands, CAP pastry notes', readTime: 5, image: '/images/articles/tech-feuilletage.webp', tags: ['слоёное тесто', 'масло', 'выпечка'], sourceUrl: 'https://atoutsgourmands.wordpress.com/2023/01/12/pate-feuilletee-comprendre-et-maitriser/', date: '2025-09-20', sourceLabel: 'Atouts Gourmands' },
+  { id: 'tech-feuilletage', title: 'Feuilletage без провалов: почему слоёное тесто не поднимается', excerpt: 'Полная диагностика: детремп, масло для раскатки, простые и двойные туры, выпечка.', content: body('Слоёное тесто', 'tech-feuilletage'), category: 'techniques', author: 'Patisserie Russe — учебная редакция', readTime: 5, image: '/images/articles/tech-feuilletage.webp', tags: ['слоёное тесто', 'масло', 'выпечка'], sourceUrl: 'https://technomitron.aainb.com/techniques-patissieres/la-pate-feuilletee/', date: '2025-09-20', updatedAt: '2026-12-09', sourceLabel: 'Technomitron — Pâte feuilletée' },
   { id: 'tech-creme-pat', title: 'Заварной крем без комков: гладкий и доваренный', excerpt: 'Профессиональная схема: темперирование желтков, крахмал, кипячение, охлаждение и стабилизация.', content: body('Заварной крем', 'tech-creme-pat'), category: 'techniques', author: 'CAP pastry notes', readTime: 4, image: '/images/articles/tech-creme-pat.webp', tags: ['заварной крем', 'крахмал', 'ваниль'], sourceUrl: 'https://ecoledepatisserie-boutique.com/fr-us/blogs/patisserie-conseil-professionnel/preparation-cap-patisserie', date: '2025-10-01', sourceLabel: 'CAP pastry notes' },
   { id: 'cuisine-brigade', title: 'Бригада де кухни: иерархия французского ресторана', excerpt: 'Классическая организация профессиональной кухни, придуманная Эскоффером.', content: body('Бригада де кухни', 'cuisine-brigade'), category: 'french-cuisine', author: 'IHM Notes', readTime: 3, image: '/images/articles/cuisine-brigade.webp', tags: ['бригада', 'кухня', 'Эскоффер'], sourceUrl: 'https://www.escoffier.edu/blog/culinary-pastry-careers/different-types-of-chef-jobs-in-the-brigade-de-cuisine/', date: '2025-10-10', sourceLabel: 'Auguste Escoffier School' },
   { id: 'michalak-religieuse', title: 'Карамельная религиёз по Мишалаку: полный рецепт', excerpt: 'Детальная инструкция по созданию классического французского десерта от чемпиона мира.', content: body('Мишалак религиёз', 'michalak-religieuse'), category: 'christophe-michalak', author: 'Cook First', readTime: 4, image: '/images/articles/michalak-religieuse.webp', tags: ['религиёз', 'карамель', 'заварное тесто'], sourceUrl: 'https://www.academiedugout.fr/recettes/religieuse-caramel-beurre-sale_4463_2', date: '2025-10-20', updatedAt: '2026-09-16', sourceLabel: 'Académie du Goût' },
@@ -58,7 +58,7 @@ export const articles: Article[] = [
   { id: 'herme-fetish-flavors', title: 'Пьер Эрме: пять вкусов, которые он называет своими', excerpt: 'Роза-личи-малина, белый трюфель-ваниль, карамель с солью, маття и умами из соевого соуса — философия подписных вкусов шефа.', content: body('Эрме фирменные вкусы', 'herme-fetish-flavors'), category: 'pierre-herme', author: 'PH10, Maison Pierre Hermé Paris', readTime: 4, image: '/images/articles/herme-fetish-flavors.webp', tags: ['Эрме', 'Испахан', 'ваниль', 'маття'], sourceUrl: 'https://english.aawsat.com/varieties/5265238-macarons-used-bore-me-says-french-pioneer-pierre-herme', date: '2024-01-15', updatedAt: '2026-09-16', sourceLabel: 'AFP' },
   { id: 'grolet-walnut', title: 'Гроле: орех грецкий — как сделать жёсткий продукт нежным', excerpt: 'Технологическая карта десерта Noix: скорлупа из молочного шоколада, пралине из грецкого ореха, мягкий ганаш и текстура, которую невозможно ожидать.', content: body('Гроле грецкий орех', 'grolet-walnut'), category: 'cedric-grolet', author: 'PastryClass, Cedric Grolet references', readTime: 4, image: '/images/articles/grolet-walnut.webp', tags: ['орех', 'пралине', 'ганаш', 'обманка'], sourceUrl: 'https://www.theworlds50best.com/stories/News/cedric-grolet-worlds-best-pastry-chef.html', date: '2024-02-01', updatedAt: '2026-09-16', sourceLabel: "World's 50 Best" },
   { id: 'tech-ganache-types', title: 'Три типа ганаша: эмульсия, монте и конфетный — в чём разница', excerpt: 'Когда брать ганаш для начинки конфет, когда для крема торта, а когда для глазури. Пропорции, жиры и стабильность.', content: body('Типы ганаша', 'tech-ganache-types'), category: 'techniques', author: 'Valrhona, École Ferrandi', readTime: 3, image: '/images/articles/tech-ganache-types.webp', tags: ['ганаш', 'эмульсия', 'шоколад', 'крем'], sourceUrl: 'https://www.valrhona.com/en/l-ecole-valrhona/discover-l-ecole-valrhona/chocolate-terminology/chocolate-ganache', date: '2024-02-15', sourceLabel: 'École Valrhona' },
-  { id: 'kayser-sourdough-pastry', title: 'Эрик Кайзер: закваска в кондитерке — хлебная логика в десерте', excerpt: 'Как основатель Maison Kayser привнёс кислотность хлебной закваски в бриошь, куинь-аман и слойку.', content: body('Эрик Кайзер закваска', 'kayser-sourdough-pastry'), category: 'techniques', author: 'Maison Kayser, Taste France', readTime: 4, image: '/images/articles/kayser-sourdough-pastry.webp', tags: ['закваска', 'бриошь', 'Кайзер', 'хлеб'], sourceUrl: 'https://maison-kayser.com/en/cours/make-your-own-natural-sourdough-with-eric-kaysers-recipe/', date: '2024-03-01', sourceLabel: 'Maison Kayser Academy' },
+  { id: 'kayser-sourdough-pastry', title: 'Эрик Кайзер: закваска в хлебе, бриоши и круассанах', excerpt: 'Жидкая и плотная закваска, расчёт гидратации и смешанная ферментация: сравнение открытых уроков Maison Kayser и технологические границы.', content: body('Эрик Кайзер закваска', 'kayser-sourdough-pastry'), category: 'techniques', author: 'Maison Kayser Academy, De Vuyst et al.', readTime: 4, image: '/images/articles/kayser-sourdough-pastry.webp', tags: ['закваска', 'бриошь', 'Кайзер', 'хлеб'], sourceUrl: 'https://maison-kayser.com/cours/faites-votre-propre-levain-naturel-en-suivant-la-recette-deric-kayser/', date: '2024-03-01', updatedAt: '2026-12-09', sourceLabel: 'Maison Kayser Academy' },
   { id: 'tech-entremets-assembly', title: 'Сборка entremets: порядок слоёв, заморозка и демолдирование без потерь', excerpt: 'Профессиональный алгоритм: что идёт первым в кольцо, как заморозить вставку, когда глазировать и как вынуть без трещин.', content: body('Сборка антреме', 'tech-entremets-assembly'), category: 'techniques', author: 'CAP pastry notes, École de Pâtisserie', readTime: 5, image: '/images/articles/tech-entremets-assembly.webp', tags: ['entremets', 'сборка', 'заморозка', 'демолдирование'], sourceUrl: 'https://ecoledepatisserie-boutique.com/fr-us/blogs/patisserie-conseil-professionnel/preparation-cap-patisserie', date: '2024-03-15', sourceLabel: 'École de Pâtisserie' },
   { id: 'conticini-texture-first', title: 'Контисини: текстура важнее вкуса — почему он так думает', excerpt: 'Философский разбор подхода Контисини: почему первым работает тактильное ощущение, и только потом приходит вкус.', content: body('Контисини текстура', 'conticini-texture-first'), category: 'philippe-conticini', author: 'So Good Magazine, Fou de Pâtisserie', readTime: 4, image: '/images/articles/conticini-texture-first.webp', tags: ['текстура', 'Контисини', 'философия'], sourceUrl: 'https://fr.gaultmillau.com/en/news/philippe-conticini-en-5-desserts', date: '2024-04-01', sourceLabel: 'Gault&Millau' },
   { id: 'cuisine-fond-brun', title: 'Фон-де-во и фон-брюн: как французский бульон стал основой всей профессиональной кухни', excerpt: 'От обжарки костей до наппирования. Почему жидкость — это не вода, а система вкусов, которую нельзя заменить кубиком.', content: body('Фон-де-во французский', 'cuisine-fond-brun'), category: 'french-cuisine', author: 'Escoffier, Auguste Escoffier School', readTime: 4, image: '/images/articles/cuisine-fond-brun.webp', tags: ['фон-де-во', 'бульон', 'Эскоффер', 'соус'], sourceUrl: 'https://escoffierathome.com/recipes/4-fond-brun-de-veau-brown-veal-stock/', date: '2024-04-15', sourceLabel: 'Escoffier At Home' },
@@ -68,7 +68,7 @@ export const articles: Article[] = [
 
   { id: 'genin-autodidact', title: 'Жак Жени: независимый путь шоколатье и кондитера', excerpt: 'Документируемый профессиональный путь, свежие ганаши, карамель и мильфей без сенсационной неподтверждённой легенды.', content: body('Жак Жени путь', 'genin-autodidact'), category: 'jacques-genin', author: 'Jacques Genin, Académie du Goût', readTime: 4, image: '/images/articles/genin-autodidact.webp', tags: ['биография', 'автодидакт', 'шоколад', 'Марэ'], sourceUrl: 'https://www.academiedugout.fr/chefs/jacques-genin_204374', date: '2024-06-15', updatedAt: '2026-09-16', sourceLabel: 'Académie du Goût — Jacques Genin' },
 
-  { id: 'genin-millefeuille', title: 'Мильфей Жани: «К 14:00 или к 20:00?» — почему сборка решает всё', excerpt: 'Почему лучший мильфей Парижа не продаётся утром: философия свежести, феноменальные карамели и то, чему Жени научился у ресторанных шефов.', content: body('Жак Жени мильфей', 'genin-millefeuille'), category: 'jacques-genin', author: 'Paris by Mouth, The Wandering Eater, L\'Honoré', readTime: 3, image: '/images/articles/genin-millefeuille.webp', tags: ['мильфей', 'карамель', 'freshness', 'Париж'], sourceUrl: 'https://parisbymouth.com/our-guide-to-paris-jacques-genin/', date: '2024-07-01', updatedAt: '2026-09-16', sourceLabel: 'Paris by Mouth' },
+  { id: 'genin-millefeuille', title: 'Мильфей Жака Жени: почему сборка à la minute решает всё', excerpt: 'Документированный принцип свежего монтажа, ламинация, крем и контроль хруста без вымышленной авторской рецептуры.', content: body('Жак Жени мильфей', 'genin-millefeuille'), category: 'jacques-genin', author: 'Patisserie Russe — учебная редакция', readTime: 3, image: '/images/articles/genin-millefeuille.webp', tags: ['мильфей', 'карамель', 'freshness', 'Париж'], sourceUrl: 'https://lhonoremagazine.com/2020/07/01/jacques-genin-le-chocolat-passion/', date: '2024-07-01', updatedAt: '2026-12-09', sourceLabel: 'L\'Honoré — Jacques Genin, le chocolat passion' },
 
   { id: 'herme-architecture-taste', title: 'Эрме в Гарварде: лекция об архитектуре вкуса, соль и Испахан', excerpt: 'Как четвёртое поколение кондитеров из Эльзаса превратило соль в инструмент баланса, а болгарская розовая трапеза 1987 года создала главный десерт эпохи.', content: body('Эрме архитектура вкуса', 'herme-architecture-taste'), category: 'pierre-herme', author: 'The Talks, Michelin Guide, La Liste', readTime: 3, image: '/images/articles/herme-architecture-taste.webp', tags: ['Испахан', 'соль', 'вкус', 'Гарвард', 'архитектура'], sourceUrl: 'https://the-talks.com/interview/pierre-herme/', date: '2024-07-15', updatedAt: '2026-09-16', sourceLabel: 'The Talks' },
 
@@ -263,11 +263,11 @@ export const articles: Article[] = [
     title: 'Анатомия французского entremets: функции слоёв, влага и температура',
     excerpt: 'Biscuit, insert, mousse, croustillant и покрытие как единая технологическая система без выдуманных «идеальных процентов».',
     content: body('Анатомия французского торта', 'chiffres-anatomie-gateau'),
-    category: 'chiffres-gourmands',
+    category: 'techniques',
     author: 'FERRANDI Paris, Cacao Barry, Valrhona',
     readTime: 5,
     image: '/images/articles/chiffres-anatomie-gateau.webp',
-    tags: ['entremets', 'tarte', 'fraisier', 'архитектура', 'текстуры', 'статистика', 'рецепты'],
+    tags: ['entremets', 'tarte', 'fraisier', 'архитектура', 'текстуры', 'технологии', 'влага'],
     date: '2026-05-06',
     sourceUrl: 'https://www.ferrandi-paris.com/fr/nos-ouvrages/patisserie/livre-recettes-et-techniques-patisserie',
     sourceLabel: 'FERRANDI Paris — Pâtisserie',
@@ -276,7 +276,7 @@ export const articles: Article[] = [
   {
     id: 'recipe-macarons-herme',
     title: 'Рецепт макарон (Macarons) от Пьера Эрме: Итальянская меренга и секреты идеальной «юбочки»',
-    excerpt: 'Полный технический гид по макарон от "Пикассо кондитерского искусства". Разбор макаронажа, состаривания белков и температурного режима.',
+    excerpt: 'Полный технический гид по макарон от "Пикассо кондитерского искусства". Разбор макаронажа, безопасной подготовки белков и температурного режима.',
     content: body('Макароны Эрме', 'recipe-macarons-herme'),
     category: 'recipes',
     author: 'Pierre Hermé, Macaron',
@@ -284,11 +284,11 @@ export const articles: Article[] = [
     image: '/images/articles/recipe-macarons-herme.webp',
     tags: ['макарон', 'Пьер Эрме', 'итальянская меренга', 'macaronage'],
     date: '2026-05-07',
-    updatedAt: '2026-09-16',
+    updatedAt: '2026-11-27',
     sourceLabel: 'PH10',
     recipeData: {
       prepTime: 'PT40M', cookTime: 'PT14M', yield: '40 половинок',
-      ingredients: ['300г миндальной муки', '300г сахарной пудры', '110г + 110г состаренных яичных белков', '300г сахара', '75г воды']
+      ingredients: ['300г миндальной муки', '300г сахарной пудры', '110г + 110г подготовленных яичных белков', '300г сахара', '75г воды']
     },
     faq: [
       { question: 'Почему у макарон нет юбочки?', answer: 'Юбочка не образуется, если вы не подсушили отсаженные макарон перед выпечкой (croutage), или если температура в духовке слишком низкая (ниже 150°C).' },
@@ -301,14 +301,15 @@ export const articles: Article[] = [
     excerpt: 'Анатомия идеального французского круассана. Какое сливочное масло выбрать, как делать détrempe и почему температура на кухне важнее рецепта.',
     content: body('Круассаны Пуалан', 'recipe-croissant-poilane'),
     category: 'recipes',
-    author: 'Tartine, Ferrandi',
+    author: 'Patisserie Russe · Thomas Marie, Maison Kayser',
     readTime: 3,
     image: '/images/articles/recipe-croissant-poilane.webp',
     tags: ['круассаны', 'слоеное тесто', 'ламинирование', 'завтрак'],
     date: '2026-05-08',
+    updatedAt: '2026-12-09',
     recipeData: {
-      prepTime: 'PT12H', cookTime: 'PT20M', yield: '10 круассанов',
-      ingredients: ['500г муки T45', '10г соли', '50г сахара', '20г свежих дрожжей', '140г воды', '140г молока', '250г сухого сливочного масла (beurre sec) 84%']
+      prepTime: 'PT17H', cookTime: 'PT20M', yield: 'Около 14 круассанов',
+      ingredients: ['500 г пшеничной муки T45 или T55, пригодной для сдобного теста', '140 г холодной воды', '140 г холодного молока', '50 г сахара', '10 г соли', '20 г свежих прессованных дрожжей', '50 г сливочного масла для détrempe', '250 г сливочного масла для ламинации', '1 яйцо для смазывания']
     }
   },
   {
@@ -1203,8 +1204,8 @@ export const articles: Article[] = [
 
   {
     id: 'recipe-fondant-chocolat',
-    title: 'Фондан о шокола: секрет жидкого шоколадного сердца',
-    excerpt: 'Фондан о шокола (fondant au chocolat) - разница между фондан, муалё и кулан, история кулана Мишеля Браса и точная техника жидкого сердца.',
+    title: 'Фондан о шокола: фондан, муалё и кулан',
+    excerpt: 'Шоколадный фондан, муалё и кулан: различия текстур, история десерта Мишеля Браса и технология выпечки.',
     content: body('Фондан о шокола: секрет жидкого шоколадн', 'recipe-fondant-chocolat'),
     category: 'recipes',
     author: 'Chef Simon, Meilleur du Chef, Academie du Gout, Michel Bras',
@@ -1212,15 +1213,16 @@ export const articles: Article[] = [
     image: '/images/articles/recipe-fondant-chocolat.webp',
     tags: ['фондан о шокола', 'fondant au chocolat', 'кулан', 'moelleux', 'Мишель Брас', 'шоколадный десерт'],
     date: '2026-06-14',
+    updatedAt: '2026-11-27',
     sourceUrl: 'https://chefsimon.com/gourmets/sarah/recettes/le-meilleur-fondant-au-chocolat-du-monde-2a4180c6-c3ac-465a-8910-a07dd728d99e',
     sourceLabel: 'Chef Simon',
     recipeData: {
-      prepTime: 'PT20M', cookTime: 'PT10M', yield: '6 порций',
+      prepTime: 'PT20M', cookTime: 'PT15M', yield: '6 порций',
       ingredients: ['Тёмный шоколад 70% - 200 г', 'Сливочное масло - 150 г', 'Яйца - 4 шт', 'Сахар - 100 г', 'Мука - 50 г', 'Щепотка соли']
     },
     faq: [
-      { question: 'В чём разница между фондан и муалё о шокола?', answer: 'Фондан плотнее и влажнее внутри с почти сырой серединой, муалё пропечён насквозь и воздушнее, ближе к кексу. Всё решает время выпечки.' },
-      { question: 'Как получить жидкое сердце в фондане?', answer: 'Короткая выпечка при высокой температуре: 180-200°C около 8-10 минут. Края схватились, центр дрожит - значит, сердце ещё жидкое.' },
+      { question: 'В чём разница между фондан и муалё о шокола?', answer: 'В этом разборе фондан — влажный и тающий, муалё — мягкий и воздушный, ближе к кексу. На текстуру влияют рецептура и режим выпечки; названия не универсальны.' },
+      { question: 'Как получить текучую начинку кулана?', answer: 'Используйте проверенную рецептуру с отдельной вставкой из ганаша, как в конструкции Мишеля Браса. Бисквит с мукой и яйцами должен пропечься; не добивайтесь текучести за счёт сырого теста.' },
       { question: 'Почему фондан прилипает к форме?', answer: 'Форму нужно щедро смазать маслом и присыпать мукой или какао. После выпечки дайте фондану постоять 10-15 минут, прежде чем вынимать.' }
     ]
   },

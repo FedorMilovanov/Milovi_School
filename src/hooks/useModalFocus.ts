@@ -39,7 +39,11 @@ export function useModalFocus(ref: RefObject<HTMLElement>, open: boolean) {
     const isTop = () => activeModals[activeModals.length - 1] === dialog
     const focusable = () => Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelector))
       .filter(el => el.tabIndex >= 0 && el.getClientRects().length > 0 && window.getComputedStyle(el).visibility !== 'hidden' && !el.closest('[inert], [aria-hidden="true"]'))
-    const focusFirst = () => (focusable()[0] ?? dialog).focus({ preventScroll: true })
+    const focusFirst = () => {
+      const items = focusable()
+      const preferred = dialog.querySelector<HTMLElement>('[data-modal-initial-focus]')
+      ;(preferred && items.includes(preferred) ? preferred : items[0] ?? dialog).focus({ preventScroll: true })
+    }
     // The dialog is already committed. Deferring focus to another frame leaves
     // a visible dialog with keyboard events still targeting the background.
     focusFirst()

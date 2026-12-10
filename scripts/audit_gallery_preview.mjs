@@ -309,6 +309,21 @@ await logCheck('Next button changes preview material', async () => {
   assert.notEqual(await previewTitle(), before)
 })
 
+await logCheck('preview navigation preserves keyboard focus across consecutive switches', async () => {
+  await loadDesktop()
+  await openViaHover(0)
+  const next = preview().getByRole('button', { name: 'Следующий материал' })
+  await next.click()
+  assert.equal(await next.evaluate((element) => document.activeElement === element), true)
+  assert.equal(await previewTitle(), await cardTitle(1))
+  await page.keyboard.press('Enter')
+  assert.equal(await previewTitle(), await cardTitle(2))
+  assert.equal(await next.evaluate((element) => document.activeElement === element), true)
+  await page.keyboard.press('Enter')
+  assert.equal(await previewTitle(), await cardTitle(3))
+  assert.equal(await next.evaluate((element) => document.activeElement === element), true)
+})
+
 await logCheck('preview navigation keeps the chosen dock stable', async () => {
   await loadDesktop()
   await openViaHover(0)
@@ -493,6 +508,11 @@ await logCheck('reduced-motion preference disables preview entrance animations',
     ]
   })
   assert.deepEqual(animationNames, ['none', 'none'])
+  const blur = await first.evaluate((node) => {
+    const style = getComputedStyle(node.querySelector('.cat-card-img-wrap-lux'), '::after')
+    return [style.content, style.filter, style.willChange, style.backgroundImage]
+  })
+  assert.deepEqual(blur, ['none', 'none', 'auto', 'none'], 'Reduced motion must not allocate a never-visible blurred duplicate')
   await reducedContext.close()
 })
 
@@ -534,6 +554,40 @@ await logCheck('visible analytics consent does not block gallery preview control
   const before = await previewTitle()
   await preview().getByRole('button', { name: 'Предыдущий материал' }).click()
   assert.notEqual(await previewTitle(), before)
+})
+
+await logCheck('persistent privacy settings never cover the preview CTA in either dock', async () => {
+  await loadDesktop()
+  if (!(await page.evaluate(() => Boolean(window.MiloviSchoolConsent)))) return
+  const deny = page.locator('.prs-consent__deny')
+  if (await deny.isVisible()) await deny.click()
+  for (const [index, dock] of [[0, 'right'], [3, 'left']]) {
+    // Second iteration reloads the document with the persisted choice,
+    // exercising the initialization path without the first-visit dialog.
+    if (index !== 0) await loadDesktop()
+    const settings = page.locator('.prs-consent-settings')
+    await settings.waitFor({ state: 'visible' })
+    await openViaHover(index)
+    const panel = preview()
+    await panel.locator('.gallery-preview-image-wrap').hover({ position: { x: 12, y: 12 } })
+    await page.waitForTimeout(650)
+    assert.equal(await panel.getAttribute('data-dock'), dock)
+    const bounds = await panel.boundingBox()
+    const settingsBounds = await settings.boundingBox()
+    assert.ok(bounds && settingsBounds && bounds.y + bounds.height <= settingsBounds.y - 7, JSON.stringify({ bounds, settingsBounds }))
+    const read = panel.getByRole('link', { name: /Читать материал/ })
+    assert.ok(await read.evaluate((node) => {
+      const r = node.getBoundingClientRect()
+      return [[r.left + 5, r.top + 5], [r.right - 5, r.top + 5], [r.left + 5, r.bottom - 5], [r.right - 5, r.bottom - 5]]
+        .every(([x, y]) => node.contains(document.elementFromPoint(x, y)))
+    }), 'Settings must not intercept any CTA corner')
+    assert.ok(await settings.evaluate((node) => {
+      const r = node.getBoundingClientRect()
+      return node.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+    }), 'Privacy settings must remain clickable')
+    await page.keyboard.press('Escape')
+    await panel.waitFor({ state: 'detached' })
+  }
 })
 
 await logCheck('mobile privacy controls stay off content and remain accessible through navigation', async () => {

@@ -43,7 +43,8 @@
   font-family: var(--font-serif);
   font-size: clamp(1.05rem, 1.7vw, 1.4rem);
   line-height: 1.65;
-  color: rgba(242, 233, 217, .62);
+  font-weight: 500;
+  color: #c9beac;
 }
 
 .canon-research-timeline {
@@ -134,7 +135,8 @@
   max-width: 820px;
   font-size: .98rem;
   line-height: 1.72;
-  color: rgba(239, 230, 215, .58);
+  font-weight: 500;
+  color: #c9beac;
 }
 
 .canon-research-works {
@@ -146,10 +148,11 @@
 
 .canon-research-works a,
 .canon-document-pane > a {
-  color: rgba(229, 194, 135, .68);
+  color: #d6b77d;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: .13em;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: .08em;
   text-transform: uppercase;
   text-decoration: none;
   border-bottom: 1px solid rgba(212, 173, 107, .28);
@@ -205,7 +208,8 @@
   font-family: var(--font-serif);
   font-size: clamp(1rem, 1.5vw, 1.25rem);
   line-height: 1.62;
-  color: rgba(238, 228, 211, .58);
+  font-weight: 500;
+  color: #c9beac;
 }
 
 .canon-document-pane > a {
@@ -232,7 +236,7 @@
   max-width: 760px;
   font-size: .85rem;
   line-height: 1.6;
-  color: rgba(236, 228, 215, .58);
+  color: #c9beac;
 }
 
 @media (max-width: 760px) {

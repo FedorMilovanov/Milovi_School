@@ -14,16 +14,16 @@ interface MobileBottomBarProps {
 }
 
 const tabs = [
-  { id: 'home', label: 'Домой' },
+  { id: 'home', label: 'Главная' },
   { id: 'archive', label: 'Архив' },
-  { id: 'articles', label: 'Статьи' },
-  { id: 'about', label: 'О нас' },
+  { id: 'articles', label: 'Галерея' },
+  { id: 'about', label: 'О проекте' },
   { id: 'search', label: 'Поиск' },
 ] as const
 
 function Icon({ id, active }: { id: string; active: boolean }) {
-  const cls = `h-4 w-4 transition ${active ? 'text-stone-950 dark:text-amber-100' : 'text-stone-600 dark:text-stone-400'}`
-  const common = { className: cls, fill: 'none' as const, viewBox: '0 0 24 24', stroke: 'currentColor', strokeWidth: 1.5, 'aria-hidden': true, focusable: false as const }
+  const cls = `h-[18px] w-[18px] transition ${active ? 'text-stone-950 dark:text-amber-100' : 'text-stone-600 dark:text-stone-400'}`
+  const common = { className: cls, fill: 'none' as const, viewBox: '0 0 24 24', stroke: 'currentColor', strokeWidth: 1.7, 'aria-hidden': true, focusable: false as const }
   if (id === 'home') {
     return <svg {...common}><path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" /></svg>
   }
@@ -55,25 +55,24 @@ export default function MobileBottomBar({ onGoHome, onGoCategories, onGoArticles
       {visible && (
         <motion.nav
           aria-label="Основная навигация"
-          className="fixed inset-x-4 bottom-5 z-40 md:hidden"
+          className="mobile-app-bar fixed z-40"
           initial={false}
           animate={{ y: 0, opacity: 1 }}
           exit={reduceMotion ? { opacity: 0 } : { y: 32, opacity: 0 }}
           transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 280, damping: 26 }}
         >
-          <div className="pointer-events-none absolute -inset-[2px] rounded-[18px] bg-[linear-gradient(135deg,rgba(217,164,85,0.3),transparent_50%,rgba(146,64,14,0.2))] opacity-40 blur-[6px]" />
-          <div className="relative overflow-hidden rounded-[16px] border border-amber-700/20 bg-[var(--bg-overlay-95)] shadow-xl shadow-black/10 backdrop-blur-xl" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+          <div className="relative overflow-hidden rounded-[16px] border border-[var(--border-lux)] bg-[var(--bg-overlay-95)] shadow-xl shadow-black/10 backdrop-blur-xl">
             <div className="h-px w-full bg-gradient-to-r from-transparent via-amber-400/40 to-transparent" />
-            <div className="grid grid-cols-5 items-center justify-items-center py-2">
+            <div className="mobile-app-grid grid grid-cols-5 items-stretch justify-items-center p-1.5">
               {tabs.map((tab) => {
                 const active = tab.id !== 'search' && activeSection === tab.id
                 const ariaLabel = tab.id === 'search' ? 'Открыть поиск' : tab.label
                 const content = <>
-                  {active && <motion.span layoutId={reduceMotion ? undefined : 'mobile-active-pill'} className="absolute inset-x-2 inset-y-0 rounded-[12px] bg-stone-950/5 dark:bg-amber-100/10" aria-hidden="true" />}
+                  {active && <motion.span layoutId={reduceMotion ? undefined : 'mobile-active-pill'} className="absolute inset-x-0.5 inset-y-0 rounded-[10px] bg-stone-950/5 dark:bg-amber-100/10" aria-hidden="true" />}
                   <span className="relative"><Icon id={tab.id} active={active} /></span>
-                  <span className={`relative font-mono text-[11px] uppercase tracking-[0.16em] transition ${active ? 'text-stone-950 dark:text-amber-100' : 'text-stone-500 dark:text-stone-400'}`}>{tab.label}</span>
+                  <span className={`mobile-app-label relative text-[11px] leading-tight font-medium tracking-normal transition ${active ? 'text-stone-950 dark:text-amber-100' : 'text-stone-500 dark:text-stone-400'}`}>{tab.label}</span>
                 </>
-                const className = 'relative flex min-h-11 w-full flex-col items-center gap-1 py-1 text-center transition active:scale-95'
+                const className = 'mobile-app-tab relative flex min-h-12 min-w-0 w-full flex-col justify-center items-center gap-1 py-1 text-center transition active:scale-95'
                 return tab.id === 'search' ? (
                   <button key={tab.id} type="button" onClick={onOpenCommand} className={className} aria-label={ariaLabel}>{content}</button>
                 ) : (
@@ -81,7 +80,7 @@ export default function MobileBottomBar({ onGoHome, onGoCategories, onGoArticles
                     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
                     event.preventDefault()
                     actionById[tab.id]()
-                  }} className={className} aria-current={active ? 'page' : undefined} aria-label={ariaLabel}>{content}</a>
+                  }} className={className} aria-current={active ? (tab.id === 'archive' || tab.id === 'about' ? 'location' : 'page') : undefined} aria-label={ariaLabel}>{content}</a>
                 )
               })}
             </div>

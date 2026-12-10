@@ -1,8 +1,30 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { useModalFocus } from '../hooks/useModalFocus'
 
 type Theme = 'light' | 'dark'
+
+const mobileDestinations = [
+  { href: '/', label: 'Главная' },
+  { href: '/#categories', label: 'Архив' },
+  { href: '/materials/', label: 'Галерея' },
+  { href: '/history/', label: 'История' },
+  { href: '/#about', label: 'О проекте' },
+] as const
+
+function currentMenuDestination(): string {
+  const { pathname, hash } = window.location
+  if (pathname === '/') {
+    if (hash === '#categories' || hash === '#archive') return '/#categories'
+    if (hash === '#about') return '/#about'
+  }
+  if (pathname === '/about/') return '/#about'
+  return pathname
+}
+
+function MenuChevron() {
+  return <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}><path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+}
 
 interface HeaderProps {
   theme: Theme
@@ -12,13 +34,24 @@ interface HeaderProps {
   onGoArticles: () => void
   onGoAbout: () => void
   onOpenCommand: () => void
+  activeHomeDestination?: '/' | '/#categories' | '/#about'
 }
 
-export default function Header({ theme, onToggleTheme, onGoHome, onGoCategories, onGoArticles, onGoAbout, onOpenCommand }: HeaderProps) {
+export default function Header({ theme, onToggleTheme, onGoHome, onGoCategories, onGoArticles, onGoAbout, onOpenCommand, activeHomeDestination }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [mobileCurrent, setMobileCurrent] = useState('')
+  const openMobileMenu = () => {
+    setMobileCurrent(activeHomeDestination ?? currentMenuDestination())
+    setMobileMenuOpen(true)
+  }
   const mobileMenuRef = useRef<HTMLDivElement>(null)
   const shouldReduce = useReducedMotion()
+  const openSearch = () => {
+    if (!mobileMenuOpen) { onOpenCommand(); return }
+    setMobileMenuOpen(false)
+    requestAnimationFrame(() => requestAnimationFrame(onOpenCommand))
+  }
 
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > 40)
@@ -50,13 +83,16 @@ export default function Header({ theme, onToggleTheme, onGoHome, onGoCategories,
     return () => document.removeEventListener('keydown', onEscape)
   }, [mobileMenuOpen])
 
-  const mobileMenuItemClass = 'flex min-h-11 w-full items-center py-2 text-left font-mono text-[12px] uppercase tracking-[0.24em] text-stone-600 transition hover:text-stone-950 dark:text-stone-400 dark:hover:text-amber-100'
-
   return (
-    <>
-      <header className={`sticky top-0 z-40 border-b transition-all duration-300 ${scrolled ? 'border-[var(--border-subtle)] bg-[var(--bg-overlay-95)] shadow-sm backdrop-blur-xl' : 'border-transparent bg-[var(--bg-overlay-90)] backdrop-blur-md'}`}>
+    <div ref={mobileMenuRef} className={`site-header-shell sticky top-0 ${mobileMenuOpen ? 'z-50' : 'z-40'}`}
+      role={mobileMenuOpen ? 'dialog' : undefined}
+      aria-modal={mobileMenuOpen ? true : undefined}
+      aria-label={mobileMenuOpen ? 'Навигационное меню' : undefined}
+      tabIndex={mobileMenuOpen ? -1 : undefined}
+    >
+      <header className={`relative z-20 border-b transition-all duration-300 ${scrolled ? 'border-[var(--border-subtle)] bg-[var(--bg-overlay-95)] shadow-sm backdrop-blur-xl' : 'border-transparent bg-[var(--bg-overlay-90)] backdrop-blur-md'}`}>
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-5 sm:gap-6 sm:px-6 lg:px-8">
-          <a href="/" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return; e.preventDefault(); onGoHome() }} className="haptic-btn group flex min-w-0 items-center gap-3 text-left">
+          <a href="/" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return; e.preventDefault(); if (mobileMenuOpen) { setMobileMenuOpen(false); requestAnimationFrame(() => requestAnimationFrame(onGoHome)) } else onGoHome() }} className="haptic-btn group flex min-w-0 items-center gap-3 text-left">
             {/* 44×44 CSS px logo. The 512×512 PNG master (203 KB) is only needed by the
                 manifest and the publisher JSON-LD; a 3 KB WebP is enough here and
                 this image is requested on every single page. */}
@@ -67,7 +103,7 @@ export default function Header({ theme, onToggleTheme, onGoHome, onGoCategories,
               title="Patisserie Russe"
               width="44"
               height="44"
-              className="h-11 w-11 shrink-0 rounded-sm transition group-hover:scale-105"
+              className="site-brand-emblem h-11 w-11 shrink-0 rounded-sm transition group-hover:scale-105"
               loading="eager"
               decoding="async"
             />
@@ -94,9 +130,9 @@ export default function Header({ theme, onToggleTheme, onGoHome, onGoCategories,
           <div className="flex shrink-0 items-center gap-2">
             <motion.button
               type="button"
-              onClick={() => { setMobileMenuOpen(false); onOpenCommand() }}
+              onClick={openSearch}
               aria-label="Открыть поиск"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center gap-2 border border-[var(--border-subtle)] px-0 text-[11px] font-mono uppercase tracking-[0.22em] text-stone-700 transition hover:border-stone-400 hover:bg-stone-950 hover:text-amber-50 sm:w-auto sm:px-4 dark:text-stone-300 dark:hover:border-stone-500 dark:hover:bg-amber-100 dark:hover:text-stone-950"
+              className="site-header-action inline-flex h-11 w-11 shrink-0 items-center justify-center gap-2 border border-[var(--border-subtle)] px-0 text-[11px] font-mono uppercase tracking-[0.22em] text-stone-700 transition hover:border-stone-400 hover:bg-stone-950 hover:text-amber-50 sm:w-auto sm:px-4 dark:text-stone-300 dark:hover:border-stone-500 dark:hover:bg-amber-100 dark:hover:text-stone-950"
               whileHover={{ y: -1 }}
               whileTap={{ scale: 0.98 }}
             >
@@ -109,7 +145,7 @@ export default function Header({ theme, onToggleTheme, onGoHome, onGoCategories,
             <button
               type="button"
               onClick={onToggleTheme}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-[var(--border-subtle)] text-stone-700 transition hover:border-stone-400 hover:bg-stone-950 hover:text-amber-50 dark:text-stone-300 dark:hover:border-stone-500 dark:hover:bg-amber-100 dark:hover:text-stone-950"
+              className="site-header-action inline-flex h-11 w-11 shrink-0 items-center justify-center border border-[var(--border-subtle)] text-stone-700 transition hover:border-stone-400 hover:bg-stone-950 hover:text-amber-50 dark:text-stone-300 dark:hover:border-stone-500 dark:hover:bg-amber-100 dark:hover:text-stone-950"
               aria-label={theme === 'dark' ? 'Переключить на светлую тему' : 'Переключить на тёмную тему'}
             >
               {theme === 'dark' ? (
@@ -124,11 +160,12 @@ export default function Header({ theme, onToggleTheme, onGoHome, onGoCategories,
             </button>
             <button
               type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="flex h-11 w-11 shrink-0 items-center justify-center border border-[var(--border-subtle)] text-stone-700 transition hover:border-stone-400 lg:hidden dark:text-stone-300"
+              onClick={() => mobileMenuOpen ? setMobileMenuOpen(false) : openMobileMenu()}
+              className="site-header-action flex h-11 w-11 shrink-0 items-center justify-center border border-[var(--border-subtle)] text-stone-700 transition hover:border-stone-400 lg:hidden dark:text-stone-300"
               aria-label={mobileMenuOpen ? 'Закрыть меню' : 'Открыть меню'}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation-menu"
+              data-modal-initial-focus=""
             >
               {mobileMenuOpen ? (
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -144,59 +181,44 @@ export default function Header({ theme, onToggleTheme, onGoHome, onGoCategories,
         </div>
       </header>
 
-      <AnimatePresence>
-        {mobileMenuOpen && (
+      {mobileMenuOpen && <div className="mobile-menu-backdrop fixed inset-0 z-0 lg:hidden" aria-hidden="true" onClick={() => setMobileMenuOpen(false)} />}
+      {mobileMenuOpen && (
           <motion.div
-            ref={mobileMenuRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Навигационное меню"
             id="mobile-navigation-menu"
-            tabIndex={-1}
-            className="fixed inset-x-0 top-[var(--header-height)] max-h-[calc(100dvh-var(--header-height))] overflow-y-auto z-50 border-b border-[var(--border-subtle)] bg-[var(--bg-overlay-95)] p-6 backdrop-blur-xl lg:hidden"
-            initial={shouldReduce ? false : { opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={shouldReduce ? { opacity: 0 } : { opacity: 0, y: -10 }}
-            transition={shouldReduce ? { duration: 0 } : { duration: 0.2 }}
+            className="mobile-menu-scene absolute inset-x-0 top-full z-10 lg:hidden"
+            initial={shouldReduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={shouldReduce ? { duration: 0 } : { duration: 0.16 }}
           >
-            <div className="flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={() => { setMobileMenuOpen(false); onGoHome() }}
-                className={mobileMenuItemClass}
-              >
-                Главная
-              </button>
-              <button
-                type="button"
-                onClick={() => { setMobileMenuOpen(false); onGoCategories() }}
-                className={mobileMenuItemClass}
-              >
-                Архив
-              </button>
-              <button
-                type="button"
-                onClick={() => { setMobileMenuOpen(false); onGoArticles() }}
-                className={mobileMenuItemClass}
-              >
-                Галерея
-              </button>
-              <a href="/history/" onClick={() => setMobileMenuOpen(false)} className={mobileMenuItemClass}>История</a>
-              <button
-                type="button"
-                onClick={() => { setMobileMenuOpen(false); onGoAbout() }}
-                className={mobileMenuItemClass}
-              >
-                О проекте
-              </button>
-              <button type="button" onClick={() => setMobileMenuOpen(false)} className={mobileMenuItemClass}>Закрыть меню</button>
-              <a href="/privacy/" onClick={() => setMobileMenuOpen(false)} className={mobileMenuItemClass}>
-                Конфиденциальность
-              </a>
+            <div className="mobile-menu-content">
+              <p className="mobile-menu-kicker">Библиотека</p>
+              <nav aria-label="Разделы библиотеки" className="mobile-menu-primary">
+                {mobileDestinations.map(({ href, label }) => (
+                  <a key={href} href={href} aria-current={mobileCurrent === href ? (href.includes('#') ? 'location' : 'page') : undefined}
+                    className="mobile-menu-link"
+                    onClick={(event) => {
+                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+                      setMobileMenuOpen(false)
+                      // Native links keep new-tab behavior and canonical destinations.
+                      // For same-document anchors, restore scrolling before moving.
+                      if (window.location.pathname === '/' && (href === '/' || href.startsWith('/#'))) {
+                        event.preventDefault()
+                        const action = href === '/' ? onGoHome : href === '/#categories' ? onGoCategories : onGoAbout
+                        requestAnimationFrame(() => requestAnimationFrame(action))
+                      }
+                    }}
+                  >
+                    <span>{label}</span>
+                    <MenuChevron />
+                  </a>
+                ))}
+                <div className="mobile-menu-utility">
+                  <a href="/privacy/" aria-current={mobileCurrent === '/privacy/' ? 'page' : undefined} onClick={() => setMobileMenuOpen(false)}><span>Конфиденциальность</span><MenuChevron /></a>
+                </div>
+              </nav>
             </div>
           </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+      )}
+    </div>
   )
 }

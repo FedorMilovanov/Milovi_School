@@ -18,7 +18,7 @@ export default function CanonTechniqueMatrix() {
           </p>
         </div>
 
-        <div className="canon-technique-scroll" aria-label="Матрица техник Le Canon Sucré">
+        <div className="canon-technique-scroll" role="region" tabIndex={0} aria-label="Матрица техник Le Canon Sucré" aria-describedby="canon-technique-instructions">
           <div className="canon-technique-grid">
             <div className="canon-technique-corner">TECHNIQUE</div>
             {canonWorks.map((work) => (
@@ -52,7 +52,7 @@ export default function CanonTechniqueMatrix() {
           </div>
         </div>
 
-        <p className="canon-technique-note">Номер работы возвращает к соответствующему объекту коллекции.</p>
+        <p id="canon-technique-instructions" className="canon-technique-note">Прокручивайте матрицу по горизонтали на узком экране. Номер работы возвращает к соответствующему объекту коллекции.</p>
         <p className="canon-technique-note">
           VISUAL NOTE · Изображения Le Canon Sucré — редакционные AI-визуализации, созданные для проекта. Документальная хронология и исторические выводы опираются на отдельно верифицированный Research-корпус.
         </p>

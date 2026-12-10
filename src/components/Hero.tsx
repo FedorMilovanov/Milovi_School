@@ -102,14 +102,14 @@ export default function Hero({ totalArticles, onSelectCategory }: HeroProps) {
             onError={(event) => applyImageFallback(event.currentTarget, defaultFallback)}
           />
         )}
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(12,10,9,0.85),rgba(12,10,9,0.50)_48%,rgba(12,10,9,0.08))]" />
+        <div className="hero-photo-scrim absolute inset-0 bg-[linear-gradient(90deg,rgba(12,10,9,0.85),rgba(12,10,9,0.50)_48%,rgba(12,10,9,0.08))]" />
         <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[var(--bg-main)] to-transparent" />
       </div>
 
-      <div className="relative mx-auto flex min-h-[88svh] max-w-7xl items-end px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+      <div className="hero-composition relative mx-auto flex min-h-[88svh] max-w-7xl items-end px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
         <div className="max-w-4xl hero-text text-white">
           <p
-            className="enter-up mb-5 font-mono text-[10px] uppercase tracking-[0.2em] text-amber-200/85 sm:text-xs"
+            className="hero-kicker enter-up mb-5 font-mono text-[10px] uppercase tracking-[0.2em] text-amber-200/85 sm:text-xs"
             style={enterStyle('0.15s', '16px')}
           >
             Patisserie Russe · Образовательный проект{' '}
@@ -135,7 +135,7 @@ export default function Hero({ totalArticles, onSelectCategory }: HeroProps) {
           </h1>
 
           <div
-            className="enter-up mt-8 max-w-2xl border-l border-amber-100/40 pl-6"
+            className="hero-intro enter-up mt-8 max-w-2xl border-l border-amber-100/40 pl-6"
             style={enterStyle('0.4s', '18px')}
           >
             <p className="text-lg leading-8 text-stone-100 sm:text-xl sm:leading-9">
@@ -147,12 +147,12 @@ export default function Hero({ totalArticles, onSelectCategory }: HeroProps) {
           </div>
 
           <div
-            className="enter-up mt-10 flex flex-wrap gap-4"
+            className="hero-actions enter-up mt-10 flex flex-wrap gap-4"
             style={enterStyle('0.56s', '16px')}
           >
             <a
               href="#archive"
-              className="inline-flex items-center justify-center border border-amber-100 bg-amber-100 px-6 py-4 text-[11px] font-mono uppercase tracking-[0.22em] text-stone-950 transition hover:bg-white"
+              className="hero-archive-action inline-flex items-center justify-center border px-6 py-4 text-[11px] font-mono uppercase tracking-[0.22em] transition"
             >
               Открыть архив
             </a>
@@ -160,7 +160,7 @@ export default function Hero({ totalArticles, onSelectCategory }: HeroProps) {
               href="https://milovicake.ru"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center border border-white/30 px-6 py-4 text-[11px] font-mono uppercase tracking-[0.22em] text-white transition hover:border-amber-100 hover:text-amber-100"
+              className="hero-cake-action inline-flex items-center justify-center border px-6 py-4 text-[11px] font-mono uppercase tracking-[0.22em] transition"
             >
               Milovi Cake →
             </a>
@@ -169,16 +169,16 @@ export default function Hero({ totalArticles, onSelectCategory }: HeroProps) {
       </div>
 
       {/* Marquee strip — F-11: chef names are now clickable buttons */}
-      <div className="relative bg-stone-950/80 backdrop-blur-sm">
-        <div className="h-px w-full bg-gradient-to-r from-transparent via-amber-700/40 to-transparent" />
-        <div className="overflow-hidden py-3">
+      <div className="hero-chef-strip relative">
+        <div className="hero-chef-rule h-px w-full" />
+        <div className="overflow-hidden py-0.5">
           <div className="animate-marquee flex whitespace-nowrap">
             {/* Two copies are sufficient for a seamless marquee loop:
                 CSS keyframe shifts the strip by translateX(-50%), so after
                 animation the second copy lands where the first started.
                 Previously had four copies (~48 DOM nodes for nothing). */}
             {Array.from({ length: 2 }).map((_, i) => (
-              <span key={i} className="mx-8 inline-flex items-center gap-0 font-mono text-[10px] uppercase tracking-[0.4em]" aria-hidden={i === 1 ? "true" : undefined}>
+              <span key={i} className="mx-8 inline-flex items-center gap-0 hero-chef-names" aria-hidden={i === 1 ? "true" : undefined}>
                 {MARQUEE_CHEFS.map((chef, j) => (
                   <span key={chef.id}>
                     {onSelectCategory ? (
@@ -186,25 +186,25 @@ export default function Hero({ totalArticles, onSelectCategory }: HeroProps) {
                         type="button"
                         onClick={() => onSelectCategory(chef.id)}
                         tabIndex={i === 1 ? -1 : undefined}
-                        className="text-stone-500 transition-colors hover:text-amber-400 cursor-pointer"
+                        className="hero-chef-name transition-colors cursor-pointer"
                         title={`Перейти к материалам — ${chef.name}`}
                       >
                         {chef.name}
                       </button>
                     ) : (
-                      <span className="text-stone-500">{chef.name}</span>
+                      <span className="hero-chef-name">{chef.name}</span>
                     )}
                     {j < MARQUEE_CHEFS.length - 1 && (
-                      <span className="text-stone-700 mx-3">·</span>
+                      <span className="hero-chef-separator mx-3" aria-hidden="true">·</span>
                     )}
                   </span>
                 ))}
-                <span className="text-stone-700 mx-3">·&nbsp;</span>
+                <span className="hero-chef-separator mx-3" aria-hidden="true">·&nbsp;</span>
               </span>
             ))}
           </div>
         </div>
-        <div className="h-px w-full bg-gradient-to-r from-transparent via-amber-700/40 to-transparent" />
+        <div className="hero-chef-rule h-px w-full" />
       </div>
     </section>
   )

@@ -79,17 +79,12 @@ export default function ToastContainer({ className }: { className?: string }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.95 }}
             transition={{ duration: reduceMotion ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-center gap-2.5 px-4 py-3 border shadow-2xl pointer-events-auto whitespace-normal break-words"
-            style={{
-              backgroundColor: 'var(--bg-command)',
-              borderColor: 'var(--text-accent)',
-              color: 'var(--text-primary)',
-            }}
+            className="site-toast flex items-center gap-2.5 px-3.5 py-3 border pointer-events-auto whitespace-normal break-words"
           >
-            <span style={{ color: 'var(--text-accent)' }}>
+            <span aria-hidden="true" className="site-toast-icon">
               <ToastIcon type={toast.type} />
             </span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em]">{toast.message}</span>
+            <span className="site-toast-copy min-w-0">{toast.message}</span>
           </motion.div>
         ))}
       </AnimatePresence>

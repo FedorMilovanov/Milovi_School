@@ -55,6 +55,11 @@
   scrollbar-color: rgba(212, 173, 107, 0.35) transparent;
 }
 
+.canon-technique-scroll:focus-visible {
+  outline: 2px solid #d4ad6b;
+  outline-offset: -2px;
+}
+
 .canon-technique-grid {
   min-width: 980px;
   display: grid;
@@ -81,8 +86,8 @@
 
 .canon-technique-corner {
   font-family: var(--font-mono);
-  font-size: 8px;
-  letter-spacing: 0.22em;
+  font-size: 11px;
+  letter-spacing: 0.12em;
   color: rgba(212, 173, 107, 0.80);
 }
 
@@ -90,9 +95,9 @@
   display: grid;
   place-items: center;
   font-family: var(--font-mono);
-  font-size: 8px;
-  letter-spacing: 0.12em;
-  color: rgba(242, 233, 217, 0.42);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: rgba(242, 233, 217, 0.76);
   text-decoration: none;
   transition: color 0.35s ease, background 0.35s ease;
 }
@@ -103,9 +108,10 @@
 
 .canon-technique-label {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.15em;
-  color: rgba(242, 233, 217, 0.58);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  color: rgba(242, 233, 217, 0.82);
   transition: color 0.35s ease, background 0.35s ease;
 }
 
@@ -133,9 +139,10 @@
 .canon-technique-note {
   margin-top: 1.1rem;
   font-family: var(--font-mono);
-  font-size: 8px;
-  letter-spacing: 0.16em;
-  color: rgba(242, 233, 217, 0.34);
+  font-size: 11px;
+  line-height: 1.55;
+  letter-spacing: 0.05em;
+  color: rgba(242, 233, 217, 0.72);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -162,6 +169,21 @@
   }
 }
 
+/* When the matrix pans, keep the technique names in the same visual plane.
+   Opaque cells prevent the numbered columns from bleeding through the labels. */
+@media (max-width: 1020px) {
+  .canon-technique-scroll { scroll-padding-inline-start: 220px; }
+  .canon-technique-corner,
+  .canon-technique-label {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: #100e0b;
+    box-shadow: 1px 0 0 rgba(230, 207, 169, 0.16);
+  }
+  .canon-technique-row:hover .canon-technique-label { background: #19150f; }
+}
+
 @media (max-width: 760px) {
   .canon-technique-shell {
     width: min(calc(100% - 1.5rem), 1480px);
@@ -182,10 +204,23 @@
     font-size: 1.08rem;
   }
 
-  .canon-technique-grid {
-    min-width: 860px;
-    grid-template-columns: 190px repeat(15, 42px);
+  .canon-technique-scroll {
+    --technique-label-width: clamp(132px, 38vw, 168px);
+    scroll-padding-inline-start: var(--technique-label-width);
   }
+
+  .canon-technique-grid {
+    min-width: 100%;
+    width: max-content;
+    grid-template-columns: var(--technique-label-width) repeat(15, 48px);
+  }
+
+  .canon-technique-corner,
+  .canon-technique-label {
+    padding-inline: 0.625rem;
+    overflow-wrap: anywhere;
+  }
+  .canon-technique-label { font-size: 11px; }
 
   .canon-technique-corner,
   .canon-technique-work-head,

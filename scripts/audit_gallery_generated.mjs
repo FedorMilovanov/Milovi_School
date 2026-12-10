@@ -86,5 +86,21 @@ const ids = [...html.matchAll(/\bid=["']([^"']+)["']/gi)].map((match) => match[1
 const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index)
 check('document contains no duplicate ids', duplicateIds.length === 0, [...new Set(duplicateIds)].join(', '))
 
+// The generated metadata and native card links must agree across the public
+// search index and the gallery hydration payload, including category identity.
+const catalog = JSON.parse(await readFile('dist/article-index.json', 'utf8'))
+const galleryData = html.match(/<script\b(?=[^>]*\bid=["']gallery-app-data["'])[^>]*>([\s\S]*?)<\/script>/i)
+assert.ok(galleryData, 'Missing server-rendered gallery metadata')
+const galleryCatalog = JSON.parse(galleryData[1])
+check('public article index contains unique article identities', Array.isArray(catalog) &&
+  catalog.length > 0 && new Set(catalog.map((article) => article.id)).size === catalog.length)
+check('gallery hydration metadata matches public article index', JSON.stringify(galleryCatalog) === JSON.stringify(catalog))
+check('every indexed article has exactly one native gallery link',
+  catalog.length === articleHrefs.length && catalog.every((article) => articleHrefs.includes(`/articles/${article.id}/`)))
+// Legacy slugs are stable URLs, not taxonomy. This specific editorial decision
+// must survive a regeneration of the original imported metadata.
+check('entremets architecture is a technique, not economic statistics',
+  catalog.find((article) => article.id === 'chiffres-anatomie-gateau')?.category === 'techniques')
+
 assert.ok(count >= 30)
 console.log(`\nGenerated gallery HTML audit passed: ${count} checks.`)
