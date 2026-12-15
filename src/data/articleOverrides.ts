@@ -147,7 +147,7 @@ export const articleOverrides: Readonly<Record<string, ArticleOverride>> = Objec
   'recipe-eclairs-adam': Object.freeze({ sourceUrl: 'https://www.academiedugout.fr/recettes/eclair-vanille-de-madagascar-et-noix-de-pecan-caramelisees-2012_7197_2', sourceLabel: 'Éclair vanille–pécan' }),
   'recipe-flan-parisien': Object.freeze({ sourceUrl: 'https://www.academiedugout.fr/recettes/flan-a-la-parisienne_15246_2', sourceLabel: 'Flan à la parisienne' }),
   'recipe-macarons-herme': Object.freeze({ sourceUrl: 'https://www.pierreherme.com/fr/livre-infiniment-macaron.html', sourceLabel: 'Infiniment Macaron' }),
-  'recipe-millefeuille-inverser': Object.freeze({ sourceUrl: 'https://www.academiedugout.fr/recettes/millefeuille-de-tradition_1147_2', sourceLabel: 'Millefeuille de tradition' }),
+  'recipe-millefeuille-inverser': Object.freeze({ sourceUrl: 'https://www.meilleurduchef.com/fr/recette/millefeuille-vanille.html', sourceLabel: 'Meilleur du Chef — Mille-feuille vanille (сравнительная методика)' }),
   'recipe-opera-dalloyau': Object.freeze({ sourceUrl: 'https://groupepoteletchabot.com/nos-maisons/dalloyau', sourceLabel: 'Dalloyau — chronologie officielle, création de l’Opéra en 1955' }),
   'recipe-pecan-chocolate-creme-brulee': Object.freeze({
     title: 'Entremets «пекан, шоколад и крем-брюле»: профессиональная учебная технология',
