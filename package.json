@@ -47,22 +47,22 @@
   },
   "devDependencies": {
     "@astrojs/react": "6.0.6",
-    "@astrojs/sitemap": "3.7.7",
+    "@astrojs/sitemap": "3.7.8",
     "@eslint/js": "10.0.1",
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.1.17",
     "@types/node": "^22.0.0",
     "@types/react": "^18.3.29",
     "@types/react-dom": "^18.3.7",
-    "astro": "7.4.14",
-    "eslint": "10.16.0",
+    "astro": "7.5.2",
+    "eslint": "10.17.0",
     "eslint-plugin-react-hooks": "7.1.1",
-    "playwright": "1.65.2",
+    "playwright": "1.66.1",
     "prettier": "^3.8.3",
     "sharp": "0.35.6",
     "tailwindcss": "^4.1.17",
     "typescript": "^5.9.3",
-    "typescript-eslint": "8.74.0"
+    "typescript-eslint": "8.76.0"
   },
   "engines": {
     "node": ">=22.23.4",
