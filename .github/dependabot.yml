@@ -20,9 +20,6 @@ updates:
       - dependency-name: "*"
         update-types:
           - version-update:semver-major
-    labels:
-      - dependencies
-      - security
     commit-message:
       prefix: "deps(npm)"
 
@@ -45,8 +42,5 @@ updates:
       - dependency-name: "*"
         update-types:
           - version-update:semver-major
-    labels:
-      - dependencies
-      - security
     commit-message:
       prefix: "deps(actions)"
