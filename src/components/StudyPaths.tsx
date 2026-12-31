@@ -22,7 +22,7 @@ export function StudyPaths({ articles }: { articles: readonly ArticleClientMeta[
           return (
             <section key={path.cover} aria-label={path.title} className="flex min-w-0 flex-col">
               <img src={cover.image} srcSet={variantSrcSet(cover.image)} sizes="(min-width:1280px) 286px, (min-width:640px) 46vw, 92vw"
-                className="mb-5 aspect-[2/1] w-full object-cover" alt="" loading="lazy" decoding="async"
+                className="mb-5 aspect-[2/1] w-full object-cover" alt={cover.imageAlt ?? cover.title} loading="lazy" decoding="async"
                 ref={node => recoverFailedImage(node)} onError={e => applyImageFallback(e.currentTarget)} />
               <h3 className="font-serif text-2xl font-semibold tracking-tight">{path.title}</h3>
               <p className="mb-4 mt-2 grow text-sm leading-6 text-stone-600 dark:text-stone-300">{path.question}</p>
