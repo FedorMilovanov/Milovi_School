@@ -46,6 +46,26 @@ const openSearch = async page => {
 const inDialog = page => page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]')))
 
 try {
+  for (const width of [390, 1280]) {
+    await check('study path keyboard navigation at ' + width, async page => {
+      await goto(page, '/#study')
+      const lesson = page.locator('#study a[href="/articles/recipe-mousse-au-chocolat/"]')
+      await lesson.focus()
+      await page.keyboard.press('Enter')
+      await page.waitForURL('**/articles/recipe-mousse-au-chocolat/')
+      const path = page.getByRole('navigation', { name: 'Учебный маршрут' })
+      await path.locator('summary').focus()
+      await page.keyboard.press('Enter')
+      await path.locator('[aria-current="step"]').waitFor()
+      assert.equal(await path.locator('ol a').count(), 3)
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1))
+      await path.locator('a[href="/articles/tech-mousse-stability/"]').focus()
+      await page.keyboard.press('Enter')
+      await page.waitForURL('**/articles/tech-mousse-stability/')
+      await page.locator('h1').waitFor()
+    }, { viewport: { width, height: 900 } })
+  }
+
   for (const mode of ['light', 'dark', 'no-js']) {
     await check(`header wordmark never paints into controls: ${mode}`, async (page, context) => {
       if (mode !== 'no-js') await context.addInitScript(theme => localStorage.setItem('theme', theme), mode)

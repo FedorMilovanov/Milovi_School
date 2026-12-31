@@ -171,7 +171,7 @@ export default function ArticlePageShell({ article, relatedMeta }: ArticlePageSh
           <CanonArticleNav articleId={article.id} placement="top" />
           <ArticleView
             article={article}
-            allArticles={relatedMeta}
+            related={relatedMeta}
             onBack={goBack}
             onNavigate={goToArticle}
             disableEscapeBack={commandOpen}

@@ -51,6 +51,30 @@ stats = {"pages": len(pages), "rawSeparators": 0, "rawMarkdown": 0,
          "titleAsAlt": 0, "generatedBodyFigures": 0, "missingBodyProvenance": 0,
          "faqPages": 0, "faqQuestions": 0, "faqParityFailures": 0}
 
+# The syllabus and its per-article navigation must work in server HTML.
+home = BeautifulSoup((DIST.parent / "index.html").read_text(encoding="utf-8"), "html.parser")
+paths = home.select("#study section")
+lessons: dict[str, list[str]] = {}
+for path in paths:
+    urls = [link["href"] for link in path.select("ol a[href]")]
+    if len(urls) != 4 or len(set(urls)) != 4 or any(url in lessons for url in urls):
+        errors.append(f"Study path has missing or repeated lessons: {urls}")
+    for url in urls:
+        lessons[url] = urls
+if not paths or not set(lessons) <= {f"/articles/{p.parent.name}/" for p in pages}:
+    errors.append("Study paths must point to built articles")
+
+source_checks = {
+    "cuisine-brigade": ("Le_guide_culinaire/Annexe", "guides.loc.gov/"),
+    "recipe-mousse-au-chocolat": ("valrhona.com/", "swissmilk.ch/", "fda.gov/"),
+    "tech-mousse-stability": ("2209/mousse-a-base-ganache", "2207/mousse-a-base-de-creme-anglaise"),
+    "perret-softness-volume": ("dam-media-prd.ritzparis.com/", "palacescope.com/"),
+}
+missing_sources = set(source_checks) - {p.parent.name for p in pages}
+if missing_sources:
+    errors.append(f"Missing sourced articles: {missing_sources}")
+incoming: set[str] = set()
+
 for page in pages:
     article_id = page.parent.name
     html = page.read_text(encoding="utf-8")
@@ -61,6 +85,33 @@ for page in pages:
     for node in soup(["script", "style", "noscript", "template"]):
         node.decompose()
     visible = soup.get_text("\n")
+
+    url = f"/articles/{article_id}/"
+    progress = soup.select('nav[aria-label="Учебный маршрут"]')
+    if len(progress) != int(url in lessons):
+        errors.append(f"{article_id}: incorrect study navigation")
+    elif progress:
+        step = progress[0]
+        if (len(step.select('[aria-current="step"]')) != 1
+                or [link["href"] for link in step.select("ol a[href]")] != [x for x in lessons[url] if x != url]
+                or not step.select_one('a[href="/#study"]')):
+            errors.append(f"{article_id}: incomplete study navigation")
+    cards = soup.select('article section[aria-label="Что изучить дальше"] a[href]')
+    if len(cards) != 3 or any(not el.select_one("img[src][srcset][sizes]") for el in cards):
+        errors.append(f"{article_id}: expected three responsive recommendations")
+    incoming.update(el["href"] for el in cards)
+    brand_links = [el["href"] for el in soup.select('article a[href^="https://milovicake.ru/"]')]
+    if brand_links != ["https://milovicake.ru/gallery/"] or "не являются коммерческим меню" not in visible:
+        errors.append(f"{article_id}: keep the single bakery gallery link separate from the lesson")
+    if article_id in source_checks:
+        links = [a["href"] for a in soup.select(".article-body a[href]")]
+        for part in source_checks[article_id]:
+            if not any(part in href for href in links):
+                errors.append(f"{article_id}: missing visible citation {part}")
+        for phrase in ("мусс о шокола", "муссе о шокола", "бригада де кухни", "придуманная эскоффером",
+                       "кухня — это армия", "скромность плюс техника"):
+            if phrase in html.casefold():
+                errors.append(f"{article_id}: obsolete wording: {phrase}")
 
     if RAW_EQUALS.search(visible):
         stats["rawSeparators"] += 1
@@ -124,6 +175,15 @@ for page in pages:
                     f"{article_id}: FAQPage Q/A not 1:1 with visible text "
                     f"(question={q_ok}, answer={a_ok}): {question[:70]!r}"
                 )
+
+    if article_id == "recipe-mousse-au-chocolat":
+        recipes = [n for n in map(json.loads, raw_ld) if isinstance(n, dict) and n.get("@type") == "Recipe"]
+        if len(recipes) != 1 or len(recipes[0].get("recipeInstructions", [])) != 7:
+            errors.append(f"{article_id}: Recipe must preserve all seven steps")
+        elif not any("пастеризован" in ing.lower() for ing in recipes[0]["recipeIngredient"]):
+            errors.append(f"{article_id}: missing pasteurised eggs in Recipe")
+        if "пастеризован" not in visible.casefold():
+            errors.append(f"{article_id}: missing visible egg guidance")
 
     # Recipe data for the corrected croissant guide must match the actual
     # published instructions and ingredients, not just exist in JSON-LD.
@@ -243,6 +303,12 @@ print(f"- a11y contrast tokens checked: {contrast_checked}")
 # Educational boundary (2026-10-27): the library must state, in the shared
 # footer and on the pages that describe the project, that its materials are
 # not a commercial menu. This is a truth/positioning contract, not SEO copy.
+# Even older lessons must be discoverable via contextual links.
+unlinked = {f"/articles/{page.parent.name}/" for page in pages} - incoming
+if unlinked:
+    errors.append(f"Articles without incoming recommendations: {sorted(unlinked)}")
+print(f"- learning paths: {len(paths)}, lessons: {len(lessons)}, recommended URLs: {len(incoming)}")
+
 DISCLAIMER = "не являются меню"
 footer_src = (ROOT / "src" / "components" / "Footer.tsx").read_text(encoding="utf-8")
 if DISCLAIMER not in footer_src:

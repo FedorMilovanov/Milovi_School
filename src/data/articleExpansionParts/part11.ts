@@ -37,7 +37,9 @@ export const articleExpansionPart11: Readonly<Record<string, string>> = Object.f
 ## Французские источники и первичные материалы
 
 - [François Perret — Ritz Paris Le Comptoir](https://www.ritzparislecomptoir.com/fr/francois-perret)
-- [Ritz Paris — pâtisserie](https://www.ritzparis.com/fr-FR/hotel/paris/gastronomie)
+- [Ritz Paris, Le thé à la française du Salon Proust, осень 2022, PDF](https://dam-media-prd.ritzparis.com/pm_12964_1_1569-rsji5g5q9n.pdf) — на с. 3 описана баба в форме мадлен.
+- [PalaceScope, интервью с Франсуа Перре](https://www.palacescope.com/francois-perret-jaime-le-cote-ludique-de-la-patisserie-jaime-desacraliser-cette-rigueur/) — ответы шефа о форме, лёгкости и мадлен в подарок.
+- [Le Chef, завершение сотрудничества с Ritz Paris](https://www.lechef.com/le-ritz-paris-clap-de-fin-pour-francois-perret/) — сообщение о датах и работе Le Comptoir.
 - [Pâtisserie FERRANDI Paris](https://www.ferrandi-paris.com/fr/nos-ouvrages/patisserie/livre-recettes-et-techniques-patisserie)`,
   'couvreur-full-course': `## Как превратить курс в производственную систему
 
