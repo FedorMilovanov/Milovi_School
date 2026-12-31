@@ -62,7 +62,6 @@ export const articleOverrides: Readonly<Record<string, ArticleOverride>> = Objec
     sourceUrl: 'https://www.bbc.com/travel/article/20240305-the-surprisingly-complicated-history-of-the-croissant',
     sourceLabel: 'BBC Travel — crookie and croissant history',
   }),
-  'cuisine-brigade': Object.freeze({ sourceUrl: 'https://gallica.bnf.fr/ark:/12148/bpt6k65768837', sourceLabel: 'Le Guide Culinaire (1903) — Gallica/BnF' }),
   'cuisine-fond-brun': Object.freeze({ sourceUrl: 'https://catalogue.bnf.fr/ark:/12148/cb30405448c.public', sourceLabel: 'Le Guide Culinaire (1903) — notice BnF' }),
   'cuisine-galette': Object.freeze({ sourceUrl: 'https://www.academiedugout.fr/recettes/galette-des-rois-notre-dame_15371_2', sourceLabel: 'Galette Notre-Dame' }),
   'cuisine-sauces-history': Object.freeze({ sourceUrl: 'https://catalogue.bnf.fr/ark:/12148/cb30754438c', sourceLabel: 'Le Cuisinier françois (1651)' }),
@@ -171,7 +170,6 @@ export const articleOverrides: Readonly<Record<string, ArticleOverride>> = Objec
   'tech-ganache-types': Object.freeze({ sourceUrl: 'https://www.cacao-barry.com/fr-FR/le-guide-des-recettes', sourceLabel: 'Le Guide des Recettes — 68 pages' }),
   'tech-madeleine': Object.freeze({ sourceUrl: 'https://www.ferrandi-paris.com/fr/nos-ouvrages/patisserie/livre-recettes-et-techniques-patisserie', sourceLabel: 'Pâtisserie FERRANDI Paris' }),
   'tech-mirror-glaze': Object.freeze({ sourceUrl: 'https://www.cacao-barry.com/fr-FR/chocolat-technique/glacage', sourceLabel: 'Glaçage prêt à l’emploi' }),
-  'tech-mousse-stability': Object.freeze({ sourceUrl: 'https://www.cacao-barry.com/fr-FR/le-guide-des-recettes', sourceLabel: 'Le Guide des Recettes — 68 pages' }),
   'tech-sugar-work': Object.freeze({ sourceUrl: 'https://www.ferrandi-paris.com/fr/nos-ouvrages/patisserie/livre-recettes-et-techniques-patisserie', sourceLabel: 'Pâtisserie FERRANDI Paris' }),
   'chiffres-education-mof': Object.freeze({
     title: 'CAP, apprentissage и MOF: как устроено кондитерское образование во Франции',

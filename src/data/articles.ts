@@ -38,7 +38,20 @@ export const articles: Article[] = [
   { id: 'ansel-time', title: 'Доминик Ансель: время как ингредиент', excerpt: 'Главный урок автора Cronut и DKA: несколько минут могут изменить десерт так же сильно, как соль.', content: body('Ансель время', 'ansel-time'), category: 'dominique-ansel', author: 'Bon Appetit, Spoon University', readTime: 3, image: '/images/articles/ansel-time.webp', tags: ['Cronut', 'DKA', 'время'], sourceUrl: 'https://www.bonappetit.com/people/chefs/article/dominique-ansel-interview', date: '2025-09-10', sourceLabel: 'Bon Appétit' },
   { id: 'tech-feuilletage', title: 'Feuilletage без провалов: почему слоёное тесто не поднимается', excerpt: 'Полная диагностика: детремп, масло для раскатки, простые и двойные туры, выпечка.', content: body('Слоёное тесто', 'tech-feuilletage'), category: 'techniques', author: 'Patisserie Russe — учебная редакция', readTime: 5, image: '/images/articles/tech-feuilletage.webp', tags: ['слоёное тесто', 'масло', 'выпечка'], sourceUrl: 'https://technomitron.aainb.com/techniques-patissieres/la-pate-feuilletee/', date: '2025-09-20', updatedAt: '2026-12-09', sourceLabel: 'Technomitron — Pâte feuilletée' },
   { id: 'tech-creme-pat', title: 'Заварной крем без комков: гладкий и доваренный', excerpt: 'Профессиональная схема: темперирование желтков, крахмал, кипячение, охлаждение и стабилизация.', content: body('Заварной крем', 'tech-creme-pat'), category: 'techniques', author: 'CAP pastry notes', readTime: 4, image: '/images/articles/tech-creme-pat.webp', tags: ['заварной крем', 'крахмал', 'ваниль'], sourceUrl: 'https://ecoledepatisserie-boutique.com/fr-us/blogs/patisserie-conseil-professionnel/preparation-cap-patisserie', date: '2025-10-01', sourceLabel: 'CAP pastry notes' },
-  { id: 'cuisine-brigade', title: 'Бригада де кухни: иерархия французского ресторана', excerpt: 'Классическая организация профессиональной кухни, придуманная Эскоффером.', content: body('Бригада де кухни', 'cuisine-brigade'), category: 'french-cuisine', author: 'IHM Notes', readTime: 3, image: '/images/articles/cuisine-brigade.webp', tags: ['бригада', 'кухня', 'Эскоффер'], sourceUrl: 'https://www.escoffier.edu/blog/culinary-pastry-careers/different-types-of-chef-jobs-in-the-brigade-de-cuisine/', date: '2025-10-10', sourceLabel: 'Auguste Escoffier School' },
+  {
+    id: 'cuisine-brigade',
+    title: 'Кухонная бригада французского ресторана по Эскоффье',
+    excerpt: 'Как работает brigade de cuisine, кто отвечает за десерты и когда начинать сборку. Два меню из книги Эскоффье 1903 года и практикум для кондитера.',
+    content: body('Кухонная бригада', 'cuisine-brigade'),
+    category: 'french-cuisine',
+    author: 'Огюст Эскоффье, Le Guide Culinaire · Библиотека Конгресса США',
+    readTime: 5,
+    image: '/images/articles/cuisine-brigade.webp',
+    tags: ['кухонная бригада', 'brigade de cuisine', 'Эскоффье', 'кондитер', 'chef de partie'],
+    sourceUrl: 'https://fr.wikisource.org/wiki/Le_guide_culinaire/Annexe',
+    date: '2025-10-10', updatedAt: '2027-01-01',
+    sourceLabel: 'Le Guide Culinaire · Annexe (1903)'
+  },
   { id: 'michalak-religieuse', title: 'Карамельная религиёз по Мишалаку: полный рецепт', excerpt: 'Детальная инструкция по созданию классического французского десерта от чемпиона мира.', content: body('Мишалак религиёз', 'michalak-religieuse'), category: 'christophe-michalak', author: 'Cook First', readTime: 4, image: '/images/articles/michalak-religieuse.webp', tags: ['религиёз', 'карамель', 'заварное тесто'], sourceUrl: 'https://www.academiedugout.fr/recettes/religieuse-caramel-beurre-sale_4463_2', date: '2025-10-20', updatedAt: '2026-09-16', sourceLabel: 'Académie du Goût' },
   { id: 'couvreur-millefeuille', title: 'Янн Куврер: мильфей, который едят ложкой', excerpt: 'Перевод-конспект о фирменном ванильном mille-feuille, kouign-amann-тесте и лёгком креме.', content: body('Куврер мильфей', 'couvreur-millefeuille'), category: 'yann-couvreur', author: 'Gault&Millau, PastryClass', readTime: 5, image: '/images/articles/couvreur-millefeuille.webp', tags: ['мильфей', 'ваниль', 'хруст'], sourceUrl: 'https://fr.gaultmillau.com/en/news/yann-couvreur-en-5-patisseries', date: '2025-11-01', updatedAt: '2026-09-16', sourceLabel: 'Gault&Millau' },
   { id: 'heitzler-seasonality', title: 'Клер Эйцлер: почему клубника зимой — это не клубника', excerpt: 'Как сезонность меняет аромат, кислоту и текстуру фрукта, и что это значит для рецепта.', content: body('Эйцлер сезонность', 'heitzler-seasonality'), category: 'claire-heitzler', author: 'Chefs for Impact, Valrhona', readTime: 3, image: '/images/articles/heitzler-seasonality.webp', tags: ['сезонность', 'этика', 'фрукты'], sourceUrl: 'https://agriculture.gouv.fr/produits-de-saison', date: '2025-11-10', sourceLabel: 'Chefs for Impact' },
@@ -64,7 +77,20 @@ export const articles: Article[] = [
   { id: 'cuisine-fond-brun', title: 'Фон-де-во и фон-брюн: как французский бульон стал основой всей профессиональной кухни', excerpt: 'От обжарки костей до наппирования. Почему жидкость — это не вода, а система вкусов, которую нельзя заменить кубиком.', content: body('Фон-де-во французский', 'cuisine-fond-brun'), category: 'french-cuisine', author: 'Escoffier, Auguste Escoffier School', readTime: 4, image: '/images/articles/cuisine-fond-brun.webp', tags: ['фон-де-во', 'бульон', 'Эскоффер', 'соус'], sourceUrl: 'https://escoffierathome.com/recipes/4-fond-brun-de-veau-brown-veal-stock/', date: '2024-04-15', sourceLabel: 'Escoffier At Home' },
   { id: 'metayer-world-best-2023', title: 'Нина Метайе — World Pastry Chef 2023 (UIBC): история и работы', excerpt: 'Карьера от Troisgros до Accents, первая женщина с этим титулом за 10 лет — что стоит за победой и как выглядят её ключевые десерты.', content: body('Метайе лучший кондитер мира', 'metayer-world-best-2023'), category: 'nina-metayer', author: "World's 50 Best, Le Chef Magazine", readTime: 5, image: '/images/articles/metayer-world-best-2023.webp', tags: ['Метайе', 'лучший кондитер', '2023', 'биография'], sourceUrl: 'https://www.theworlds50best.com/stories/News/nina-metayer-worlds-best-pastry-chef-2024-interview.html', date: '2024-05-01', sourceLabel: "World's 50 Best" },
   { id: 'tech-sugar-work', title: 'Работа с сахаром: тянутый, дутый и литой — три языка кондитерского искусства', excerpt: 'Стадии варки сахара, температуры, изомальт, техника сатинирования и практика дутья. С чего начинать и каких ошибок не простит сахар.', content: body('Работа с сахаром', 'tech-sugar-work'), category: 'techniques', author: 'École Ferrandi, MOF Pastry references', readTime: 4, image: '/images/articles/tech-sugar-work.webp', tags: ['сахар', 'изомальт', 'дутый сахар', 'украшения'], sourceUrl: 'https://www.escoffier.edu/blog/baking-pastry/sugar-sculpting-explained/', date: '2024-05-15', sourceLabel: 'Auguste Escoffier School' },
-  { id: 'tech-mousse-stability', title: 'Мусс без желатина: как аэрация и жир удерживают форму', excerpt: 'Почему шоколадный мусс может стоять без желатина, а фруктовый — нет. Физика пены, роль сливок и правильная температура взбивания.', content: body('Мусс стабильность', 'tech-mousse-stability'), category: 'techniques', author: 'Valrhona, Pastry Arts Magazine', readTime: 3, image: '/images/articles/tech-mousse-stability.webp', tags: ['мусс', 'стабильность', 'желатин', 'аэрация'], sourceUrl: 'https://www.valrhona.us/our-recipes/tips-and-tricks/valrhona-chef-s-tips-tricks', date: '2024-06-01', sourceLabel: 'Valrhona Professional' },
+  {
+    id: 'tech-mousse-stability',
+    title: 'Шоколадный мусс без желатина — как проверить устойчивость',
+    excerpt: 'Сравниваем муссы на ганаше и английском креме по картам Cacao Barry и Valrhona. Когда измерять температуру и как проверить текстуру после охлаждения.',
+    content: body('Устойчивость мусса', 'tech-mousse-stability'),
+    category: 'techniques',
+    author: 'Cacao Barry, École Valrhona, INRAE',
+    readTime: 5,
+    image: '/images/articles/tech-mousse-stability.webp',
+    tags: ['мусс', 'шоколадный мусс', 'устойчивость', 'желатин', 'ганаш', 'английский крем'],
+    date: '2024-06-01', updatedAt: '2027-01-01',
+    sourceUrl: 'https://www.cacao-barry.com/fr-FR/chocolat-recette/2209/mousse-a-base-ganache',
+    sourceLabel: 'Cacao Barry · Mousse à base de ganache'
+  },
 
   { id: 'genin-autodidact', title: 'Жак Жени: независимый путь шоколатье и кондитера', excerpt: 'Документируемый профессиональный путь, свежие ганаши, карамель и мильфей без сенсационной неподтверждённой легенды.', content: body('Жак Жени путь', 'genin-autodidact'), category: 'jacques-genin', author: 'Jacques Genin, Académie du Goût', readTime: 4, image: '/images/articles/genin-autodidact.webp', tags: ['биография', 'автодидакт', 'шоколад', 'Марэ'], sourceUrl: 'https://www.academiedugout.fr/chefs/jacques-genin_204374', date: '2024-06-15', updatedAt: '2026-09-16', sourceLabel: 'Académie du Goût — Jacques Genin' },
 
@@ -1180,25 +1206,25 @@ export const articles: Article[] = [
 
   {
     id: 'recipe-mousse-au-chocolat',
-    title: 'Мусс о шокола: классический французский шоколадный мусс',
-    excerpt: 'Мусс о шокола (mousse au chocolat) - две школы, точная техника взбитых белков, температуры шоколада и разбор ошибок от французских шефов.',
-    content: body('Мусс о шокола: классический французский ', 'recipe-mousse-au-chocolat'),
+    title: 'Шоколадный мусс на белках — французская техника и рецепт',
+    excerpt: 'Как приготовить mousse au chocolat на шесть порций, вмешать белки без потери объёма и понять, почему мусс оседает. Чем отличается взбитый ганаш.',
+    content: body('Шоколадный мусс', 'recipe-mousse-au-chocolat'),
     category: 'recipes',
-    author: 'Chef Simon, Meilleur du Chef, Valrhona, Hervé This',
+    author: 'École Valrhona, Meilleur du Chef, Swissmilk, INRAE',
     readTime: 6,
     image: '/images/articles/recipe-mousse-au-chocolat.webp',
-    tags: ['мусс о шокола', 'mousse au chocolat', 'шоколадный мусс', 'французские десерты', 'взбитые белки', 'Эрве Тис'],
-    date: '2026-06-11',
-    sourceUrl: 'https://chefsimon.com/gourmets/chef-simon/recettes/mousse-chocolat-noir',
-    sourceLabel: 'Chef Simon',
+    tags: ['mousse au chocolat', 'шоколадный мусс', 'тёмный шоколад', 'взбитые белки', 'ганаш', 'Эрве Тис'],
+    date: '2026-06-11', updatedAt: '2027-01-01',
+    sourceUrl: 'https://www.valrhona.com/fr/l-ecole-valrhona/decouvrir-l-ecole-valrhona/lexique-du-chocolat/mousse-au-chocolat',
+    sourceLabel: 'École Valrhona · Mousse au chocolat',
     recipeData: {
       prepTime: 'PT30M', cookTime: 'PT0M', yield: '6 порций',
-      ingredients: ['Тёмный шоколад 70% - 200 г', 'Яйца - 6 шт', 'Сахар - 30 г', 'Щепотка соли', 'Сливочное масло - 30 г (по желанию)', 'Ванильный экстракт - по вкусу']
+      ingredients: ['Тёмный шоколад 70% — 200 г', 'Пастеризованные яйца — 6 шт.', 'Сахар — 30 г', 'Щепотка соли', 'Сливочное масло — 30 г (по желанию)', 'Ванильный экстракт — по вкусу (по желанию)']
     },
     faq: [
-      { question: 'Почему мусс о шокола получается зернистым?', answer: 'Чаще всего шоколад был слишком горячим и свернул желтки, либо белки перевзбили. Соединяйте шоколад при 40-45°C и складывайте массу нежно лопаткой.' },
-      { question: 'Обязательны ли сырые яйца в муссе о шокола?', answer: 'Нет. Классическая школа строится на желтках и взбитых белках, но существует школа на ганаше с взбитыми сливками, без сырых яиц.' },
-      { question: 'Сколько мусс должен стоять в холоде?', answer: 'Минимум 2 часа, лучше 4 часа или ночь. За это время какао-масло кристаллизуется и мусс обретает плотную кремовую текстуру.' }
+      { question: 'Почему шоколадный мусс получается зернистым?', answer: 'Проверьте основу перед добавлением пены. Остывший шоколад может схватиться крупинками, а слишком сухая белковая пена оставляет хлопья.' },
+      { question: 'Можно ли приготовить мусс без яиц?', answer: 'Да. В варианте Эрве Тиса взбивают эмульсию шоколада и воды при охлаждении. Для него нужны отдельные пропорции.' },
+      { question: 'Сколько охлаждать шоколадный мусс?', answer: 'В этой версии проверьте порцию через два часа в холодильнике при температуре не выше 4 °C. Если середина ещё течёт, продолжайте охлаждение до четырёх часов.' }
     ]
   },
 
