@@ -156,7 +156,7 @@ export const historyArticles: Article[] = [
     imageHeight: 720,
     tags: ['история профессии', 'парижские pâtissiers', 'цехи', 'Карем', 'Stohrer', 'сахар', 'музейные источники'],
     date: '2026-11-07',
-    updatedAt: '2027-01-01',
+    updatedAt: '2026-11-08',
     sourceUrl: "https://telegra.ph/Kto-pridumal-konditerskoe-delo-Ot-myasnyh-pirogov-do-iskusstva-desertov-11-07-2",
     sourceLabel: 'Первоначальная публикация MILOVI CAKE в Telegraph',
   },
