@@ -7,6 +7,7 @@ import { articleImageDimensions } from '../data/articleImageDimensions'
 import type { ArticleClientMeta } from '../data/types'
 import { categories } from '../data/categories'
 import { applyImageFallback, recoverFailedImage, variantSrcSet } from '../utils/imageVariants'
+import { RecipeIngredients } from './RecipeIngredients'
 import { StudyProgress } from './StudyPaths'
 import { fallbackImageFor } from '../assets/images'
 import ArticleActions from './ArticleActions'
@@ -752,17 +753,7 @@ const renderedContent = useMemo(() => {
                     )}
                   </div>
                   {article.recipeData.ingredients.length > 0 && (
-                    <div>
-                      <span className="block mb-2 font-mono text-[9px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">Ингредиенты</span>
-                      <ul className="space-y-1.5">
-                        {article.recipeData.ingredients.map((ing, i) => (
-                          <li key={i} className="flex gap-2 text-sm leading-6 text-stone-700 dark:text-stone-300">
-                            <span className="mt-2 h-1 w-1 flex-shrink-0 rounded-full bg-amber-700/60" />
-                            {ing}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                    <RecipeIngredients key={article.id} recipe={article.recipeData} />
                   )}
                 </div>
               </section>

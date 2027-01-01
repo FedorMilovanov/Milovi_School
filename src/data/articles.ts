@@ -27,7 +27,7 @@ export const articles: Article[] = [
   { id: 'tech-glossary-cap', title: 'Словарь французского кондитера: термины, без которых рецепты не читаются', excerpt: 'Dessecher, detrempe, dorer, dresser, panade, puncher и другие рабочие слова кухни.', content: body('Французский словарь CAP', 'tech-glossary-cap'), category: 'techniques', author: 'French pastry glossary', readTime: 5, image: '/images/articles/tech-glossary-cap.webp', tags: ['словарь', 'CAP', 'термины'], sourceUrl: 'https://delicesnco.blogspot.com/2014/03/petit-lexique-des-termes-techniques-de.html', date: '2025-05-20', sourceLabel: 'Delices and co' },
   { id: 'grolet-raspberry-rose', title: 'Raspberry Rose от Гроле: ягода, которую только что сорвали', excerpt: 'Полная сборка фирменной малины Гроле: ванильный ганаш, малиновый гель без блендера, песочное тесто, финансье и эффект влажной кожуры.', content: body('Raspberry Rose от Гроле: ягода, которую только что сорвали', 'grolet-raspberry-rose'), category: 'cedric-grolet', author: 'PastryClass, Cedric Grolet references', readTime: 3, image: '/images/articles/grolet-raspberry-rose.webp', tags: ['малина', 'Raspberry Rose', 'малиновая роза', 'роза', 'ваниль', 'ганаш', 'обманка', 'велюр'], sourceUrl: 'https://mypastryclass.com/blogs/articles/cedric-grolet-teaches-fruits-nuts-and-flowers', date: '2025-06-01', sourceLabel: 'PastryClass' },
   { id: 'ansel-dka', title: 'DKA: техническая карта kouign-amann от Доминика Анселя', excerpt: 'Слоение, блок масла, сахар, карамельная корка и контроль температуры для бретонской выпечки.', content: body('Ансель DKA', 'ansel-dka'), category: 'dominique-ansel', author: 'Frenchly, Dominique Ansel Bakery', readTime: 3, image: '/images/articles/ansel-dka.webp', tags: ['DKA', 'kouign-amann', 'ламинация'], sourceUrl: 'https://frenchly.us/dominique-ansel-kouign-amann-dka-recipe/', date: '2025-06-10', updatedAt: '2026-09-16', sourceLabel: 'Frenchly' },
-  { id: 'tech-choux', title: 'Заварное тесто: научная логика и диагностика ошибок', excerpt: 'Крахмал, пар, полость, яйца, подсушка, трещины и гладкая поверхность для эклеров и шу.', content: body('Заварное тесто', 'tech-choux'), category: 'techniques', author: 'Food52, CAP pastry notes', readTime: 5, image: '/images/articles/tech-choux.webp', tags: ['заварное тесто', 'пар', 'panade', 'углублено'], sourceUrl: 'https://food52.com/story/14068-how-to-make-crullers-master-pate-a-choux-along-the-way', date: '2025-06-20', sourceLabel: 'Food52' },
+  { id: 'tech-choux', title: 'Заварное тесто для эклеров и шу — как проверить густоту', excerpt: 'Сколько яиц добавить в pâte à choux, что искать на лопатке и как по разрезу понять, почему эклер осел. Три проверки до выпечки и две после.', content: body('Заварное тесто для эклеров и шу — как проверить густоту', 'tech-choux'), category: 'techniques', author: 'Кристоф Адам, Иджинио Массари, King Arthur Baking', readTime: 5, image: '/images/articles/tech-choux.webp', tags: ['заварное тесто', 'pâte à choux', 'эклеры', 'профитроли', 'шу', 'panade'], date: '2025-06-20', updatedAt: '2027-01-01', sourceUrl: 'https://www.italiangourmet.it/ricette/bigne-morbido-alla-francese-di-iginio-massari/', sourceLabel: 'Иджинио Массари · Bignè morbido alla francese' },
   { id: 'lignac-equinoxe', title: 'Сириль Линьяк и Equinoxe: ваниль, speculoos и соленая карамель', excerpt: 'Перевод-разбор фирменного пирожного: почему минимализм работает, как карамельный центр держит композицию.', content: body('Линьяк Equinoxe', 'lignac-equinoxe'), category: 'cyril-lignac', author: 'La Pâtisserie Cyril Lignac, Académie du Goût', readTime: 3, image: '/images/articles/lignac-equinoxe.webp', tags: ['Equinoxe', 'эквинокс', 'равноденствие', 'ваниль', 'карамель', 'speculoos'], sourceUrl: 'https://lapatisseriecyrillignac.com/en/pastries/20-equinoxe-lignac.html', date: '2025-07-01', sourceLabel: 'La Pâtisserie Cyril Lignac' },
   { id: 'mercotte-anglaise', title: 'Меркотт: заварной английский крем 85°C, плоский венчик и контроль желтка', excerpt: 'Технологическая карта: почему нельзя кипятить, как проверить наппа, зачем нужен плоский венчик.', content: body('Меркотт английский крем', 'mercotte-anglaise'), category: 'mercotte', author: 'Mercotte, CAP, Elle & Vire', readTime: 5, image: '/images/articles/mercotte-anglaise.webp', tags: ['английский крем', 'венчик', 'наппа', '85°C'], sourceUrl: 'https://www.mercotte.fr/category/les-bases/', date: '2025-07-10', updatedAt: '2026-09-16', sourceLabel: 'Mercotte' },
   { id: 'perret-madeleine-18h', title: 'Франсуа Перре и мадлен Ritz: 18 часов ради одного укуса', excerpt: 'Отдых, влажность, глазурь, второй нагрев и память вкуса в Salon Proust.', content: body('Перре мадлен', 'perret-madeleine-18h'), category: 'francois-perret', author: 'Ritz Paris, François Perret, Instants sucrés au Ritz Paris', readTime: 3, image: '/images/articles/perret-madeleine-18h.webp', tags: ['мадлен', 'Ritz', 'влажность'], sourceUrl: 'https://www.ritzparislecomptoir.com/en/francois-perret', date: '2025-07-20', sourceLabel: 'Ritz Paris Le Comptoir' },
@@ -37,7 +37,7 @@ export const articles: Article[] = [
   { id: 'paciello-childhood', title: 'Николя Пачелло: детские сладости, сделанные с точностью дворца', excerpt: 'CinqSens, марбре, флан, Paris-Brest и десерты, которые дают улыбку.', content: body('Пачелло детство', 'paciello-childhood'), category: 'nicolas-paciello', author: 'Journal des Femmes', readTime: 5, image: '/images/articles/paciello-childhood.webp', tags: ['детство', 'пралине', 'шоколад'], sourceUrl: 'https://cuisine.journaldesfemmes.fr/chefs-et-gastronomie/2676605-nicolas-paciello-star-patissiere-tres-discrete/', date: '2025-09-01', sourceLabel: 'Journal des Femmes' },
   { id: 'ansel-time', title: 'Доминик Ансель: время как ингредиент', excerpt: 'Главный урок автора Cronut и DKA: несколько минут могут изменить десерт так же сильно, как соль.', content: body('Ансель время', 'ansel-time'), category: 'dominique-ansel', author: 'Bon Appetit, Spoon University', readTime: 3, image: '/images/articles/ansel-time.webp', tags: ['Cronut', 'DKA', 'время'], sourceUrl: 'https://www.bonappetit.com/people/chefs/article/dominique-ansel-interview', date: '2025-09-10', sourceLabel: 'Bon Appétit' },
   { id: 'tech-feuilletage', title: 'Feuilletage без провалов: почему слоёное тесто не поднимается', excerpt: 'Полная диагностика: детремп, масло для раскатки, простые и двойные туры, выпечка.', content: body('Слоёное тесто', 'tech-feuilletage'), category: 'techniques', author: 'Patisserie Russe — учебная редакция', readTime: 5, image: '/images/articles/tech-feuilletage.webp', tags: ['слоёное тесто', 'масло', 'выпечка'], sourceUrl: 'https://technomitron.aainb.com/techniques-patissieres/la-pate-feuilletee/', date: '2025-09-20', updatedAt: '2026-12-09', sourceLabel: 'Technomitron — Pâte feuilletée' },
-  { id: 'tech-creme-pat', title: 'Заварной крем без комков: гладкий и доваренный', excerpt: 'Профессиональная схема: темперирование желтков, крахмал, кипячение, охлаждение и стабилизация.', content: body('Заварной крем', 'tech-creme-pat'), category: 'techniques', author: 'CAP pastry notes', readTime: 4, image: '/images/articles/tech-creme-pat.webp', tags: ['заварной крем', 'крахмал', 'ваниль'], sourceUrl: 'https://ecoledepatisserie-boutique.com/fr-us/blogs/patisserie-conseil-professionnel/preparation-cap-patisserie', date: '2025-10-01', sourceLabel: 'CAP pastry notes' },
+  { id: 'tech-creme-pat', title: 'Заварной крем для эклеров — когда снимать с огня', excerpt: 'Как приготовить crème pâtissière, прогреть крахмал и быстро охладить крем. Сравнение рецептов Valrhona и King Arthur Baking, разбор комков и жидкой начинки.', content: body('Заварной крем для эклеров — когда снимать с огня', 'tech-creme-pat'), category: 'techniques', author: 'École Valrhona, King Arthur Baking, America’s Test Kitchen', readTime: 5, image: '/images/articles/tech-creme-pat.webp', tags: ['заварной крем', 'crème pâtissière', 'эклеры', 'ваниль', 'крахмал', 'желтки'], date: '2025-10-01', updatedAt: '2027-01-01', sourceUrl: 'https://www.valrhona.com/fr/l-ecole-valrhona/decouvrir-l-ecole-valrhona/lexique-du-chocolat/creme-patissiere', sourceLabel: 'École Valrhona · Crème pâtissière' },
   {
     id: 'cuisine-brigade',
     title: 'Кухонная бригада французского ресторана по Эскоффье',
@@ -340,24 +340,20 @@ export const articles: Article[] = [
   },
   {
     id: 'recipe-eclairs-adam',
-    title: 'Секреты идеальных эклеров: Заварное тесто без трещин и хрустящий кракелин',
-    excerpt: 'Технология Кристофа Адама: физика заварного теста (pâte à choux), зачем нужен кракелин и полный траблшутинг — почему эклеры опадают или рвутся в духовке.',
-    content: body('Эклеры Адама', 'recipe-eclairs-adam'),
+    title: 'Эклеры с заварным кремом и кракелином — пошаговый рецепт',
+    excerpt: 'Как отсадить ровные эклеры, испечь полые заготовки и заполнить их кремом. Учебный рецепт на 15 штук и два режима выпечки Кристофа Адама.',
+    content: body('Эклеры с заварным кремом и кракелином — пошаговый рецепт', 'recipe-eclairs-adam'),
     category: 'recipes',
-    author: 'Christophe Adam, L\'Éclair de Génie',
-    readTime: 3,
+    author: 'Milovi School по материалам Кристофа Адама, Патриса Демерса и École Valrhona',
+    readTime: 6,
     image: '/images/articles/recipe-eclairs-adam.webp',
-    tags: ['эклеры', 'заварное тесто', 'кракелин', 'Christophe Adam'],
+    tags: ['эклеры', 'заварное тесто', 'кракелин', 'заварной крем', 'Christophe Adam', 'pâte à choux'],
     date: '2026-05-10',
-    updatedAt: '2026-09-16',
-    recipeData: {
-      prepTime: 'PT45M', cookTime: 'PT40M', yield: '15 эклеров',
-      ingredients: ['125г воды', '125г молока', '110г сливочного масла', '150г муки T55', '250г яиц', '100г масла для кракелина', '120г коричневого сахара']
-    },
-    faq: [
-      { question: 'Почему эклеры рвутся по бокам?', answer: 'Чаще всего из-за слишком горячей духовки в начале выпечки или из-за недостатка влаги в тесте (мало яиц).' },
-      { question: 'Почему эклеры опадают после выпечки?', answer: 'Они не пропеклись внутри. Структура осталась сырой и опала под весом пара при остывании.' }
-    ]
+    updatedAt: '2027-01-01',
+    sourceUrl: 'https://www.academiedugout.fr/recettes/eclair-sandwich-vanille-pecan_11277_2',
+    sourceLabel: 'Кристоф Адам · Éclair sandwich vanille pécan',
+    recipeData: { prepTime: 'PT45M', cookTime: 'PT40M', yield: 'Около 15 эклеров', ingredients: ['Цельное ультрапастеризованное молоко для крема — 500 мл', 'Желтки — 90 г', 'Сахар для крема — 75 г', 'Кукурузный крахмал — 45,5 г', 'Мягкое сливочное масло для кракелина — 100 г', 'Коричневый сахар — 120 г', 'Пшеничная мука для кракелина — 120 г', 'Вода — 125 г', 'Молоко для теста — 125 г', 'Сливочное масло для теста — 110 г', 'Соль — 5 г', 'Сахар для теста — 5 г', 'Пшеничная мука T55 для теста — 150 г', 'Яйца без скорлупы — 220–250 г'], ingredientSections: [{ start: 0, title: 'Заварной крем' }, { start: 4, title: 'Кракелин' }, { start: 7, title: 'Заварное тесто' }] },
+    faq: [{ question: 'Почему у эклера появилась трещина сбоку?', answer: 'Сравните густоту теста и толщину полоски в месте разрыва. Если заготовки рвутся с одной стороны противня, проверьте распределение жара. Кракелин не гарантирует ровную поверхность.' }, { question: 'Когда можно наполнять эклеры?', answer: 'Дождитесь, пока и оболочки, и крем полностью остынут. Заполните одну заготовку и разрежьте её вдоль, чтобы проверить распределение начинки.' }, { question: 'Как распределить крем по всей длине эклера?', answer: 'Сделайте три отверстия снизу, введите насадку и понемногу выдавливайте крем, плавно вытягивая наконечник. Если корпус начинает раздуваться, прекратите нажим.' }]
   },
   {
     id: 'recipe-opera-dalloyau',
@@ -579,26 +575,20 @@ export const articles: Article[] = [
 
   {
     id: 'recipe-profiteroles',
-    title: 'Профитроли: рецепт заварных choux с мороженым и шоколадом',
-    excerpt: 'Профитроли: подробный рецепт pâte à choux, ванильного мороженого и горячего соуса шоколад. История десерта, техника заварного теста и разбор ошибок.',
-    content: body('Профитроли: рецепт заварных choux с моро', 'recipe-profiteroles'),
+    title: 'Профитроли с мороженым и тёплым шоколадным соусом',
+    excerpt: 'Как испечь круглые шу, приготовить соус из шоколада и молока и подать шесть порций профитролей. Что сделать заранее и когда доставать мороженое.',
+    content: body('Профитроли с мороженым и тёплым шоколадным соусом', 'recipe-profiteroles'),
     category: 'recipes',
-    author: 'Académie du Goût, Meilleur du Chef, Chef Simon, Wikipédia',
-    readTime: 6,
+    author: 'Milovi School по материалам Chef Philippe, École de Cuisine Alain Ducasse и Swissmilk',
+    readTime: 5,
     image: '/images/articles/recipe-profiteroles.webp',
-    tags: ['профитроли', 'pâte à choux', 'заварное тесто', 'французские десерты', 'соус шоколад', 'choux'],
+    tags: ['профитроли', 'заварное тесто', 'pâte à choux', 'мороженое', 'шоколадный соус', 'шу'],
     date: '2026-06-13',
-    sourceUrl: 'https://www.academiedugout.fr/articles/les-profiteroles_2303',
-    sourceLabel: 'Académie du Goût',
-    recipeData: {
-      prepTime: 'PT45M', cookTime: 'PT35M', yield: '20 профитролей (6 порций)',
-      ingredients: ['Вода 125 г', 'Молоко цельное 125 г', 'Сливочное масло 100 г', 'Мука Т55 165 г', 'Яйца взбитые 250 г', 'Соль щепотка', 'Ванильное мороженое 500 г', 'Тёмный шоколад 200 г', 'Молоко для соуса 200 г']
-    },
-    faq: [
-      { question: 'Чем наполняют профитроли — мороженым или кремом?', answer: 'Классически ванильным мороженым на основе crème anglaise. По Académie du Goût, до формы 1875 года choux чаще наполняли кремом шантийи и подавали без соуса; допустим и заварной крем.' },
-      { question: 'Почему профитроли оседают после выпечки?', answer: 'Либо тесто недостаточно подсушено и в него введено слишком много яйца, либо духовку открыли слишком рано. Сушите panade до плёнки на дне и не открывайте дверцу в начале выпечки.' },
-      { question: 'Как приготовить соус шоколад для профитролей?', answer: 'По рецепту Meilleur du Chef, залейте кусочки тёмного шоколада горячим молоком, дайте постоять минуту и размешайте венчиком; для сливочной текстуры замените половину молока сливками 35 % и держите тёплым на водяной бане.' }
-    ]
+    updatedAt: '2027-01-01',
+    sourceUrl: 'https://www.meilleurduchef.com/fr/recette/profiteroles-chocolat.html',
+    sourceLabel: 'Chef Philippe · Profiteroles au chocolat',
+    recipeData: { prepTime: 'PT45M', cookTime: 'PT35M', yield: 'Около 20 шу, 6 порций', ingredients: ['Вода — 125 г', 'Цельное молоко для теста — 125 г', 'Сливочное масло — 100 г', 'Пшеничная мука T55 — 165 г', 'Яйца без скорлупы — до 250 г', 'Соль — 1 щепотка', 'Ванильное мороженое — 500 г', 'Тёмный шоколад — 200 г', 'Молоко для соуса — 200 г'], ingredientSections: [{ start: 0, title: 'Заварное тесто' }, { start: 6, title: 'Начинка и соус' }] },
+    faq: [{ question: 'Можно ли собрать профитроли заранее?', answer: 'Заранее испеките и остудите оболочки, приготовьте соус и порции мороженого. Собирайте перед самой подачей, иначе мороженое начнёт таять, а тесто впитает влагу.' }, { question: 'Обязательно ли наполнять профитроли мороженым?', answer: 'Нет. Например, в рецепте Swissmilk используются взбитые сливки с ванилью. Для них можно оставить оболочку целой и ввести начинку через отверстие.' }, { question: 'Как распределить двадцать шу на шесть порций?', answer: 'Положите по три штуки на каждую тарелку. Из двух оставшихся одну разрежьте для проверки пропекания, вторую используйте для пробной сборки.' }]
   },
 
   {

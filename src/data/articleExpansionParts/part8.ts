@@ -116,29 +116,27 @@ Baba требует более сильного вымешивания, чем �
 - [Académie du Goût — Croissant, Thomas Marie и соавторы](https://www.academiedugout.fr/recettes/croissant_16818_2) — другая опубликованная формула; подробная методика доступна по подписке.
 - [Poilâne — Croissant](https://www.poilane.com/en/products/croissant) — описание изделия дома, не раскрытие его рецептуры.
 - [Académie du Goût — Croissants, Alain Ducasse](https://www.academiedugout.fr/recettes/croissants_10197_2) — ещё один пример отличающейся формулы; полный процесс не открыт.`,
-  'recipe-eclairs-adam': `## Заварное тесто
+  'recipe-eclairs-adam': `## Два эклера Кристофа Адама
 
-Панада должна быть достаточно подсушена после добавления муки: на дне кастрюли появляется тонкая плёнка, а масса собирается в шар. Яйцо вводят постепенно, потому что фактическая потребность зависит от испарившейся воды и силы муки. Готовое тесто образует гладкую ленту; слишком жидкое расплывается, слишком плотное рвётся при подъёме.
+У кондитера есть два показательных примера. В ванильном эклере с пеканом Адам отсаживает полоски по 11 см. Конвекционную печь разогревают до 250 °C, **выключают** и ставят противень внутрь. Около 15 минут изделия поднимаются на остаточном тепле. Потом печь включают на 160 °C ещё примерно на 25 минут.
 
-## Отсадка и корочка
+Для кофейного эклера с маскарпоне из книги *Puissance 10* Адам берёт рифлёную насадку диаметром 2 см. Печь разогревают до 180 °C, при загрузке снижают температуру до 175 °C и выпекают 40 минут. Только после подъёма автор предлагает приоткрыть дверцу на сантиметр.
 
-Эклеры отсаживают одной длины и толщины, удерживая мешок под постоянным углом. Craquelin может выровнять поверхность и добавить хруст, но не исправит плохую панаду. Начальная температура фиксирует объём, затем выпечку продолжают до сухой оболочки. Раннее открытие печи выпускает пар и обрушает изделие.
+Это два самостоятельных способа. Первый сильно зависит от того, как печь удерживает тепло. Если ваш эклер покрылся трещинами, не спешите переносить на него режим из другой рецептуры. Для начала сравните плотность теста и размеры заготовок.
 
-## Начинка
+## На следующей выпечке
 
-Полностью охлаждённую оболочку наполняют кремом через несколько небольших отверстий, чтобы не оставить пустой середины. Количество контролируют весом: переполненный эклер трескается и быстро отсыревает. В авторских версиях Christophe Adam вкус строится конкретной начинкой и глазурью; базовая choux-техника остаётся общепрофессиональной.
-
-## Хранение
-
-Ненаполненные сухие корпуса можно кратко хранить герметично и восстановить в печи. Наполненный эклер лучше продавать в день сборки. Холод защищает крем, но постепенно делает оболочку мягкой; поэтому длительный срок витрины несовместим с идеальным контрастом.
+Отсадите рядом две полоски и одну круглую заготовку такой же массы. Сравните их ширину перед выпечкой и разрез после полного пропекания. Круглую форму удобнее разбирать отдельно в [уроке о профитролях](/articles/recipe-profiteroles/).
 
 ## Французские источники и первичные материалы
 
-- [Christophe Adam, l'éclair de génie de la pâtisserie — Vanity Fair France (1 мая 2014): первоисточник с прямой речью Адама об эклере — «En pleine guerre des macarons pastels, j'imposais ma patte funky et colorée»; там же — более ста рецептов на одну тему к дате публикации и превращение «pain de la duchesse» в ультрамодерную gourmandise](https://www.vanityfair.fr/savoir-vivre/articles/christophe-adam-l-eclair-de-genie/13889)
-- [Christophe Adam, «Éclairs : 20 ans de création» — La Martinière, 12 ноября 2020, 512 страниц, EAN 9782732494197, соавтор Sarah Vasseghi, фотограф Laurent Fau: 200 рецептов эклеров, история пирожного и свидетельства 15 личностей, значимых для кондитерского мира (Gilles Marchal, Christophe Felder, Sébastien Gaudard, Benoît Couvrand, Benoît Castel, Isabelle Capron) — издательские данные, подтверждающие заявленное в тексте число рецептов и состав свидетельств](https://www.lettreetmerveilles.fr/livre/17384098-eclairs-20-ans-de-creation-christophe-adam-la-martiniere)
-
-- [Éclair vanille–pécan](https://www.academiedugout.fr/recettes/eclair-vanille-de-madagascar-et-noix-de-pecan-caramelisees-2012_7197_2)
-- [Pâtisserie FERRANDI Paris](https://www.ferrandi-paris.com/fr/nos-ouvrages/patisserie/livre-recettes-et-techniques-patisserie)`,
+- [Christophe Adam, Éclair sandwich vanille pécan](https://www.academiedugout.fr/recettes/eclair-sandwich-vanille-pecan_11277_2) — доступный раздел о выпечке.
+- [Christophe Adam, Éclair café et mascarpone](https://www.academiedugout.fr/recettes/eclair-cafe-mascarpone_12569_2) — открытый второй этап рецепта.
+- Patrice Demers, *Thuriès Gastronomie Magazine*, № 319, май 2020, с. 95. Для кракелина берём указанные в журнале 100 г масла, 120 г коричневого сахара и 120 г муки.
+- [Patrice Demers, Choux à la crème, MasterChef Québec](https://www.zeste.ca/recettes/choux-a-la-creme-chantilly-au-fromage-et-fruits-rouges) — другая версия. В ней по 120 г каждого из трёх продуктов. Толщина пласта в обоих случаях около 2 мм.
+- [La Patelière, Éclairs à la vanille](https://www.lapateliere.com/recette/eclairs-a-la-vanille/) — прямоугольники кракелина для эклеров.
+- [École Valrhona, Crème pâtissière](https://www.valrhona.com/fr/l-ecole-valrhona/decouvrir-l-ecole-valrhona/lexique-du-chocolat/creme-patissiere) — базовый крем без добавок.
+- [Chef Philippe, Éclair au chocolat](https://www.meilleurduchef.com/fr/recette/eclair-chocolat.html) — наполнение через три отверстия, этапы 30–35.`,
   'recipe-flan-parisien': `## Тесто
 
 Pâte brisée или feuilletée должна быть тонкой, холодной и хорошо прижатой к форме. Высокий борт требует отдыха, иначе он сползёт. Дно защищают от лишней влаги полноценной выпечкой вместе с appareil.

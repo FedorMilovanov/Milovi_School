@@ -46,7 +46,7 @@ pages = sorted(DIST.glob("*/index.html"))
 if not pages:
     sys.exit("Rendered-content gate: no built article pages found — run npm run build first")
 
-stats = {"pages": len(pages), "rawSeparators": 0, "rawMarkdown": 0,
+stats = {"checklists": 0, "pages": len(pages), "rawSeparators": 0, "rawMarkdown": 0,
          "machineDurations": 0, "giantHeadings": 0, "missingProvenance": 0,
          "titleAsAlt": 0, "generatedBodyFigures": 0, "missingBodyProvenance": 0,
          "faqPages": 0, "faqQuestions": 0, "faqParityFailures": 0}
@@ -65,6 +65,10 @@ if not paths or not set(lessons) <= {f"/articles/{p.parent.name}/" for p in page
     errors.append("Study paths must point to built articles")
 
 source_checks = {
+    "tech-choux": ("italiangourmet.it/", "CreamPuffsandEclair_May_2024.pdf"),
+    "tech-creme-pat": ("valrhona.com/", "kingarthurbaking.com/", "anses.fr/", "fda.gov/"),
+    "recipe-eclairs-adam": ("eclair-sandwich-vanille-pecan", "eclair-cafe-mascarpone", "choux-a-la-creme-chantilly-au-fromage-et-fruits-rouges"),
+    "recipe-profiteroles": ("profiteroles-chocolat.html", "swissmilk.ch/", "1903.djvu/165"),
     "cuisine-brigade": ("Le_guide_culinaire/Annexe", "guides.loc.gov/"),
     "recipe-mousse-au-chocolat": ("valrhona.com/", "swissmilk.ch/", "fda.gov/"),
     "tech-mousse-stability": ("2209/mousse-a-base-ganache", "2207/mousse-a-base-de-creme-anglaise"),
@@ -176,6 +180,50 @@ for page in pages:
                     f"(question={q_ok}, answer={a_ok}): {question[:70]!r}"
                 )
 
+    # Recipe data must describe the same ingredients the cook can check off.
+    recipe_nodes = [json.loads(block) for block in raw_ld]
+    recipes = [n for n in recipe_nodes if isinstance(n, dict) and n.get("@type") == "Recipe"]
+    checklists = soup.select('article form[aria-label="Ингредиенты"]')
+    if recipes or checklists:
+        if len(recipes) != 1 or len(checklists) != 1:
+            errors.append(f"{article_id}: expected one recipe and one preparation checklist")
+        else:
+            checklist = checklists[0]
+            labels = checklist.select("label")
+            shown = [collapse_ws(label.get_text(" ", strip=True)) for label in labels]
+            declared = [collapse_ws(x) for x in recipes[0].get("recipeIngredient", [])]
+            if not shown or shown != declared or not all(shown):
+                errors.append(f"{article_id}: ingredient list differs from Recipe")
+            if not checklist.select_one('button[type="reset"]') or any(
+                len(label.select('input[type="checkbox"]')) != 1 for label in labels
+            ):
+                errors.append(f"{article_id}: checklist missing native controls")
+            stats["checklists"] += 1
+
+    choux_steps = {"recipe-eclairs-adam": ([4, 3, 7], 14), "recipe-profiteroles": ([6, 3], 9)}
+    if article_id == "recipe-eclairs-adam" and not all(
+        fragment in visible for fragment in ("Thuriès Gastronomie Magazine", "№ 319", "с. 95")
+    ):
+        errors.append(f"{article_id}: print source for craquelin must be identifiable")
+    if article_id in choux_steps:
+        sizes, count = choux_steps[article_id]
+        if len(recipes) != 1 or len(checklists) != 1:
+            errors.append(f"{article_id}: missing complete choux recipe")
+        else:
+            groups = checklists[0].select("fieldset")
+            if [len(g.select("label")) for g in groups] != sizes or not all(
+                g.find("legend") and g.legend.get_text(strip=True) for g in groups
+            ):
+                errors.append(f"{article_id}: ingredients assigned to wrong preparation")
+            body = collapse_ws(soup.select_one(".article-body").get_text(" ", strip=True))
+            steps = recipes[0].get("recipeInstructions", [])
+            if len(steps) != count or any(
+                step.get("@type") != "HowToStep" or not step.get("text")
+                or f"{i}. {collapse_ws(step['text'])}" not in body
+                for i, step in enumerate(steps, 1)
+            ):
+                errors.append(f"{article_id}: missing or reordered recipe instructions")
+
     if article_id == "recipe-mousse-au-chocolat":
         recipes = [n for n in map(json.loads, raw_ld) if isinstance(n, dict) and n.get("@type") == "Recipe"]
         if len(recipes) != 1 or len(recipes[0].get("recipeInstructions", [])) != 7:
@@ -245,7 +293,7 @@ for page in pages:
 print("Rendered article content gate")
 print(f"- article pages: {stats['pages']}")
 print(f"- generatedBodyFigures: {stats['generatedBodyFigures']}")
-for key in ("rawSeparators", "rawMarkdown", "machineDurations", "giantHeadings",
+for key in ("checklists", "rawSeparators", "rawMarkdown", "machineDurations", "giantHeadings",
             "titleAsAlt", "missingProvenance", "missingBodyProvenance",
             "faqPages", "faqQuestions", "faqParityFailures"):
     print(f"- {key}: {stats[key]}")

@@ -46,6 +46,32 @@ const openSearch = async page => {
 const inDialog = page => page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]')))
 
 try {
+  for (const [width, javaScriptEnabled] of [[320, false], [390, true], [1280, true]]) {
+    await check('recipe checklist and reset at ' + width, async page => {
+      for (const [id, sizes] of [['recipe-eclairs-adam', [4, 3, 7]], ['recipe-profiteroles', [6, 3]]]) {
+        await goto(page, '/articles/' + id + '/')
+        const form = page.getByRole('form', { name: 'Ингредиенты' })
+        const groups = form.locator('fieldset')
+        const boxes = form.getByRole('checkbox')
+        assert.deepEqual(await groups.evaluateAll(nodes => nodes.map(n => n.querySelectorAll('input').length)), sizes)
+        assert.equal(await form.getByRole('status').textContent(), '')
+        await form.locator('label').first().click()
+        await boxes.last().focus()
+        await page.keyboard.press('Space')
+        assert.equal(await form.locator('input:checked').count(), 2)
+        if (javaScriptEnabled) {
+          await form.getByRole('status').filter({ hasText: 'Отмерено 2 из ' + await boxes.count() }).waitFor()
+        }
+        await form.getByRole('button', { name: 'Снять отметки' }).click()
+        assert.equal(await form.locator('input:checked').count(), 0)
+        if (javaScriptEnabled) {
+          await form.getByRole('status').filter({ hasText: 'Отмерено 0 из ' + await boxes.count() }).waitFor()
+        }
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1))
+      }
+    }, { viewport: { width, height: 850 }, javaScriptEnabled })
+  }
+
   for (const width of [390, 1280]) {
     await check('study path keyboard navigation at ' + width, async page => {
       await goto(page, '/#study')
