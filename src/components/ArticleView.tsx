@@ -677,8 +677,8 @@ const renderedContent = useMemo(() => {
                   saved={saved}
                   onToggleSave={changeBookmark}
                 />
-                <button type="button" aria-label="Режим фокуса" aria-pressed={focusMode} onClick={toggleFocusMode} className="hidden min-h-11 border border-[var(--border-subtle)] px-4 py-2 font-mono text-[11px] text-stone-700 dark:text-stone-300 lg:inline-flex">
-                  {focusMode ? 'Обычный вид' : 'Режим фокуса'}
+                <button type="button" aria-label="Режим фокуса" title={focusMode ? 'Вернуться к обычному виду' : 'Включить режим фокуса'} aria-pressed={focusMode} onClick={toggleFocusMode} className="hidden min-h-11 border border-[var(--border-subtle)] px-4 py-2 font-mono text-[11px] text-stone-700 aria-pressed:bg-stone-950 aria-pressed:text-amber-50 dark:text-stone-300 dark:aria-pressed:bg-amber-100 dark:aria-pressed:text-stone-950 lg:inline-flex">
+                  Режим фокуса
                 </button>
               </div>
               {resumePosition > 0 && (

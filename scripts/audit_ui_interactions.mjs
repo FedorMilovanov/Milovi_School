@@ -522,6 +522,38 @@ try {
     await page.keyboard.press('Enter')
     await page.waitForURL(url => url.pathname !== article)
   })
+  await check('desktop actions: visible labels match accessible names and clipboard fallback never reports a share', async (page, context) => {
+    await context.addInitScript(() => {
+      Object.defineProperty(navigator, 'share', { configurable: true, value: undefined })
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+        writeText: async value => window.sessionStorage.setItem('test-copied-url', value),
+      } })
+    })
+    await goto(page)
+    const actions = page.locator('.article-heading-actions')
+    const checkLabels = async () => {
+      const buttons = actions.getByRole('button')
+      assert.equal(await buttons.count(), 4)
+      for (const button of await buttons.all()) {
+        const label = (await button.innerText()).trim().toLowerCase()
+        const name = (await button.getAttribute('aria-label'))?.toLowerCase()
+        assert.ok(label && name?.includes(label), `Visible label "${label}" missing in "${name}"`)
+      }
+    }
+    await checkLabels()
+    const focus = actions.getByRole('button', { name: 'Режим фокуса' })
+    await focus.click()
+    await checkLabels()
+    await focus.click()
+    await actions.getByRole('button', { name: 'Добавить в закладки' }).click()
+    await actions.getByRole('button', { name: 'Убрать из закладок' }).waitFor()
+    await checkLabels()
+    await actions.getByRole('button', { name: 'Поделиться' }).click()
+    await page.getByRole('status').filter({ hasText: 'Ссылка скопирована' }).waitFor()
+    assert.equal(await page.evaluate(() => window.sessionStorage.getItem('test-copied-url')), base + article)
+    assert.equal(await page.getByText(/Отправлено|Поделились статьёй/).count(), 0)
+    await checkLabels()
+  }, { viewport: { width: 1366, height: 900 } })
   await check('clipboard denial gives an accessible failure message, not silent success', async (page, context) => {
     await context.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => { throw new DOMException('denied', 'NotAllowedError') } } }))
     await goto(page)
