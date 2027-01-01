@@ -19,6 +19,7 @@ import type { ArticleClientMeta } from '../data/types'
 import { navigateTo } from '../utils/navigation'
 
 interface ArticlePageShellProps {
+  children?: React.ReactNode
   article: Article
   relatedMeta: ArticleClientMeta[]
 }
@@ -28,7 +29,7 @@ const CommandPalette = lazy(() => import('./CommandPalette'))
 const THEME_LIGHT = '#f5efe5'
 const THEME_DARK = '#10100f'
 
-export default function ArticlePageShell({ article, relatedMeta }: ArticlePageShellProps) {
+export default function ArticlePageShell({ article, relatedMeta, children }: ArticlePageShellProps) {
   const [commandOpen, setCommandOpen] = useState(false)
   const [commandInitialQuery, setCommandInitialQuery] = useState('')
   const [searchMeta, setSearchMeta] = useState<ArticleClientMeta[] | null>(null)
@@ -176,6 +177,7 @@ export default function ArticlePageShell({ article, relatedMeta }: ArticlePageSh
             onNavigate={goToArticle}
             disableEscapeBack={commandOpen}
             onTagSearch={openTagSearch}
+            practice={children}
           />
           <CanonArticleNav articleId={article.id} placement="bottom" />
         </main>

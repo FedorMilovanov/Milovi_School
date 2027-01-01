@@ -64,7 +64,11 @@ for path in paths:
 if not paths or not set(lessons) <= {f"/articles/{p.parent.name}/" for p in pages}:
     errors.append("Study paths must point to built articles")
 
+practice_lessons = {"tech-ganache-types": "ganache", "tech-entremets-assembly": "insert"}
 source_checks = {
+    "tech-ganache-types": ("297064aace766d15", "bonbon-cadre-inaya", "sapa-guanaja", "4632", "shelf-life-setting-goals"),
+    "tech-entremets-assembly": ("bahibe-lactee-entremets", "prali-intensia-entremets", "atacama-paques",
+                                "citricchoc-entremets", "entremets-fraise-pistache"),
     "tech-choux": ("italiangourmet.it/", "CreamPuffsandEclair_May_2024.pdf"),
     "tech-creme-pat": ("valrhona.com/", "kingarthurbaking.com/", "anses.fr/", "fda.gov/"),
     "recipe-eclairs-adam": ("eclair-sandwich-vanille-pecan", "eclair-cafe-mascarpone", "choux-a-la-creme-chantilly-au-fromage-et-fruits-rouges"),
@@ -199,6 +203,24 @@ for page in pages:
             ):
                 errors.append(f"{article_id}: checklist missing native controls")
             stats["checklists"] += 1
+
+    tools = soup.select("details[data-practice]")
+    practice = practice_lessons.get(article_id)
+    if [node["data-practice"] for node in tools] != ([practice] if practice else []):
+        errors.append(f"{article_id}: practice panel missing or on wrong page")
+    elif practice:
+        tool = tools[0]
+        if recipes or not tool.summary or not tool.select_one("form[aria-label] fieldset[disabled]"):
+            errors.append(f"{article_id}: technique must provide an accessible example without Recipe markup")
+        if not soup.select_one(".article-body table"):
+            errors.append(f"{article_id}: missing source comparison table")
+        # React splits each numeric text node from the unit with an HTML comment.
+        if practice == "ganache" and [d.get_text().strip() for d in tool.select("dd")] != [
+            "72 г", "90 г", "10 г", "10 г", "182 г"
+        ]:
+            errors.append(f"{article_id}: verify one fifth of the Guanaja whipped ganache batch")
+        if practice == "insert" and "10 мм с каждой стороны" not in collapse_ws(tool.get_text(" ", strip=True)):
+            errors.append(f"{article_id}: verify radial clearance for the 16 cm ring and 14 cm insert")
 
     choux_steps = {"recipe-eclairs-adam": ([4, 3, 7], 14), "recipe-profiteroles": ([6, 3], 9)}
     if article_id == "recipe-eclairs-adam" and not all(

@@ -165,7 +165,6 @@ export const articleOverrides: Readonly<Record<string, ArticleOverride>> = Objec
     sourceUrl: 'https://stohrer.fr/notre-maison/',
     sourceLabel: 'Maison Stohrer — история дома с 1730 года',
   }),
-  'tech-ganache-types': Object.freeze({ sourceUrl: 'https://www.cacao-barry.com/fr-FR/le-guide-des-recettes', sourceLabel: 'Le Guide des Recettes — 68 pages' }),
   'tech-madeleine': Object.freeze({ sourceUrl: 'https://www.ferrandi-paris.com/fr/nos-ouvrages/patisserie/livre-recettes-et-techniques-patisserie', sourceLabel: 'Pâtisserie FERRANDI Paris' }),
   'tech-mirror-glaze': Object.freeze({ sourceUrl: 'https://www.cacao-barry.com/fr-FR/chocolat-technique/glacage', sourceLabel: 'Glaçage prêt à l’emploi' }),
   'tech-sugar-work': Object.freeze({ sourceUrl: 'https://www.ferrandi-paris.com/fr/nos-ouvrages/patisserie/livre-recettes-et-techniques-patisserie', sourceLabel: 'Pâtisserie FERRANDI Paris' }),

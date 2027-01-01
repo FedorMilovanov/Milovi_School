@@ -46,6 +46,62 @@ const openSearch = async page => {
 const inDialog = page => page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]')))
 
 try {
+  for (const [width, javaScriptEnabled] of [[320, false], [360, true], [1366, true]]) {
+    await check('chocolate lesson tools at ' + width, async page => {
+      const errors = []
+      page.on('pageerror', error => errors.push(error.message))
+      for (const kind of ['ganache', 'insert']) {
+        await goto(page, '/articles/' + (kind === 'ganache' ? 'tech-ganache-types' : 'tech-entremets-assembly') + '/')
+        const tool = page.locator('details[data-practice="' + kind + '"]')
+        const summary = tool.locator('summary')
+        await summary.focus()
+        await page.keyboard.press('Enter')
+        const status = tool.getByRole('status')
+        const inputs = tool.locator('input')
+        const selects = tool.locator('select')
+        const masses = () => status.locator('dd').allTextContents()
+        if (kind === 'ganache') assert.deepEqual(await masses(), ['72 г', '90 г', '10 г', '10 г', '182 г'])
+        else assert.match(await status.innerText(), /10 мм с каждой стороны/)
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1))
+        if (!javaScriptEnabled) {
+          assert.ok(await inputs.first().isDisabled())
+          continue
+        }
+        if (kind === 'ganache') {
+          // Whole tables including the distinct cold-cream weight for each couverture.
+          for (const [i, classic, whipped, cold] of [[0, 490, 360, 910], [1, 900, 610, 1160], [2, 1150, 610, 1160], [3, 1215, 650, 1200]]) {
+            await selects.last().selectOption(String(i))
+            await selects.first().selectOption('classic')
+            await inputs.fill(String(700 + classic))
+            assert.deepEqual(await masses(), [classic + ' г', '600 г', '100 г'])
+            await selects.first().selectOption('whipped')
+            await inputs.fill(String(550 + whipped + cold))
+            assert.deepEqual(await masses(), [whipped + ' г', '450 г', '50 г', '50 г', cold + ' г'])
+          }
+          await inputs.fill('0')
+          assert.equal(await status.locator('dd').count(), 0)
+          assert.equal(await inputs.getAttribute('aria-invalid'), 'true')
+        } else {
+          await selects.selectOption('square')
+          await inputs.last().fill('14,5')
+          assert.match(await status.innerText(), /7,5 мм с каждой стороны/)
+          assert.equal(await status.locator('rect').first().getAttribute('rx'), '0')
+          await inputs.last().fill('16')
+          assert.match(await status.innerText(), /Зазора нет/)
+          await inputs.last().fill('16.1')
+          assert.match(await status.innerText(), /больше формы/)
+          await inputs.last().fill('')
+          assert.equal(await status.locator('svg').count(), 0)
+        }
+        await tool.getByRole('button', { name: 'Вернуть пример' }).click()
+        if (kind === 'ganache') assert.equal(await inputs.inputValue(), '364')
+        else assert.match(await status.innerText(), /10 мм с каждой стороны/)
+        assert.equal(await tool.locator('[aria-invalid="true"]').count(), 0)
+      }
+      assert.deepEqual(errors, [])
+    }, { viewport: { width, height: 850 }, javaScriptEnabled })
+  }
+
   for (const [width, javaScriptEnabled] of [[320, false], [390, true], [1280, true]]) {
     await check('recipe checklist and reset at ' + width, async page => {
       for (const [id, sizes] of [['recipe-eclairs-adam', [4, 3, 7]], ['recipe-profiteroles', [6, 3]]]) {

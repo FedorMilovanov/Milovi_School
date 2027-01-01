@@ -19,6 +19,7 @@ import { showToast } from './Toast'
 import { useScrollProgress as useSharedScrollProgress } from '../hooks/useScrollProgress'
 
 interface ArticleViewProps {
+  practice?: React.ReactNode
   article: Article
   /** Three recommendations selected at build time. */
   related: ArticleClientMeta[]
@@ -246,7 +247,7 @@ function RemainingReadingTime({ minutes }: { minutes: number }) {
     : null
 }
 
-export default function ArticleView({ article, related, onBack, onNavigate, onTagSearch, disableEscapeBack = false }: ArticleViewProps) {
+export default function ArticleView({ article, related, practice, onBack, onNavigate, onTagSearch, disableEscapeBack = false }: ArticleViewProps) {
   const shouldReduce = useReducedMotion()
   const category = categories.find((c) => c.id === article.category)
   const imageWidth = article.imageWidth ?? 1280
@@ -761,6 +762,7 @@ const renderedContent = useMemo(() => {
           )}
 
           {!focusMode && <StudyProgress id={article.id} />}
+          {practice}
 
 
           {/* Mobile TOC — luxury animated accordion */}
