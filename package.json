@@ -70,9 +70,12 @@
   },
   "overrides": {
     "yaml": "^2.8.3",
-    "postcss-selector-parser": "6.1.5",
-    "minimatch": "11.0.12",
+    "postcss-selector-parser": "6.1.6",
+    "minimatch": "11.0.33",
     "cross-spawn": "7.1.1",
-    "css-what": "8.1.0"
+    "css-what": "8.1.0",
+    "svgo": {
+      "css-select": "7.0.0"
+    }
   }
 }
