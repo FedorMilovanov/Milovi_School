@@ -12,27 +12,22 @@ export const articleExpansionPart16: Readonly<Record<string, string>> = Object.f
 - [FERRANDI Paris — Pâtisserie, recettes et techniques](https://www.ferrandi-paris.com/fr/nos-ouvrages/patisserie/livre-recettes-et-techniques-patisserie)
 - [Cacao Barry — The Alphabet Series (The Pastry Alphabet)](https://www.cacao-barry.com/en-US/alphabet-series)
 - [Valrhona — Les Essentiels: Biscuits, Pâtries & Bases](https://essentials.valrhona.com/category/1)`,
-  'recipe-millefeuille-inverser': `## Почему feuilletage inversé удобен для мильфея
+  'recipe-millefeuille-inverser': `## Сравнение с опубликованными профессиональными картами
 
-В инвертированном тесте détrempe заключена в beurre manié. Внешняя жировая фаза делает раскатку особенно пластичной и помогает получить тонкие регулярные слои. Но тёплое масло быстро липнет к столу, поэтому работа требует холода, муки в минимальном количестве и полноценного отдыха.
+Meilleur du Chef показывает обратное слоёное тесто с двумя двойными турами и одним простым. В его ванильном мильфее 2016 года используется другая формула теста и крем мусселин на сливочном масле; взбитые сливки применяются для отдельного декора. Это пример альтернативной начинки, а не источник граммовок домашнего дипломата.
 
-## Выпечка под контролем
+В отдельном уроке крема дипломат Chef Philippe предостерегает от полного схватывания желатина в холодильнике до смешивания со сливками. В нашей карте этот принцип применяется с контролируемым быстрым охлаждением и последующим холодным хранением готового изделия.
 
-Пласт накалывают и выпекают между листами бумаги и противнями или решётками. Давление не должно полностью подавить подъём: задача — ровный слой, а не спрессованный крекер. После основной выпечки верх освобождают, посыпают сахаром и карамелизуют до сухого янтарного цвета.
+## Планирование выхода и времени
 
-## Нарезка до сборки
-
-Полностью остывшие пласты режут острым ножом или пилой, не давя сверху. Крошку удаляют, размеры сортируют. Попытка нарезать уже собранный большой мильфей без правильного ножа выдавливает крем и ломает слои.
-
-## Крем и окно хруста
-
-Начинка должна держать форму и оставаться мягче теста. Слишком плотный крем действует как клин; слишком жидкий вытекает. Изделие собирают небольшими партиями близко к продаже и фиксируют реальное время, когда карамелизированные пласты сохраняют сухой звук.
+Для партии полезно записать площадь выпеченного пласта после усадки, массу целых коржей и количество обрезков. Остаток сухих коржей можно использовать для дегустации и контроля выпечки. Долю брака определяйте по фактической партии, не закладывая произвольный процент как обязательный стандарт.
 
 ## Французские источники и первичные материалы
 
-- [Pâte feuilletée inversée — Meilleur du Chef: détrempe, tour double, затем tour simple, раскатка до 1 см и отдых 30 минут в холоде — это буквально feuilletage inversé](https://www.meilleurduchef.com/fr/recette/pate-feuilletee-inverse.html)
-- [Croûte à bouchée carrée — Meilleur du Chef: полная пропорция обратного слоёного теста (300 г муки T45, 150 г воды, 5 г соли, 300 г масла, 100 г муки)](https://www.meilleurduchef.com/fr/recette/croute-bouchee-carree.html)
-- [Millefeuille de tradition](https://www.academiedugout.fr/recettes/millefeuille-de-tradition_1147_2)
+- [Pâte feuilletée inversée — Meilleur du Chef](https://www.meilleurduchef.com/fr/recette/pate-feuilletee-inverse.html)
+- [Mille-feuille vanille — Meilleur du Chef](https://www.meilleurduchef.com/fr/recette/millefeuille-vanille.html)
+- [Crème diplomate — Meilleur du Chef](https://www.meilleurduchef.com/fr/recette/creme-diplomate.html)
+- [Millefeuille de tradition — Académie du Goût](https://www.academiedugout.fr/recettes/millefeuille-de-tradition_1147_2)
 - [Pâtisserie FERRANDI Paris](https://www.ferrandi-paris.com/fr/nos-ouvrages/patisserie/livre-recettes-et-techniques-patisserie)`,
   'recipe-charlotte-fraises': `## Бисквит задаёт форму, но не должен доминировать
 

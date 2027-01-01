@@ -125,9 +125,14 @@ for page in pages:
                     f"(question={q_ok}, answer={a_ok}): {question[:70]!r}"
                 )
 
-    # Recipe data for the corrected croissant guide must match the actual
-    # published instructions and ingredients, not just exist in JSON-LD.
-    if article_id == "recipe-croissant-poilane":
+    # Ratchet for the three recipes with reconciled visible formulae.
+    recipe_contracts = {
+        "recipe-croissant-poilane": (9, 10, "PT17H", "PT20M", "Около 14 круассанов"),
+        "recipe-pain-au-chocolat": (10, 10, "PT17H", "PT20M", "Около 14 изделий"),
+        "recipe-millefeuille-inverser": (15, 13, "PT20H", "PT40M", "Около 8 порций"),
+    }
+    if article_id in recipe_contracts:
+        ingredient_count, step_count, prep, cook, yield_text = recipe_contracts[article_id]
         recipe_nodes = [json.loads(block) for block in raw_ld]
         recipes = [node for node in recipe_nodes if isinstance(node, dict) and node.get("@type") == "Recipe"]
         body_node = soup.select_one(".article-body")
@@ -138,15 +143,15 @@ for page in pages:
             body_text = collapse_ws(body_node.get_text(" ", strip=True))
             ingredients = recipe.get("recipeIngredient", [])
             instructions = recipe.get("recipeInstructions", [])
-            if len(ingredients) != 9 or len(set(ingredients)) != 9 or any(
+            if len(ingredients) != ingredient_count or len(set(ingredients)) != ingredient_count or any(
                 collapse_ws(ingredient) not in body_text for ingredient in ingredients
             ):
-                errors.append(f"{article_id}: Recipe ingredients must match nine visible formula items")
-            if len(instructions) != 10 or any(
+                errors.append(f"{article_id}: Recipe ingredients must match {ingredient_count} visible formula items")
+            if len(instructions) != step_count or any(
                 not step.get("text") or collapse_ws(step["text"]) not in body_text for step in instructions
             ):
-                errors.append(f"{article_id}: Recipe must contain all ten visible cooking steps")
-            if recipe.get("prepTime") != "PT17H" or recipe.get("cookTime") != "PT20M" or recipe.get("recipeYield") != "Около 14 круассанов":
+                errors.append(f"{article_id}: Recipe must contain all {step_count} visible cooking steps")
+            if (recipe.get("prepTime"), recipe.get("cookTime"), recipe.get("recipeYield")) != (prep, cook, yield_text):
                 errors.append(f"{article_id}: Recipe timing/yield does not match corrected formula")
 
     # Local editorial illustrations are AI-generated; every inline body figure
