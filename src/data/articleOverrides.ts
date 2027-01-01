@@ -64,9 +64,7 @@ export const articleOverrides: Readonly<Record<string, ArticleOverride>> = Objec
   }),
   'cuisine-fond-brun': Object.freeze({ sourceUrl: 'https://catalogue.bnf.fr/ark:/12148/cb30405448c.public', sourceLabel: 'Le Guide Culinaire (1903) — notice BnF' }),
   'cuisine-galette': Object.freeze({ sourceUrl: 'https://www.academiedugout.fr/recettes/galette-des-rois-notre-dame_15371_2', sourceLabel: 'Galette Notre-Dame' }),
-  'cuisine-sauces-history': Object.freeze({ sourceUrl: 'https://catalogue.bnf.fr/ark:/12148/cb30754438c', sourceLabel: 'Le Cuisinier françois (1651)' }),
   'eclair-histoire-complete': Object.freeze({ sourceUrl: 'https://gallica.bnf.fr/ark:/12148/bpt6k107860n', sourceLabel: 'Le Livre de pâtisserie (1873) — Gallica/BnF' }),
-  'escoffier-biography': Object.freeze({ sourceUrl: 'https://gallica.bnf.fr/ark:/12148/bpt6k65768837', sourceLabel: 'Le Guide Culinaire (1903) — Gallica/BnF' }),
   'felder-biscuit-joconde': Object.freeze({ sourceUrl: 'https://www.ferrandi-paris.com/fr/nos-ouvrages/patisserie/livre-recettes-et-techniques-patisserie', sourceLabel: 'Pâtisserie FERRANDI Paris' }),
   'felder-fraisier': Object.freeze({ sourceUrl: 'https://www.christophe-felder.com/cours/detail.php?id=542', sourceLabel: 'Le fraisier contemporain — École Christophe Felder' }),
   'financier-histoire': Object.freeze({

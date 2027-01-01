@@ -23,6 +23,7 @@ IDS = {
     "canele-bordeaux-histoire", "financier-histoire",
 }
 DATE = "2026-11-08"
+REVISIONS = {"escoffier-biography": "2027-01-01"}
 rows = [line for line in SOURCE.splitlines() if "category: 'histoire-culinaire'" in line]
 if len(rows) != len(IDS):
     raise SystemExit(f"Expected {len(IDS)} legacy historical rows, received {len(rows)}")
@@ -41,7 +42,8 @@ def require(condition: bool, message: str) -> None:
 for row in rows:
     ident = re.search(r"\bid:\s*'([^']+)'", row)
     require(ident is not None and ident.group(1) in IDS, f"Unknown history article: {row[:80]}")
-    require(f"updatedAt: '{DATE}'" in row, f"Historical edit needs genuine updatedAt: {ident.group(1)}")
+    revision = REVISIONS.get(ident.group(1), DATE)
+    require(f"updatedAt: '{revision}'" in row, f"Historical edit needs genuine updatedAt: {ident.group(1)}")
 
 risk_markers = {
     "escoffier-biography": ["В 1889 году они вместе взялись за лондонский Savoy", "В 1900 году Эскоффье и Риц были уволены из Savoy"],

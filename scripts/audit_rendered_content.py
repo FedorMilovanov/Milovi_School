@@ -66,6 +66,12 @@ if not paths or not set(lessons) <= {f"/articles/{p.parent.name}/" for p in page
 
 practice_lessons = {"tech-ganache-types": "ganache", "tech-entremets-assembly": "insert"}
 source_checks = {
+    "escoffier-biography": ("musee-escoffier.com/auguste-escoffier", "1903.djvu/1169", "1934.djvu/634",
+                           "Le_guide_culinaire/Avant-Propos", "Le_guide_culinaire/Annexe"),
+    "cuisine-sauces-history": ("b21525687_0003", "Le_guide_culinaire/Sauces", "how-to-make-the-five-mother-sauces"),
+    "cuisine-sauces": ("Le_guide_culinaire/Sauces", "how-to-make-the-five-mother-sauces", "daughter-sauces-built"),
+    "tech-glossary-cap": ("Lexique_termes_cuisine_V1_7", "Glossaire_Patisserie_Francais_Allemand"),
+    "recipe-palmiers": ("SM2020_DIVE_51/prussiens", "kingarthurbaking.com/recipes/palmiers-recipe"),
     "tech-ganache-types": ("297064aace766d15", "bonbon-cadre-inaya", "sapa-guanaja", "4632", "shelf-life-setting-goals"),
     "tech-entremets-assembly": ("bahibe-lactee-entremets", "prali-intensia-entremets", "atacama-paques",
                                 "citricchoc-entremets", "entremets-fraise-pistache"),
@@ -155,35 +161,6 @@ for page in pages:
         r'<script[^>]+type="application/ld\+json"[^>]*>(.*?)</script>',
         html, flags=re.S,
     )
-    faq_entries: list[tuple[str, str]] = []
-    for block in raw_ld:
-        try:
-            node = json.loads(block)
-        except json.JSONDecodeError:
-            continue
-        if isinstance(node, dict) and node.get("@type") == "FAQPage":
-            for q in node.get("mainEntity", []):
-                if isinstance(q, dict):
-                    faq_entries.append((
-                        str(q.get("name", "")),
-                        str((q.get("acceptedAnswer") or {}).get("text", "")),
-                    ))
-    if faq_entries:
-        stats["faqPages"] += 1
-        stats["faqQuestions"] += len(faq_entries)
-        details = soup.select("article details")
-        visible_faq = " ".join(d.get_text(" ", strip=True) for d in details)
-        visible_faq = collapse_ws(visible_faq).casefold()
-        for question, answer in faq_entries:
-            q_ok = collapse_ws(question).casefold() in visible_faq
-            a_ok = collapse_ws(answer).casefold() in visible_faq
-            if not (q_ok and a_ok):
-                stats["faqParityFailures"] += 1
-                errors.append(
-                    f"{article_id}: FAQPage Q/A not 1:1 with visible text "
-                    f"(question={q_ok}, answer={a_ok}): {question[:70]!r}"
-                )
-
     # Recipe data must describe the same ingredients the cook can check off.
     recipe_nodes = [json.loads(block) for block in raw_ld]
     recipes = [n for n in recipe_nodes if isinstance(n, dict) and n.get("@type") == "Recipe"]
@@ -222,6 +199,25 @@ for page in pages:
         if practice == "insert" and "10 мм с каждой стороны" not in collapse_ws(tool.get_text(" ", strip=True)):
             errors.append(f"{article_id}: verify radial clearance for the 16 cm ring and 14 cm insert")
 
+    if article_id == "recipe-palmiers":
+        recipe = recipes[0] if len(recipes) == 1 else {}
+        steps = recipe.get("recipeInstructions", [])
+        body = collapse_ws(soup.select_one(".article-body").get_text(" ", strip=True))
+        items = recipe.get("recipeIngredient", [])
+        if (len(items) != 2 or not all(item in body for item in items)
+                or not all(item.endswith(qty) for item, qty in zip(items, ("320 г", "50 г")))):
+            errors.append(f"{article_id}: expected the two visible ingredients and amounts")
+        if len(steps) != 8 or any(
+            step.get("@type") != "HowToStep" or not step.get("text")
+            or f"{i}. {collapse_ws(step['text'])}" not in body
+            for i, step in enumerate(steps, 1)
+        ):
+            errors.append(f"{article_id}: keep all eight instructions in reading order")
+        if (recipe.get("prepTime"), recipe.get("cookTime"), recipe.get("recipeYield")) != (
+            "PT45M", "PT15M", "Около 20 штук"
+        ):
+            errors.append(f"{article_id}: preparation, baking time or yield drift")
+
     choux_steps = {"recipe-eclairs-adam": ([4, 3, 7], 14), "recipe-profiteroles": ([6, 3], 9)}
     if article_id == "recipe-eclairs-adam" and not all(
         fragment in visible for fragment in ("Thuriès Gastronomie Magazine", "№ 319", "с. 95")
@@ -254,6 +250,35 @@ for page in pages:
             errors.append(f"{article_id}: missing pasteurised eggs in Recipe")
         if "пастеризован" not in visible.casefold():
             errors.append(f"{article_id}: missing visible egg guidance")
+
+    faq_entries: list[tuple[str, str]] = []
+    for block in raw_ld:
+        try:
+            node = json.loads(block)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(node, dict) and node.get("@type") == "FAQPage":
+            for q in node.get("mainEntity", []):
+                if isinstance(q, dict):
+                    faq_entries.append((
+                        str(q.get("name", "")),
+                        str((q.get("acceptedAnswer") or {}).get("text", "")),
+                    ))
+    if faq_entries:
+        stats["faqPages"] += 1
+        stats["faqQuestions"] += len(faq_entries)
+        details = soup.select("article details")
+        visible_faq = " ".join(d.get_text(" ", strip=True) for d in details)
+        visible_faq = collapse_ws(visible_faq).casefold()
+        for question, answer in faq_entries:
+            q_ok = collapse_ws(question).casefold() in visible_faq
+            a_ok = collapse_ws(answer).casefold() in visible_faq
+            if not (q_ok and a_ok):
+                stats["faqParityFailures"] += 1
+                errors.append(
+                    f"{article_id}: FAQPage Q/A not 1:1 with visible text "
+                    f"(question={q_ok}, answer={a_ok}): {question[:70]!r}"
+                )
 
     # Recipe data for the corrected croissant guide must match the actual
     # published instructions and ingredients, not just exist in JSON-LD.
