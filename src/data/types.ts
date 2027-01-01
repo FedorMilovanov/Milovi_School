@@ -4,6 +4,8 @@ export interface RecipeData {
   yield: string
   calories?: string
   ingredients: string[]
+  /** Group headings reference the same ordered ingredients as Recipe JSON-LD. */
+  ingredientSections?: { start: number; title: string }[]
 }
 
 export interface Article {

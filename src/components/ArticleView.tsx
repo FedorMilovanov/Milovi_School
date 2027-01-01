@@ -6,6 +6,9 @@ import { type Article } from '../data/types'
 import { articleImageDimensions } from '../data/articleImageDimensions'
 import type { ArticleClientMeta } from '../data/types'
 import { categories } from '../data/categories'
+import { applyImageFallback, recoverFailedImage, variantSrcSet } from '../utils/imageVariants'
+import { RecipeIngredients } from './RecipeIngredients'
+import { StudyProgress } from './StudyPaths'
 import { fallbackImageFor } from '../assets/images'
 import ArticleActions from './ArticleActions'
 import ReadingTime from './ReadingTime'
@@ -16,9 +19,10 @@ import { showToast } from './Toast'
 import { useScrollProgress as useSharedScrollProgress } from '../hooks/useScrollProgress'
 
 interface ArticleViewProps {
+  practice?: React.ReactNode
   article: Article
-  /** All article metadata — used for related articles. Passed as prop to avoid bundling library.ts. */
-  allArticles: ArticleClientMeta[]
+  /** Three recommendations selected at build time. */
+  related: ArticleClientMeta[]
   onBack: () => void
   onNavigate?: (article: ArticleClientMeta) => void
   /** Open in-page CommandPalette prefilled with a tag instead of hard-reloading home. */
@@ -45,17 +49,6 @@ function splitInlineBlocks(text: string): string[] {
   }
   if (current.length) result.push(current.join('\n'))
   return result
-}
-
-// React retains its onError prop even if the DOM onerror property is cleared.
-// Once the fallback itself fails, leave readable alt text instead of retrying it.
-function applyImageFallback(image: HTMLImageElement, fallback: string) {
-  if (image.getAttribute('src') !== fallback) image.src = fallback
-}
-
-function recoverFailedImage(image: HTMLImageElement | null, fallback: string) {
-  // An SSR image can finish failing before React attaches its error handler.
-  if (image?.complete && image.naturalWidth === 0) applyImageFallback(image, fallback)
 }
 
 const TERMS: Record<string, string> = {
@@ -120,32 +113,6 @@ function TermTooltip({ piece, translation, tipId }: { piece: string, translation
         {translation}
       </span>
     </button>
-  )
-}
-
-function MiloviCakeArticleNote() {
-  return (
-    <aside className="my-10 overflow-hidden border border-amber-900/15 bg-[linear-gradient(135deg,rgba(146,64,14,0.08),rgba(255,251,235,0.58)_46%,rgba(255,255,255,0.38))] px-6 py-6 shadow-sm dark:border-amber-400/15 dark:bg-[linear-gradient(135deg,rgba(146,64,14,0.18),rgba(28,25,23,0.72)_48%,rgba(12,10,9,0.9))] sm:px-8">
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="max-w-2xl">
-          <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-amber-800/80 dark:text-amber-400/80">
-            Patisserie Russe · проект Milovi Cake
-          </p>
-          <p className="mt-3 text-sm leading-6 text-stone-600 dark:text-stone-400 sm:text-base sm:leading-7">
-            Эта статья — часть образовательной библиотеки Milovi Cake о французской pâtisserie: без меню и обещаний, только история, техники и аккуратные учебные разборы.
-          </p>
-        </div>
-        <a
-          href="https://milovicake.ru"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex flex-shrink-0 items-center justify-center border border-amber-900/25 bg-white/50 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.22em] text-stone-950 transition hover:border-amber-800 hover:bg-amber-100/70 hover:text-amber-900 dark:border-amber-400/25 dark:bg-stone-950/35 dark:text-amber-100 dark:hover:border-amber-300 dark:hover:bg-amber-400/10 dark:hover:text-amber-200"
-          aria-label="Перейти на основной сайт Milovi Cake"
-        >
-          Milovi Cake →
-        </a>
-      </div>
-    </aside>
   )
 }
 
@@ -280,7 +247,7 @@ function RemainingReadingTime({ minutes }: { minutes: number }) {
     : null
 }
 
-export default function ArticleView({ article, allArticles, onBack, onNavigate, onTagSearch, disableEscapeBack = false }: ArticleViewProps) {
+export default function ArticleView({ article, related, practice, onBack, onNavigate, onTagSearch, disableEscapeBack = false }: ArticleViewProps) {
   const shouldReduce = useReducedMotion()
   const category = categories.find((c) => c.id === article.category)
   const imageWidth = article.imageWidth ?? 1280
@@ -487,19 +454,6 @@ export default function ArticleView({ article, allArticles, onBack, onNavigate, 
       return { title, id: headingId(title, idx) }
     })
   , [blocks])
-
-  // F-07: Related articles — same category first, then by shared tags from other categories
-  const related = useMemo(() => {
-    const sameCat = allArticles.filter(a => a.id !== article.id && a.category === article.category)
-    if (sameCat.length >= 3) return sameCat.slice(0, 3)
-    const tagSet = new Set(article.tags ?? [])
-    const byTags = allArticles.filter(a =>
-      a.id !== article.id &&
-      a.category !== article.category &&
-      a.tags?.some(t => tagSet.has(t))
-    )
-    return [...sameCat, ...byTags].slice(0, 3)
-  }, [allArticles, article.id, article.category, article.tags])
 
   const textSize = largeText ? 'text-xl md:text-2xl' : 'text-lg md:text-xl'
 
@@ -723,8 +677,8 @@ const renderedContent = useMemo(() => {
                   saved={saved}
                   onToggleSave={changeBookmark}
                 />
-                <button type="button" aria-label="Режим фокуса" aria-pressed={focusMode} onClick={toggleFocusMode} className="hidden min-h-11 border border-[var(--border-subtle)] px-4 py-2 font-mono text-[11px] text-stone-700 dark:text-stone-300 lg:inline-flex">
-                  {focusMode ? 'Обычный вид' : 'Режим фокуса'}
+                <button type="button" aria-label="Режим фокуса" title={focusMode ? 'Вернуться к обычному виду' : 'Включить режим фокуса'} aria-pressed={focusMode} onClick={toggleFocusMode} className="hidden min-h-11 border border-[var(--border-subtle)] px-4 py-2 font-mono text-[11px] text-stone-700 aria-pressed:bg-stone-950 aria-pressed:text-amber-50 dark:text-stone-300 dark:aria-pressed:bg-amber-100 dark:aria-pressed:text-stone-950 lg:inline-flex">
+                  Режим фокуса
                 </button>
               </div>
               {resumePosition > 0 && (
@@ -800,26 +754,16 @@ const renderedContent = useMemo(() => {
                     )}
                   </div>
                   {article.recipeData.ingredients.length > 0 && (
-                    <div>
-                      <span className="block mb-2 font-mono text-[9px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">Ингредиенты</span>
-                      <ul className="space-y-1.5">
-                        {article.recipeData.ingredients.map((ing, i) => (
-                          <li key={i} className="flex gap-2 text-sm leading-6 text-stone-700 dark:text-stone-300">
-                            <span className="mt-2 h-1 w-1 flex-shrink-0 rounded-full bg-amber-700/60" />
-                            {ing}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                    <RecipeIngredients key={article.id} recipe={article.recipeData} />
                   )}
                 </div>
               </section>
             </div>
           )}
 
-          <div className={focusMode ? 'mx-auto max-w-3xl' : 'mx-auto max-w-6xl'}>
-            <MiloviCakeArticleNote />
-          </div>
+          {!focusMode && <StudyProgress id={article.id} />}
+          {practice}
+
 
           {/* Mobile TOC — luxury animated accordion */}
           {headings.length > 2 && (
@@ -978,16 +922,14 @@ const renderedContent = useMemo(() => {
               . Проект собран с применением генеративных нейросетей: дизайн, редактура и техническая реализация.
             </p>
             <p className="mt-3 text-sm leading-7 text-stone-500 dark:text-stone-400">
-              Этот материал — учебный разбор классической французской рецептуры, а не коммерческое меню. Кондитерская{' '}
+              Материалы школы не являются коммерческим меню или технологическими картами кондитерской.
+              Примеры оформления тортов в Санкт-Петербурге можно посмотреть отдельно в{' '}
               <a
-                href="https://milovicake.ru"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-amber-800 underline decoration-amber-300 underline-offset-4 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300"
+                href="https://milovicake.ru/gallery/"
+                className="text-amber-800 underline decoration-amber-500 underline-offset-4 hover:text-stone-950 dark:text-amber-300 dark:hover:text-amber-200"
               >
-                Milovi Cake
-              </a>{' '}
-              — кондитерская, с которой связан Milovi School; эти учебные материалы не являются её меню или технологическими картами.
+                галерее Milovi Cake
+              </a>.
             </p>
           </section>
             </div>
@@ -1033,13 +975,13 @@ const renderedContent = useMemo(() => {
 
           {/* Related articles */}
           {!focusMode && related.length > 0 && (
-            <section className="mt-20 border-t border-stone-200 dark:border-stone-800 pt-12">
-              <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.2em] text-stone-500">Читайте также — {category?.name}</p>
+            <section aria-label="Что изучить дальше" className="mt-20 border-t border-stone-200 dark:border-stone-800 pt-12">
+              <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.2em] text-stone-500">Что изучить дальше</p>
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {related.map(r => (
                   <a key={r.id} href={`/articles/${r.id}/`} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return; if (!onNavigate) return; e.preventDefault(); onNavigate(r) }} className="group block text-left">
                     <div className="mb-4 overflow-hidden bg-stone-200 dark:bg-stone-800" style={{ aspectRatio: imgAspectRatio(r.image) }}>
-                      <img itemProp="image" src={r.image} alt={r.imageAlt ?? r.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" decoding="async" ref={image => recoverFailedImage(image, fallbackImageFor(r.category))} onError={event => applyImageFallback(event.currentTarget, fallbackImageFor(r.category))} />
+                      <img src={r.image} srcSet={variantSrcSet(r.image)} sizes="(min-width: 1280px) 411px, (min-width: 1024px) 31vw, (min-width: 640px) 46vw, 92vw" alt={r.imageAlt ?? r.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" decoding="async" ref={image => recoverFailedImage(image, fallbackImageFor(r.category))} onError={event => applyImageFallback(event.currentTarget, fallbackImageFor(r.category))} />
                     </div>
                     <h3 className="font-serif text-lg font-semibold tracking-[-0.03em] text-stone-950 transition group-hover:text-amber-800 line-clamp-2 dark:text-stone-100 dark:group-hover:text-amber-400">{r.title}</h3>
                     <p className="mt-1 text-sm leading-6 text-stone-500 line-clamp-2 dark:text-stone-400">{r.excerpt}</p>

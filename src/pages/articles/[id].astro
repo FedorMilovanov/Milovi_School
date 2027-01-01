@@ -4,6 +4,7 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import ArticlePageShell from '../../components/ArticlePageShell'
+import LessonPractice from '../../components/LessonPractice'
 import { libraryArticles, libraryClientMeta } from '../../data/library'
 import { categories } from '../../data/categories'
 import { canonWorks } from '../../data/canon'
@@ -22,17 +23,23 @@ const { article } = Astro.props as { article: Article }
 
 // The article page needs only its three related cards. The complete metadata
 // index is loaded on demand for CommandPalette from /article-index.json.
-const sameCategory = libraryClientMeta.filter((item) =>
-  item.id !== article.id && item.category === article.category
-)
-const articleTags = new Set(article.tags ?? [])
-const relatedMeta = sameCategory.length >= 3
-  ? sameCategory.slice(0, 3)
-  : [...sameCategory, ...libraryClientMeta.filter((item) =>
-      item.id !== article.id &&
-      item.category !== article.category &&
-      item.tags?.some((tag) => articleTags.has(tag))
-    )].slice(0, 3)
+// Keep a path through every category, including less recent lessons. The two
+// remaining seats favour shared subjects, even across editorial categories.
+const peers = libraryClientMeta.filter(item => item.category === article.category)
+const next = peers[(peers.findIndex(item => item.id === article.id) + 1) % peers.length]
+const tags = (items: string[]) => new Set(items.map(tag => tag.trim().toLowerCase()).filter(Boolean))
+const subjects = tags(article.tags)
+const ranked = libraryClientMeta
+  .filter(item => item.id !== article.id)
+  .map(item => ({
+    item,
+    shared: [...tags(item.tags)].filter(tag => subjects.has(tag)).length,
+    same: Number(item.category === article.category),
+    next: Number(item === next),
+  }))
+  .sort((a, b) => b.shared - a.shared || b.same - a.same || b.next - a.next)
+const relatedMeta = ranked.slice(0, 3).map(({ item }) => item)
+if (peers.length > 1 && !relatedMeta.includes(next)) relatedMeta[2] = next
 
 const siteUrl = 'https://french.milovicake.ru'
 const canonicalUrl = `${siteUrl}/articles/${article.id}/`
@@ -276,5 +283,8 @@ if (article.faq && article.faq.length > 0) {
   {jsonLdRecipe && <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLdRecipe)} slot="head" />}
   {jsonLdFAQ && <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLdFAQ)} slot="head" />}
 
-  <ArticlePageShell article={article} relatedMeta={relatedMeta} client:load />
+  <ArticlePageShell article={article} relatedMeta={relatedMeta} client:load>
+    {article.id === 'tech-ganache-types' && <LessonPractice kind="ganache" client:load />}
+    {article.id === 'tech-entremets-assembly' && <LessonPractice kind="insert" client:load />}
+  </ArticlePageShell>
 </BaseLayout>

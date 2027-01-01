@@ -6,6 +6,7 @@ import Fuse, { type FuseResultMatch } from 'fuse.js'
 import { safeSetItem } from '../utils/storage'
 import Header from './Header'
 import Hero from './Hero'
+import { StudyPaths } from './StudyPaths'
 import StatsBar from './StatsBar'
 import DashboardBento from './DashboardBento'
 import MainCategories from './MainCategories'
@@ -285,6 +286,7 @@ export default function HomeApp({ articles }: HomeAppProps) {
             />
           )}
 
+          <StudyPaths articles={articles} />
           <DashboardBento articles={articles} onArticleClick={openArticle} />
           <LatestMaterials articles={articles} />
 

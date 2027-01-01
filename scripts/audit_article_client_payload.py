@@ -69,31 +69,26 @@ def main() -> None:
         assert article_id == page.parent.name, f"{page}: mismatched article ID"
         category = article[1]["category"][1]
         tagged = article[1].get("tags")
-        article_tags = {entry[1] for entry in tagged[1]} if tagged and tagged[0] == 1 else set()
-        same_category = [
-            item for item in index if item["id"] != article_id and item["category"] == category
-        ]
-        expected_related = (
-            same_category[:3]
-            if len(same_category) >= 3
-            else (
-                same_category
-                + [
-                    item
-                    for item in index
-                    if item["id"] != article_id
-                    and item["category"] != category
-                    and any(tag in article_tags for tag in item["tags"])
-                ]
-            )[:3]
-        )
+        article_tags = {entry[1].strip().lower() for entry in tagged[1] if entry[1].strip()}
+        peers = [item["id"] for item in index if item["category"] == category]
+        successor = peers[(peers.index(article_id) + 1) % len(peers)]
+
+        def relevance(item: dict) -> tuple[int, bool, bool]:
+            tags = {tag.strip().lower() for tag in item["tags"]}
+            return (len(tags & article_tags), item["category"] == category, item["id"] == successor)
+
+        ranked = sorted((item for item in index if item["id"] != article_id),
+                        key=relevance, reverse=True)
+        expected_ids = [item["id"] for item in ranked[:3]]
+        if successor != article_id and successor not in expected_ids:
+            expected_ids[-1] = successor
         related_ids: list[str] = []
         for related_item in related_items:
             assert related_item[0] == 0
             related_id = related_item[1]["id"][1]
             assert related_id in ids and related_id != article_id, f"{page}: invalid related card"
             related_ids.append(related_id)
-        assert related_ids == [item["id"] for item in expected_related], (
+        assert len(set(related_ids)) == 3 and related_ids == expected_ids, (
             f"{page}: related-card selection or order changed"
         )
         sizes.append(len(raw))

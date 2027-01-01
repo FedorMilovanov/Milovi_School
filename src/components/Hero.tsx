@@ -139,10 +139,10 @@ export default function Hero({ totalArticles, onSelectCategory }: HeroProps) {
             style={enterStyle('0.4s', '18px')}
           >
             <p className="text-lg leading-8 text-stone-100 sm:text-xl sm:leading-9">
-              Бесплатная библиотека о французской кондитерской школе на русском языке. Техники, рецепты и разборы от ведущих мировых шефов — без пафоса, с практическим упором.
+              Бесплатная библиотека о французской кондитерской школе на русском языке. Изучайте техники по шагам, сравнивайте рецепты и сверяйтесь с оригинальными изданиями.
             </p>
             <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.28em] text-amber-200/80">
-              {totalArticles}&thinsp;{pluralRu(totalArticles, MATERIAL)} · техники, рецепты, биографии · источники указаны
+              {totalArticles}&thinsp;{pluralRu(totalArticles, MATERIAL)} · <a href="#study" className="underline underline-offset-4 hover:text-white">Учебные маршруты</a>
             </p>
           </div>
 

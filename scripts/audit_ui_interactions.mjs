@@ -46,6 +46,108 @@ const openSearch = async page => {
 const inDialog = page => page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]')))
 
 try {
+  for (const [width, javaScriptEnabled] of [[320, false], [360, true], [1366, true]]) {
+    await check('chocolate lesson tools at ' + width, async page => {
+      const errors = []
+      page.on('pageerror', error => errors.push(error.message))
+      for (const kind of ['ganache', 'insert']) {
+        await goto(page, '/articles/' + (kind === 'ganache' ? 'tech-ganache-types' : 'tech-entremets-assembly') + '/')
+        const tool = page.locator('details[data-practice="' + kind + '"]')
+        const summary = tool.locator('summary')
+        await summary.focus()
+        await page.keyboard.press('Enter')
+        const status = tool.getByRole('status')
+        const inputs = tool.locator('input')
+        const selects = tool.locator('select')
+        const masses = () => status.locator('dd').allTextContents()
+        if (kind === 'ganache') assert.deepEqual(await masses(), ['72 г', '90 г', '10 г', '10 г', '182 г'])
+        else assert.match(await status.innerText(), /10 мм с каждой стороны/)
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1))
+        if (!javaScriptEnabled) {
+          assert.ok(await inputs.first().isDisabled())
+          continue
+        }
+        if (kind === 'ganache') {
+          // Whole tables including the distinct cold-cream weight for each couverture.
+          for (const [i, classic, whipped, cold] of [[0, 490, 360, 910], [1, 900, 610, 1160], [2, 1150, 610, 1160], [3, 1215, 650, 1200]]) {
+            await selects.last().selectOption(String(i))
+            await selects.first().selectOption('classic')
+            await inputs.fill(String(700 + classic))
+            assert.deepEqual(await masses(), [classic + ' г', '600 г', '100 г'])
+            await selects.first().selectOption('whipped')
+            await inputs.fill(String(550 + whipped + cold))
+            assert.deepEqual(await masses(), [whipped + ' г', '450 г', '50 г', '50 г', cold + ' г'])
+          }
+          await inputs.fill('0')
+          assert.equal(await status.locator('dd').count(), 0)
+          assert.equal(await inputs.getAttribute('aria-invalid'), 'true')
+        } else {
+          await selects.selectOption('square')
+          await inputs.last().fill('14,5')
+          assert.match(await status.innerText(), /7,5 мм с каждой стороны/)
+          assert.equal(await status.locator('rect').first().getAttribute('rx'), '0')
+          await inputs.last().fill('16')
+          assert.match(await status.innerText(), /Зазора нет/)
+          await inputs.last().fill('16.1')
+          assert.match(await status.innerText(), /больше формы/)
+          await inputs.last().fill('')
+          assert.equal(await status.locator('svg').count(), 0)
+        }
+        await tool.getByRole('button', { name: 'Вернуть пример' }).click()
+        if (kind === 'ganache') assert.equal(await inputs.inputValue(), '364')
+        else assert.match(await status.innerText(), /10 мм с каждой стороны/)
+        assert.equal(await tool.locator('[aria-invalid="true"]').count(), 0)
+      }
+      assert.deepEqual(errors, [])
+    }, { viewport: { width, height: 850 }, javaScriptEnabled })
+  }
+
+  for (const [width, javaScriptEnabled] of [[320, false], [390, true], [1280, true]]) {
+    await check('recipe checklist and reset at ' + width, async page => {
+      for (const [id, sizes] of [['recipe-eclairs-adam', [4, 3, 7]], ['recipe-profiteroles', [6, 3]]]) {
+        await goto(page, '/articles/' + id + '/')
+        const form = page.getByRole('form', { name: 'Ингредиенты' })
+        const groups = form.locator('fieldset')
+        const boxes = form.getByRole('checkbox')
+        assert.deepEqual(await groups.evaluateAll(nodes => nodes.map(n => n.querySelectorAll('input').length)), sizes)
+        assert.equal(await form.getByRole('status').textContent(), '')
+        await form.locator('label').first().click()
+        await boxes.last().focus()
+        await page.keyboard.press('Space')
+        assert.equal(await form.locator('input:checked').count(), 2)
+        if (javaScriptEnabled) {
+          await form.getByRole('status').filter({ hasText: 'Отмерено 2 из ' + await boxes.count() }).waitFor()
+        }
+        await form.getByRole('button', { name: 'Снять отметки' }).click()
+        assert.equal(await form.locator('input:checked').count(), 0)
+        if (javaScriptEnabled) {
+          await form.getByRole('status').filter({ hasText: 'Отмерено 0 из ' + await boxes.count() }).waitFor()
+        }
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1))
+      }
+    }, { viewport: { width, height: 850 }, javaScriptEnabled })
+  }
+
+  for (const width of [390, 1280]) {
+    await check('study path keyboard navigation at ' + width, async page => {
+      await goto(page, '/#study')
+      const lesson = page.locator('#study a[href="/articles/recipe-mousse-au-chocolat/"]')
+      await lesson.focus()
+      await page.keyboard.press('Enter')
+      await page.waitForURL('**/articles/recipe-mousse-au-chocolat/')
+      const path = page.getByRole('navigation', { name: 'Учебный маршрут' })
+      await path.locator('summary').focus()
+      await page.keyboard.press('Enter')
+      await path.locator('[aria-current="step"]').waitFor()
+      assert.equal(await path.locator('ol a').count(), 3)
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1))
+      await path.locator('a[href="/articles/tech-mousse-stability/"]').focus()
+      await page.keyboard.press('Enter')
+      await page.waitForURL('**/articles/tech-mousse-stability/')
+      await page.locator('h1').waitFor()
+    }, { viewport: { width, height: 900 } })
+  }
+
   for (const mode of ['light', 'dark', 'no-js']) {
     await check(`header wordmark never paints into controls: ${mode}`, async (page, context) => {
       if (mode !== 'no-js') await context.addInitScript(theme => localStorage.setItem('theme', theme), mode)
@@ -420,6 +522,38 @@ try {
     await page.keyboard.press('Enter')
     await page.waitForURL(url => url.pathname !== article)
   })
+  await check('desktop actions: visible labels match accessible names and clipboard fallback never reports a share', async (page, context) => {
+    await context.addInitScript(() => {
+      Object.defineProperty(navigator, 'share', { configurable: true, value: undefined })
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+        writeText: async value => window.sessionStorage.setItem('test-copied-url', value),
+      } })
+    })
+    await goto(page)
+    const actions = page.locator('.article-heading-actions')
+    const checkLabels = async () => {
+      const buttons = actions.getByRole('button')
+      assert.equal(await buttons.count(), 4)
+      for (const button of await buttons.all()) {
+        const label = (await button.innerText()).trim().toLowerCase()
+        const name = (await button.getAttribute('aria-label'))?.toLowerCase()
+        assert.ok(label && name?.includes(label), `Visible label "${label}" missing in "${name}"`)
+      }
+    }
+    await checkLabels()
+    const focus = actions.getByRole('button', { name: 'Режим фокуса' })
+    await focus.click()
+    await checkLabels()
+    await focus.click()
+    await actions.getByRole('button', { name: 'Добавить в закладки' }).click()
+    await actions.getByRole('button', { name: 'Убрать из закладок' }).waitFor()
+    await checkLabels()
+    await actions.getByRole('button', { name: 'Поделиться' }).click()
+    await page.getByRole('status').filter({ hasText: 'Ссылка скопирована' }).waitFor()
+    assert.equal(await page.evaluate(() => window.sessionStorage.getItem('test-copied-url')), base + article)
+    assert.equal(await page.getByText(/Отправлено|Поделились статьёй/).count(), 0)
+    await checkLabels()
+  }, { viewport: { width: 1366, height: 900 } })
   await check('clipboard denial gives an accessible failure message, not silent success', async (page, context) => {
     await context.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => { throw new DOMException('denied', 'NotAllowedError') } } }))
     await goto(page)
