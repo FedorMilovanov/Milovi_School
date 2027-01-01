@@ -58,15 +58,23 @@
     var style = document.createElement('style');
     style.id = 'prs-consent-style';
     style.textContent = [
-      '.prs-consent{position:fixed;z-index:2147483000;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);box-sizing:border-box;width:min(760px,calc(100% - 28px));max-height:calc(100dvh - max(18px,env(safe-area-inset-bottom)) - 12px);overflow-y:auto;overscroll-behavior:contain;padding:16px;border:1px solid rgba(180,125,45,.42);border-radius:20px;background:rgba(16,16,15,.97);color:#f5efe5;box-shadow:0 24px 72px rgba(0,0,0,.45);font:400 15px/1.55 system-ui,sans-serif;backdrop-filter:blur(16px)}',
-      '.prs-consent[hidden]{display:none!important}.prs-consent h2{margin:0 0 8px;font:600 24px/1.18 Georgia,serif}.prs-consent p{margin:0;color:#d6cec2}.prs-consent a{color:#e5b85f}.prs-consent__actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:16px}',
-      '.prs-consent__actions button{min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid #786449;background:linear-gradient(180deg,#30291f,#241f19);color:#f5ead8;font:500 14px/1.3 system-ui,sans-serif;letter-spacing:.015em;text-transform:none;cursor:pointer;transition:background .2s ease,border-color .2s ease,color .2s ease}.prs-consent__actions button:focus-visible{border-color:transparent;outline:2px solid #e5b85f;outline-offset:-2px;box-shadow:none}.prs-consent__actions button:active{background:#3a3023;color:#fff4df}',
-      '@media(hover:hover) and (pointer:fine){.prs-consent__actions button:hover{background:#3a3023;border-color:#b99a65;color:#fff4df}}@media(prefers-reduced-motion:reduce){.prs-consent__actions button{transition:none}}@media(forced-colors:active){.prs-consent__actions button:focus-visible{outline-color:Highlight}}',
-      '.prs-consent-settings{position:fixed;z-index:2147482000;right:14px;bottom:max(14px,env(safe-area-inset-bottom));min-height:38px;padding:8px 13px;border-radius:999px;border:1px solid rgba(180,125,45,.42);background:rgba(16,16,15,.92);color:#f5efe5;font:500 12px/1.2 system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.25)}',
-      /* Mobile visitors can reopen settings via Menu > Privacy, then the privacy-page button.
-         Hiding the floating control prevents covering bottom navigation or page CTAs. */
+      '.prs-consent,.prs-consent-settings{--prs-edge:color-mix(in srgb,var(--text-accent,#e8c670) 35%,var(--bg-main,#10100f));--prs-fill:color-mix(in srgb,var(--text-accent,#e8c670) 6%,var(--bg-main,#10100f));box-sizing:border-box;border:1px solid var(--prs-edge);background:var(--bg-main,#10100f);color:var(--text-primary,#eae4d9);box-shadow:0 12px 40px rgb(25 17 9 / .18)}',
+      '.prs-consent{position:fixed;z-index:2147483000;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(664px,calc(100% - 28px));max-height:calc(100dvh - max(14px,env(safe-area-inset-bottom)) - 12px);overflow-y:auto;overscroll-behavior:contain;padding:22px 26px;border-radius:20px;font:400 15px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}',
+      '.prs-consent[hidden]{display:none!important}.prs-consent h2{display:flex;align-items:center;gap:10px;margin:0 0 8px;color:inherit;font:600 28px/1.12 var(--font-serif,Georgia,serif);letter-spacing:-.01em}',
+      '.prs-consent h2 svg,.prs-consent-settings svg{flex:none;color:var(--text-accent,#e8c670)}.prs-consent p{margin:0;text-wrap:pretty;color:var(--text-primary,#eae4d9)}.prs-consent a{color:var(--text-accent,#e8c670);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-skip-ink:auto}',
+      '.prs-consent__actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}',
+      '.prs-consent__actions button,.prs-consent-settings{min-height:44px;padding:10px 14px;cursor:pointer;font:500 14px/1.35 system-ui,sans-serif;text-transform:none;transition:background-color .16s ease,border-color .16s ease}',
+      '.prs-consent__actions button{border-radius:11px;border:1px solid color-mix(in srgb,var(--text-accent,#e8c670) 65%,var(--bg-main,#10100f));background:var(--prs-fill);color:inherit;overflow-wrap:anywhere}',
+      '.prs-consent-settings{display:flex;align-items:center;gap:8px;position:fixed;z-index:2147482000;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));border-radius:999px;font-size:13px;padding-inline:16px}',
+      'body:has(.prs-consent:not([hidden])) .prs-consent-settings{visibility:hidden}',
+      '.prs-consent__actions button:focus-visible,.prs-consent-settings:focus-visible{outline:2px solid var(--text-accent,#e8c670);outline-offset:-2px;box-shadow:none}',
+      '.prs-consent__actions button:active,.prs-consent-settings:active{border-color:var(--text-accent,#e8c670)}',
+      '@media(hover:hover) and (pointer:fine){.prs-consent__actions button:hover,.prs-consent-settings:hover{background-color:color-mix(in srgb,var(--text-accent,#e8c670) 14%,var(--bg-main,#10100f));border-color:var(--text-accent,#e8c670)}}',
+      '@media(prefers-reduced-motion:reduce){.prs-consent__actions button,.prs-consent-settings{transition:none}}@media(forced-colors:active){.prs-consent__actions button:focus-visible,.prs-consent-settings:focus-visible{outline-color:Highlight}}',
+      /* Mobile settings are available through Menu > Privacy. */
       '@media(max-width:1023px){.prs-consent-settings{display:none}}',
-      '@media(max-width:560px){.prs-consent{padding:12px;font-size:14px;line-height:1.45;border-radius:16px}.prs-consent h2{font-size:20px;margin-bottom:6px}.prs-consent__actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px} .prs-consent__actions button{width:100%;padding:8px 6px;line-height:1.3}.prs-consent-settings{right:10px}}'
+      '@media(max-width:560px){.prs-consent{padding:16px;font-size:14px;line-height:1.45;border-radius:16px}.prs-consent h2{font-size:24px;gap:8px}.prs-consent__actions{gap:10px;margin-top:14px}.prs-consent__actions button{padding:9px 5px}}',
+      '@media(max-width:350px){.prs-consent__actions{grid-template-columns:minmax(0,1fr)}}'
     ].join('');
     document.head.appendChild(style);
   }
@@ -141,6 +149,11 @@
     if (loaded) location.reload();
   }
 
+  function lockIcon(size) {
+    return '<svg aria-hidden="true" focusable="false" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">' +
+      '<rect x="4.5" y="10" width="15" height="11" rx="3"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14.5v2.25"/></svg>';
+  }
+
   function open() {
     ensureStyles();
     if (!dialog || dialog.hidden) dialogOpener = document.activeElement;
@@ -152,7 +165,7 @@
       dialog.setAttribute('aria-labelledby', 'prs-consent-title');
       dialog.setAttribute('aria-describedby', 'prs-consent-description');
       dialog.innerHTML = '' +
-        '<h2 id="prs-consent-title">Настройки аналитики</h2>' +
+        '<h2 id="prs-consent-title">' + lockIcon(21) + 'Настройки аналитики</h2>' +
         '<p id="prs-consent-description">Необязательная аналитика Google и Яндекса — только с согласия. Чтение, поиск и сохранение доступны и без неё. <a href="/privacy/">Политика конфиденциальности</a>.</p>' +
         '<div class="prs-consent__actions">' +
           '<button class="prs-consent__deny" type="button" data-choice="denied">Без аналитики</button>' +
@@ -177,7 +190,7 @@
     settingsButton = document.createElement('button');
     settingsButton.type = 'button';
     settingsButton.className = 'prs-consent-settings';
-    settingsButton.textContent = 'Конфиденциальность';
+    settingsButton.innerHTML = lockIcon(16) + 'Конфиденциальность';
     settingsButton.setAttribute('aria-label', 'Изменить настройки аналитики');
     settingsButton.addEventListener('click', open);
     document.body.appendChild(settingsButton);
